@@ -60,7 +60,7 @@ class TempleCard extends StatelessWidget {
                   ),
                   child: CachedImageWidget(
                     templeId: temple.id,
-                    imageName: 'main.jpg',
+                    imageName: 'thumbnail.jpg',
                     height: 200,
                     width: double.infinity,
                     fit: BoxFit.cover,
