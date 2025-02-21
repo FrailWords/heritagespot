@@ -1,14 +1,16 @@
-import 'package:http/http.dart' as http;
 import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../config/app_config.dart';
 import '../models/temple.dart';
 
 class ApiService {
-  static const String baseUrl = 'http://10.0.2.2:8000/api/v1'; // For Android emulator
-
   Future<List<Temple>> getTemples() async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/temples'));
+      final response = await http.get(Uri.parse('${AppConfig.apiUrl}/temples'));
       if (response.statusCode == 200) {
+        print("📥 API Response: ${response.body}");  // Let's see what we're getting
         final List<dynamic> data = json.decode(response.body);
         return data.map((json) => Temple.fromJson(json)).toList();
       }
@@ -21,7 +23,7 @@ class ApiService {
 
   Future<Map<String, dynamic>?> getTempleDetails(String templeId) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/temples/$templeId'));
+      final response = await http.get(Uri.parse('${AppConfig.apiUrl}/temples/$templeId/detail'));
       if (response.statusCode == 200) {
         return json.decode(response.body);
       }
@@ -32,11 +34,25 @@ class ApiService {
     }
   }
 
-  Future<List<Temple>> searchTemples(String query) async {
+  Future<List<Temple>> searchTemples(
+      String query, {
+        double? lat,
+        double? lon,
+        double? radius,
+      }) async {
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/temples/search?q=$query'),
+      final queryParams = {
+        'q': query,
+        if (lat != null) 'lat': lat.toString(),
+        if (lon != null) 'lon': lon.toString(),
+        if (radius != null) 'radius': radius.toString(),
+      };
+
+      final uri = Uri.parse('${AppConfig.apiUrl}/temples/search').replace(
+        queryParameters: queryParams,
       );
+
+      final response = await http.get(uri);
       if (response.statusCode == 200) {
         final List<dynamic> data = json.decode(response.body);
         return data.map((json) => Temple.fromJson(json)).toList();
