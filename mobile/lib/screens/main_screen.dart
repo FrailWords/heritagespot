@@ -56,20 +56,38 @@ class _MainScreenState extends State<MainScreen>
   Future<void> _loadInitialData() async {
     try {
       print("🚀 Starting initial data load");
-      final dbTemples = await _dbService.getAllTemples();
 
-      if (dbTemples.isEmpty) {
-        print("💾 Database empty, fetching from API");
-        final temples = await _apiService.getTemples();
-        print("🌐 Fetched ${temples.length} temples from API");
+      try {
+        final dbTemples = await _dbService.getAllTemples();
+        if (dbTemples.isNotEmpty) {
+          print("📚 Found ${dbTemples.length} temples in database");
+          return;
+        }
+      } catch (e) {
+        print('Database access error: $e');
+        // If database error, continue to API fetch
+      }
 
-        for (var temple in temples) {
+      print("💾 Database empty or error, fetching from API");
+      final temples = await _apiService.getTemples();
+      print("🌐 Fetched ${temples.length} temples from API");
+
+      for (var temple in temples) {
+        try {
           print("💾 Saving temple: ${temple.name}");
           await _dbService.saveTemple(temple);
+        } catch (e) {
+          print('Error saving temple ${temple.name}: $e');
+          // If it's a readonly error, break and let the user refresh
+          if (e.toString().contains('SQLITE_READONLY')) {
+            _showError('Please restart the app to complete setup');
+            break;
+          }
         }
       }
     } catch (e) {
       print('❌ Error in initial data load: $e');
+      _showError('Failed to load temple data. Please check your connection and try again.');
     }
   }
 

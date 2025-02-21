@@ -4,8 +4,8 @@ class AppConfig {
   static String get apiUrl {
     // Platform-specific localhost addresses
     if (Platform.isAndroid) {
-      // return 'http://10.0.2.2:8000/api/v1'; // Android emulator
-      return 'http://localhost:8000/api/v1'; // Android emulator
+      return 'http://10.0.2.2:8000/api/v1'; // Android emulator
+      // return 'http://localhost:8000/api/v1'; // Android emulator
     } else if (Platform.isIOS) {
       return 'http://localhost:8000/api/v1'; // iOS simulator
     } else {

@@ -18,8 +18,28 @@ class DatabaseService {
   }
 
   Future<Database> _initDatabase() async {
-    String path = join(await getDatabasesPath(), 'temple_guide.db');
-    return await openDatabase(path, version: 1, onCreate: _createDb);
+    try {
+      String path = join(await getDatabasesPath(), 'temple_guide.db');
+      return await openDatabase(
+        path,
+        version: 1,
+        onCreate: _createDb,
+      );
+    } catch (e) {
+      print('Database initialization error: $e');
+      // If database is readonly, delete it and try again
+      if (e.toString().contains('SQLITE_READONLY_DBMOVED')) {
+        print('Attempting to recover from readonly database...');
+        String path = join(await getDatabasesPath(), 'temple_guide.db');
+        await deleteDatabase(path);
+        return await openDatabase(
+          path,
+          version: 1,
+          onCreate: _createDb,
+        );
+      }
+      rethrow;
+    }
   }
 
   Future<void> _createDb(Database db, int version) async {
