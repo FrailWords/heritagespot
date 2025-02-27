@@ -4,6 +4,8 @@ import '../models/temple.dart';
 import '../utils/map_launcher.dart';
 import '../widgets/cached_image_widget.dart';
 
+import 'dart:ui' show lerpDouble;
+
 class TempleDetailScreen extends StatelessWidget {
   final Temple temple;
 
@@ -44,54 +46,83 @@ class TempleDetailScreen extends StatelessWidget {
   }
 
   Widget _buildAppBar(BuildContext context) {
-    // Add context parameter here
+    final statusBarHeight = MediaQuery.of(context).padding.top;
+
     return SliverAppBar(
       expandedHeight: 200.0,
       pinned: true,
-      flexibleSpace: FlexibleSpaceBar(
-        title: Text(
-          temple.name,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            shadows: [
-              Shadow(
-                offset: Offset(0, 1),
-                blurRadius: 3.0,
-                color: Color.fromARGB(255, 0, 0, 0),
-              ),
-            ],
-          ),
-        ),
-        background: Stack(
-          fit: StackFit.expand,
-          children: [
-            CachedImageWidget(
-              templeId: temple.id,
-              imageName: 'main.jpg',
-              fit: BoxFit.cover,
+      floating: false,
+      // Add extra height for status bar
+      toolbarHeight: kToolbarHeight + statusBarHeight,
+      // Ensure minimum height includes status bar
+      collapsedHeight: kToolbarHeight + statusBarHeight,
+      flexibleSpace: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final settings = context.dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
+          final double deltaExtent = settings!.maxExtent - settings.minExtent;
+          final double t = (1.0 - (settings.currentExtent - settings.minExtent) / deltaExtent).clamp(0.0, 1.0);
+
+          return FlexibleSpaceBar(
+            centerTitle: false,
+            titlePadding: EdgeInsets.only(
+              left: 72.0,  // Account for back button width (48) + padding
+              right: 16.0,
+              bottom: 16.0,
+              // Ensure title stays below status bar
+              top: statusBarHeight + 8,
             ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withOpacity(0.7),
-                    Colors.transparent,
-                    Colors.transparent,
-                    Colors.black.withOpacity(0.7),
-                  ],
-                  stops: const [0.0, 0.2, 0.7, 1.0],
+            title: Text(
+              temple.name,
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: lerpDouble(20, 16, t),
+                shadows: const [
+                  Shadow(
+                    offset: Offset(0, 1),
+                    blurRadius: 3.0,
+                    color: Color.fromARGB(255, 0, 0, 0),
+                  ),
+                ],
+              ),
+              maxLines: 2,  // Allow two lines for longer temple names
+            ),
+            background: Stack(
+              fit: StackFit.expand,
+              children: [
+                CachedImageWidget(
+                  templeId: temple.id,
+                  imageName: 'main.jpg',
+                  fit: BoxFit.cover,
                 ),
-              ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withOpacity(0.7),
+                        Colors.transparent,
+                        Colors.transparent,
+                        Colors.black.withOpacity(0.7),
+                      ],
+                      stops: const [0.0, 0.2, 0.7, 1.0],
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
       backgroundColor: Theme.of(context).primaryColor,
       leading: Container(
-        margin: const EdgeInsets.all(8),
+        margin: EdgeInsets.only(
+          left: 8,
+          top: statusBarHeight + 8,  // Position back button below status bar
+          right: 8,
+          bottom: 8,
+        ),
         decoration: BoxDecoration(
           color: Colors.black26,
           borderRadius: BorderRadius.circular(20),
