@@ -40,7 +40,7 @@ dependencies:
   provider: ^6.1.1
   shared_preferences: ^2.2.2
   pull_to_refresh: ^2.0.0
-  package_info_plus: ^4.0.0  # For getting app version
+  package_info_plus: ^8.3.0  # For getting app version
   url_launcher: ^6.1.14
   encrypt: ^5.0.1
   crypto: ^3.0.3
@@ -81,13 +81,46 @@ flutter:
     - assets/data/
     - assets/data/temple_list.json
     - assets/data/temples/
+
     # Temple images
     - assets/images/
     - assets/images/common/
+    - assets/images/annapoorneshwari_horanadu/
+    - assets/images/arunachaleswar_thiruvannamalai/
+    - assets/images/attukal_bhagavathy_trivandrum/
+    - assets/images/bhutanatha_badami/
+    - assets/images/brihadisvara_thanjavur/
+    - assets/images/chennakeshava_belur/
+    - assets/images/durga_temple_aihole/
+    - assets/images/ekambareswarar_kanchipuram/
+    - assets/images/gangaikonda_cholapuram/
+    - assets/images/guruvayur_krishna/
+    - assets/images/kailasanathar_kanchipuram/
+    - assets/images/lepakshi_veerabhadra/
+    - assets/images/mahabaleshwar_gokarna/
+    - assets/images/meenakshi_madurai/
+    - assets/images/murudeshwara_murdeshwar/
+    - assets/images/murugan_tiruchendur/
+    - assets/images/padmanabhaswamy_trivandrum/
+    - assets/images/parthasarathy_aranmula/
+    - assets/images/ramanathaswamy_rameshwaram/
+    - assets/images/ranganathaswamy_trichy/
     - assets/images/sabarimala_ayyappa/
+    - assets/images/sarangapani_kumbakonam/
+    - assets/images/shore_temple_mahabalipuram/
+    - assets/images/sivagiri_varkala/
+    - assets/images/sri_krishna_udupi/
+    - assets/images/thirunelli_wayanad/
+    - assets/images/thiruvalla_temple/
     - assets/images/tirupati_balaji/
-      # Add more temple image directories as needed
+    - assets/images/vadakkunnathan_thrissur/
+    - assets/images/vaikom_mahadeva_temple/
+    - assets/images/veera_narayana_belavadi/
+    - assets/images/virupaksha_hampi/
+    - assets/images/vittala_hampi/
+    # Add more temple image directories as needed
 
+    # Fonts
     - assets/fonts/
 
   # An image asset can refer to one or more resolution-specific "variants", see

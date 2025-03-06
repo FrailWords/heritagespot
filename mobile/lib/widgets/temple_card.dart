@@ -231,11 +231,11 @@ class TempleCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
 
-                  // Quick Info Pills
                   SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
-                    child: Row(
+                    child: Wrap(
+                      spacing: 8.0, // Space between pills
+                      runSpacing: 8.0, // Space between rows of pills
                       children: [
                         // Opening time pill
                         if (temple.visitingInfo.timings['morning'] != null)
@@ -245,8 +245,6 @@ class TempleCard extends StatelessWidget {
                             Colors.orange,
                             Icons.access_time,
                           ),
-
-                        const SizedBox(width: 8),
 
                         // Dress code pill
                         if (temple.visitingInfo.dressCode.isNotEmpty)
@@ -259,19 +257,16 @@ class TempleCard extends StatelessWidget {
 
                         // Special features pills
                         ...temple.significance.specialFeatures.take(2).map((feature) =>
-                            Padding(
-                              padding: const EdgeInsets.only(left: 8),
-                              child: _buildInfoPill(
-                                context,
-                                feature,
-                                Colors.green,
-                                Icons.star,
-                              ),
+                            _buildInfoPill(
+                              context,
+                              feature,
+                              Colors.green,
+                              Icons.star,
                             ),
                         ),
                       ],
                     ),
-                  ),
+                  )
                 ],
               ),
             ),
@@ -283,33 +278,25 @@ class TempleCard extends StatelessWidget {
 
   Widget _buildInfoPill(BuildContext context, String text, Color color, IconData icon) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 6,
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.of(context).size.width * 0.6, // Set a reasonable max width
       ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: color.withOpacity(0.3),
-          width: 1,
-        ),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: MainAxisSize.min,  // Use min to only take the required space
         children: [
-          Icon(
-            icon,
-            size: 14,
-            color: color.withOpacity(0.8),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: TextStyle(
-              color: color.withOpacity(0.8),
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+          Icon(icon, size: 20),
+          const SizedBox(width: 8),
+          Flexible(  // Use Flexible to allow text wrapping
+            child: Text(
+              text,
+              style: TextStyle(color: Colors.white),
+              softWrap: true,
+              overflow: TextOverflow.visible, // Ensure the text is fully visible
             ),
           ),
         ],
