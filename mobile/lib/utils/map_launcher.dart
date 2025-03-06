@@ -1,51 +1,33 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'dart:io' show Platform;
 
-Future<void> launchMapsDirection(double lat, double lng, String label) async {
+/// Launches maps application for directions to the specified coordinates
+Future<void> launchMapsDirection(double latitude, double longitude, String label) async {
   try {
-    // Encode the label to handle special characters
     final encodedLabel = Uri.encodeComponent(label);
+    Uri uri;
 
-    if (Platform.isIOS) {
-      // Try Apple Maps first on iOS
-      final appleMapsUrl = Uri.parse(
-          'https://maps.apple.com/?q=$encodedLabel&ll=$lat,$lng'
-      );
-      if (await canLaunchUrl(appleMapsUrl)) {
-        await launchUrl(appleMapsUrl);
-        return;
-      }
-
-      // Fallback to Google Maps if available
-      final googleMapsUrl = Uri.parse(
-          'comgooglemaps://?q=$lat,$lng($encodedLabel)'
-      );
-      if (await canLaunchUrl(googleMapsUrl)) {
-        await launchUrl(googleMapsUrl);
-        return;
-      }
+    if (Platform.isAndroid) {
+      uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$latitude,$longitude&destination_place_id=$encodedLabel');
+    } else if (Platform.isIOS) {
+      uri = Uri.parse('https://maps.apple.com/?q=$encodedLabel&ll=$latitude,$longitude');
     } else {
-      // On Android, try geo URI first
-      final geoUri = Uri.parse('geo:$lat,$lng?q=$lat,$lng($encodedLabel)');
-      if (await canLaunchUrl(geoUri)) {
-        await launchUrl(geoUri);
-        return;
-      }
-
-      // Fallback to Google Maps URL
-      final googleMapsUrl = Uri.parse(
-          'https://www.google.com/maps/search/?api=1&query=$lat,$lng'
-      );
-      if (await canLaunchUrl(googleMapsUrl)) {
-        await launchUrl(googleMapsUrl);
-        return;
-      }
+      uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$latitude,$longitude');
     }
 
-    throw 'Could not launch maps';
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      // Fallback to a web URL if the maps app can't be launched
+      final webUri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$latitude,$longitude');
+      if (await canLaunchUrl(webUri)) {
+        await launchUrl(webUri, mode: LaunchMode.externalApplication);
+      } else {
+        debugPrint('Could not launch maps application or web URL');
+      }
+    }
   } catch (e) {
-    print('Error launching maps: $e');
-    // You might want to show a snackbar or dialog here
-    throw 'Could not launch maps: $e';
+    debugPrint('Error launching maps: $e');
   }
 }

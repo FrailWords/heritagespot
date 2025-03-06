@@ -5,10 +5,11 @@ import 'package:geolocator/geolocator.dart';
 
 import '../config/dev_config.dart';
 import '../models/temple.dart';
-import '../services/api_service.dart';
-import '../services/database_service.dart';
+import '../services/temple_data_manager.dart';
 import '../services/location_service.dart';
+import '../services/search_history_service.dart';
 import '../widgets/temple_card.dart';
+import '../widgets/temple_card_skeleton.dart';
 
 enum ViewMode { none, nearby, list }
 
@@ -20,14 +21,15 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen>
     with SingleTickerProviderStateMixin {
   final _searchController = TextEditingController();
-  final _apiService = ApiService();
-  final _dbService = DatabaseService();
+  final _templeDataManager = TempleDataManager();
   final _locationService = LocationService();
+  final _searchHistoryService = SearchHistoryService();
 
   late AnimationController _animationController;
   late Animation<double> _headerAnimation;
 
   List<Temple> _temples = [];
+  List<String> _recentSearches = [];
   bool _isLoading = false;
   bool _isFirstLoad = true;
   bool _hasResults = false;
@@ -40,6 +42,7 @@ class _MainScreenState extends State<MainScreen>
     super.initState();
     _setupAnimations();
     _loadInitialData();
+    _loadRecentSearches();
   }
 
   void _setupAnimations() {
@@ -54,47 +57,36 @@ class _MainScreenState extends State<MainScreen>
   }
 
   Future<void> _loadInitialData() async {
+    setState(() => _isLoading = true);
     try {
       print("🚀 Starting initial data load");
 
-      try {
-        final dbTemples = await _dbService.getAllTemples();
-        if (dbTemples.isNotEmpty) {
-          print("📚 Found ${dbTemples.length} temples in database");
-          return;
-        }
-      } catch (e) {
-        print('Database access error: $e');
-        // If database error, continue to API fetch
-      }
+      // Load data from assets into the database if needed
+      await _templeDataManager.loadTempleDataFromAssets();
 
-      print("💾 Database empty or error, fetching from API");
-      final temples = await _apiService.getTemples();
-      print("🌐 Fetched ${temples.length} temples from API");
+      // Load a sample of temples to show
+      await _loadAllTemples();
 
-      for (var temple in temples) {
-        try {
-          print("💾 Saving temple: ${temple.name}");
-          await _dbService.saveTemple(temple);
-        } catch (e) {
-          print('Error saving temple ${temple.name}: $e');
-          // If it's a readonly error, break and let the user refresh
-          if (e.toString().contains('SQLITE_READONLY')) {
-            _showError('Please restart the app to complete setup');
-            break;
-          }
-        }
-      }
+      print("✅ Initial data load complete");
     } catch (e) {
       print('❌ Error in initial data load: $e');
-      _showError('Failed to load temple data. Please check your connection and try again.');
+      _showError('Failed to load temple data. Please restart the app and try again.');
+    } finally {
+      setState(() => _isLoading = false);
     }
   }
 
+  Future<void> _loadRecentSearches() async {
+    final recentSearches = await _searchHistoryService.getRecentSearches();
+    setState(() {
+      _recentSearches = recentSearches;
+    });
+  }
+
   List<Temple> _sortTemplesByDistance(
-    List<Temple> temples,
-    Position? fromPosition,
-  ) {
+      List<Temple> temples,
+      Position? fromPosition,
+      ) {
     if (fromPosition == null) return temples;
 
     return List.from(temples)..sort((a, b) {
@@ -122,7 +114,7 @@ class _MainScreenState extends State<MainScreen>
       if (DevConfig.isDevelopmentMode) {
         position = DevConfig.devLocation;
         print(
-          "Using development location (Tirupati): ${position.latitude}, ${position.longitude}",
+          "Using development location: ${position.latitude}, ${position.longitude}",
         );
       } else {
         bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -158,17 +150,27 @@ class _MainScreenState extends State<MainScreen>
       }
 
       _userLocation = position;
-      final temples = await _dbService.getNearbyTemples(
-        position.latitude,
-        position.longitude,
-        50.0, // 50km radius
-      );
+
+      // Get all temples and filter them by distance
+      final allTemples = await _templeDataManager.getAllTemples();
+      final nearbyTemples = allTemples.where((temple) {
+        final distance = _locationService.calculateDistance(
+          position.latitude,
+          position.longitude,
+          temple.location.latitude,
+          temple.location.longitude,
+        );
+        return distance <= 50.0; // 50km radius
+      }).toList();
+
+      // Sort by distance
+      final sortedTemples = _sortTemplesByDistance(nearbyTemples, position);
 
       if (mounted) {
         setState(() {
-          _temples = temples;
+          _temples = sortedTemples;
           _isFirstLoad = false;
-          _hasResults = temples.isNotEmpty;
+          _hasResults = sortedTemples.isNotEmpty;
           _viewMode = ViewMode.nearby;
           _isLoading = false;
         });
@@ -195,7 +197,7 @@ class _MainScreenState extends State<MainScreen>
         position = await _locationService.getCurrentLocation();
       }
 
-      final temples = await _dbService.getAllTemples();
+      final temples = await _templeDataManager.getAllTemples();
       final sortedTemples = _sortTemplesByDistance(temples, position);
 
       setState(() {
@@ -237,10 +239,16 @@ class _MainScreenState extends State<MainScreen>
           position = await _locationService.getCurrentLocation();
         }
 
-        final results = await _dbService.searchTemples(query);
+        final results = await _templeDataManager.searchTemples(query);
         final sortedResults = _sortTemplesByDistance(results, position);
 
         if (mounted) {
+          // Save the search term if we got results
+          if (results.isNotEmpty) {
+            await _searchHistoryService.addSearch(query);
+            await _loadRecentSearches();
+          }
+
           setState(() {
             _temples = sortedResults;
             _isFirstLoad = false;
@@ -259,6 +267,100 @@ class _MainScreenState extends State<MainScreen>
         if (mounted) setState(() => _isLoading = false);
       }
     });
+  }
+
+  Widget _buildRecentSearches() {
+    if (_recentSearches.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4.0, bottom: 8.0),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.history,
+                  size: 16,
+                  color: Colors.grey[600],
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  'Recent Searches',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const Spacer(),
+                GestureDetector(
+                  onTap: () async {
+                    await _searchHistoryService.clearSearches();
+                    await _loadRecentSearches();
+                  },
+                  child: Text(
+                    'Clear',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.blue[600],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _recentSearches.map((search) {
+              return InkWell(
+                onTap: () {
+                  _searchController.text = search;
+                  _performSearch(search);
+                },
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.grey[300]!,
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.search,
+                        size: 14,
+                        color: Colors.grey[700],
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        search,
+                        style: TextStyle(
+                          color: Colors.grey[800],
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showError(String message) {
@@ -313,6 +415,9 @@ class _MainScreenState extends State<MainScreen>
                         ),
                         onChanged: _performSearch,
                       ),
+
+                      // Recent searches
+                      _buildRecentSearches(),
 
                       const SizedBox(height: 16),
 
@@ -381,24 +486,33 @@ class _MainScreenState extends State<MainScreen>
             // Content Area
             Expanded(
               child:
-                  _isLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : _temples.isEmpty
-                      ? _buildEmptyState()
-                      : ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: _temples.length,
-                        itemBuilder: (context, index) {
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: TempleCard(
-                              temple: _temples[index],
-                              userLocation: _userLocation,
-                              showDistance: true,
-                            ),
-                          );
-                        },
-                      ),
+              _isLoading
+                  ? ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: 5, // Show 5 skeleton items while loading
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: TempleCardSkeleton(),
+                  );
+                },
+              )
+                  : _temples.isEmpty
+                  ? _buildEmptyState()
+                  : ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: _temples.length,
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: TempleCard(
+                      temple: _temples[index],
+                      userLocation: _userLocation,
+                      showDistance: true,
+                    ),
+                  );
+                },
+              ),
             ),
           ],
         ),
