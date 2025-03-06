@@ -2,7 +2,6 @@ class Temple {
   final String id;
   final String name;
   final TempleLocation location;
-  final String thumbnail;
   final History history;
   final Architecture architecture;
   final List<Deity> deities;
@@ -15,7 +14,6 @@ class Temple {
     required this.id,
     required this.name,
     required this.location,
-    this.thumbnail = '',
     required this.history,
     required this.architecture,
     required this.deities,
@@ -30,7 +28,6 @@ class Temple {
       id: json['id'],
       name: json['name'],
       location: TempleLocation.fromJson(json['location']),
-      thumbnail: json['thumbnail'] ?? '',
       history: History.fromJson(json['history']),
       architecture: Architecture.fromJson(json['architecture']),
       deities: (json['deities'] as List).map((d) => Deity.fromJson(d)).toList(),
@@ -317,7 +314,6 @@ extension TempleJson on Temple {
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
-    'thumbnail': thumbnail,
     'location': location.toJson(),
     'history': history.toJson(),
     'architecture': architecture.toJson(),

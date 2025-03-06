@@ -55,7 +55,6 @@ class DatabaseService {
         significance_data TEXT NOT NULL,
         festivals_data TEXT NOT NULL,
         common_queries_data TEXT NOT NULL,
-        thumbnail TEXT,
         last_updated INTEGER
       )
     ''');
@@ -166,7 +165,6 @@ class DatabaseService {
             )
             .toList(),
       ),
-      'thumbnail': temple.thumbnail,
       'last_updated': DateTime.now().millisecondsSinceEpoch,
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
@@ -206,7 +204,6 @@ class DatabaseService {
           return Temple.fromJson({
             'id': data['id'],
             'name': data['name'],
-            'thumbnail': data['thumbnail'],
             'location': locationData,
             'history': historyData,
             'architecture': architectureData,
@@ -277,7 +274,6 @@ class DatabaseService {
     return Temple.fromJson({
       'id': data['id'],
       'name': data['name'],
-      'thumbnail': data['thumbnail'],
       'location': locationData,
       'history': historyData,
       'architecture': architectureData,
@@ -307,7 +303,6 @@ class DatabaseService {
       return Temple.fromJson({
         'id': data['id'],
         'name': data['name'],
-        'thumbnail': data['thumbnail'],
         'location': locationData,
         'history': historyData,
         'architecture': architectureData,
@@ -349,7 +344,6 @@ class DatabaseService {
           return Temple.fromJson({
             'id': data['id'],
             'name': data['name'],
-            'thumbnail': data['thumbnail'],
             'location': locationData,
             'history': historyData,
             'architecture': architectureData,
