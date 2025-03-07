@@ -771,4 +771,87 @@ class TempleDataService {
 
     return coverage;
   }
+
+  // Method to get search suggestions based on temple attributes
+  Future<List<String>> getSearchSuggestions(
+    String query, {
+    String? languageCode,
+  }) async {
+    if (query.length < 3) return [];
+
+    final db = await database;
+    final lang = languageCode ?? await getCurrentLanguageCode();
+
+    print('Getting suggestions for "$query" in language: $lang');
+
+    // Get all temples in the requested language
+    final temples = await db.query(
+      'temples',
+      where: 'language_code = ?',
+      whereArgs: [lang],
+    );
+
+    // If no temples found in the requested language, fall back to default
+    if (temples.isEmpty && lang != DEFAULT_LANGUAGE) {
+      print(
+        'No temples found in $lang for suggestions, falling back to ${DEFAULT_LANGUAGE}',
+      );
+      return getSearchSuggestions(query, languageCode: DEFAULT_LANGUAGE);
+    }
+
+    // Process temples and extract suggestions
+    final normalizedQuery = _normalizeTextForSearch(
+      query.toLowerCase().trim(),
+      lang,
+    );
+    final Set<String> suggestions = {};
+
+    // Load all temples and extract relevant fields for suggestions
+    for (final temple in temples) {
+      final templeObj = _createTempleFromData(temple);
+
+      // Check temple name
+      if (_containsQueryAsSubstring(templeObj.name, normalizedQuery)) {
+        suggestions.add(templeObj.name);
+      }
+
+      // Check location address (city, state, etc.)
+      if (_containsQueryAsSubstring(
+        templeObj.location.address,
+        normalizedQuery,
+      )) {
+        suggestions.add(templeObj.location.address);
+      }
+
+      // Check deity names
+      for (final deity in templeObj.deities) {
+        if (_containsQueryAsSubstring(deity.name, normalizedQuery)) {
+          suggestions.add(deity.name);
+        }
+      }
+    }
+
+    // Sort and limit the suggestions
+    final sortedSuggestions =
+        suggestions.toList()..sort((a, b) {
+          // Prioritize suggestions that start with the query
+          final aStarts = a.toLowerCase().startsWith(normalizedQuery);
+          final bStarts = b.toLowerCase().startsWith(normalizedQuery);
+
+          if (aStarts && !bStarts) return -1;
+          if (!aStarts && bStarts) return 1;
+
+          // Then sort by length (shorter first)
+          return a.length.compareTo(b.length);
+        });
+
+    // Limit to 5 suggestions
+    return sortedSuggestions.take(5).toList();
+  }
+
+  // Helper method to check if text contains the query as a substring
+  bool _containsQueryAsSubstring(String text, String query) {
+    final normalizedText = _normalizeTextForSearch(text.toLowerCase(), '');
+    return normalizedText.contains(query);
+  }
 }

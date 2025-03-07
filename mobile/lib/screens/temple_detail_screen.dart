@@ -7,7 +7,6 @@ import '../services/temple_data_service.dart';
 import '../utils/map_launcher.dart';
 import '../utils/strings.dart';
 import '../widgets/cached_image_widget.dart';
-import '../widgets/language_selector.dart';
 
 class TempleDetailScreen extends StatefulWidget {
   final Temple temple;
@@ -183,22 +182,6 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                                 ),
                               ),
                             ),
-                            // Language switcher
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24.0,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: const [
-                                  LanguageSelector(
-                                    compact: true,
-                                    showNativeNames: true,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 24),
                             _buildOverviewSection(temple),
                             _buildDisclaimerSection(),
                             _buildArchitectureSection(temple),
@@ -376,7 +359,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.blue[800],
-                      fontSize: 16,
+                      fontSize: 18,
                     ),
                   ),
                 ),
@@ -385,7 +368,11 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
             const SizedBox(height: 8),
             Text(
               _getLocalizedString('disclaimer_text'),
-              style: TextStyle(color: Colors.blue[800], height: 1.4),
+              style: TextStyle(
+                color: Colors.blue[800],
+                height: 1.5,
+                fontSize: 16, // Increased from default
+              ),
             ),
           ],
         ),
@@ -396,32 +383,47 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.orange[50],
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 2,
-                  offset: const Offset(0, 1),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.orange[100], // Darkening the background color
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.orange[300]!, width: 1.5), // Adding a border
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1), // Enhancing shadow for visibility
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    _getLocalizedString(title),
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.orange[800],
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ],
-            ),
-            child: Text(
-              _getLocalizedString(title),
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.orange[800],
               ),
-            ),
+            ],
           ),
-          Expanded(
-            child: Divider(color: Colors.orange[200], thickness: 1, indent: 16),
+          SizedBox(height: 8), // Space between header and divider
+          Container( // Container for the divider
+            width: double.infinity, // Ensures it stretches across the width
+            child: Divider(
+              color: Colors.orange[300], // Adjusted divider color
+              thickness: 1.0, // Thickness of the divider
+            ),
           ),
         ],
       ),
@@ -1495,7 +1497,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                               Text(
                                 feature,
                                 style: const TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -1556,7 +1558,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                                   query.question,
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w600,
-                                    fontSize: 16,
+                                    fontSize: 18, // Increased from 16
                                   ),
                                 ),
                                 subtitle: Padding(
@@ -1578,15 +1580,10 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                                           ),
                                         ),
                                         child: Text(
-                                          _getLocalizedString(
-                                            query.category.toLowerCase(),
-                                          ),
+                                          _getLocalizedString(query.category.toLowerCase()),
                                           style: TextStyle(
-                                            fontSize: 12,
-                                            color:
-                                                _getCategoryColor(
-                                                  query.category,
-                                                )[800],
+                                            fontSize: 14, // Increased from 12
+                                            color: _getCategoryColor(query.category)[800],
                                             fontWeight: FontWeight.w500,
                                           ),
                                         ),
@@ -1610,7 +1607,10 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                                     ),
                                     child: Text(
                                       query.answer,
-                                      style: const TextStyle(height: 1.5),
+                                      style: const TextStyle(
+                                        height: 1.5,
+                                        fontSize: 17, // Increased from default
+                                      ),
                                     ),
                                   ),
                                 ],

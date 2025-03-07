@@ -135,7 +135,7 @@ class TempleCard extends StatelessWidget {
                             _formatDistance(),
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 13,
+                              fontSize: 15, // Increased from 13
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -173,10 +173,11 @@ class TempleCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          languageProvider.currentLanguage?.nativeName ?? 'English',
+                          languageProvider.currentLanguage?.nativeName ??
+                              'English',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 13,
+                            fontSize: 15, // Increased from 13
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -218,7 +219,7 @@ class TempleCard extends StatelessWidget {
                             temple.deities.first.name,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 13,
+                              fontSize: 15, // Increased from 13
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -240,6 +241,7 @@ class TempleCard extends StatelessWidget {
                     temple.name,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
+                      fontSize: 22,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -250,10 +252,11 @@ class TempleCard extends StatelessWidget {
                   Text(
                     temple.brief,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey[600],
-                      height: 1.4,
+                      color: Colors.grey[700],
+                      height: 1.5,
+                      fontSize: 16, // Increased from default
                     ),
-                    maxLines: 2,
+                    maxLines: 3, // Increased to allow more content
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 12),
@@ -271,7 +274,7 @@ class TempleCard extends StatelessWidget {
                         child: Text(
                           temple.location.address,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 15, // Increased from 13
                             color: Colors.grey[700],
                             fontWeight: FontWeight.w500,
                           ),

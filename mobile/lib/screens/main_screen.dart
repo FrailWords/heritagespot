@@ -7,9 +7,9 @@ import 'package:provider/provider.dart';
 import '../config/dev_config.dart';
 import '../models/temple.dart';
 import '../providers/language_provider.dart';
-import '../services/temple_data_service.dart';
 import '../services/location_service.dart';
 import '../services/search_history_service.dart';
+import '../services/temple_data_service.dart';
 import '../utils/strings.dart';
 import '../widgets/language_selector.dart';
 import '../widgets/temple_card.dart';
@@ -28,15 +28,15 @@ class _MainScreenState extends State<MainScreen>
   final _templeDataService = TempleDataService();
   final _locationService = LocationService();
   final _searchHistoryService = SearchHistoryService();
-
-  late AnimationController _animationController;
-  late Animation<double> _headerAnimation;
+  final _searchFocusNode = FocusNode();
 
   List<Temple> _temples = [];
   List<String> _recentSearches = [];
-  bool _isLoading = false;
+  List<String> _searchSuggestions = [];
+  bool _isLoading = true;
   bool _isFirstLoad = true;
   bool _hasResults = false;
+  bool _isSearchFocused = false;
   ViewMode _viewMode = ViewMode.none;
   Position? _userLocation;
   Timer? _searchDebouncer;
@@ -48,7 +48,7 @@ class _MainScreenState extends State<MainScreen>
   @override
   void initState() {
     super.initState();
-    _setupAnimations();
+    _searchFocusNode.addListener(_onSearchFocusChange);
     _loadInitialData();
     _loadRecentSearches();
   }
@@ -73,19 +73,19 @@ class _MainScreenState extends State<MainScreen>
 
     _searchDebouncer?.cancel();
     _searchController.dispose();
-    _animationController.dispose();
+    _searchFocusNode.removeListener(_onSearchFocusChange);
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
-  void _setupAnimations() {
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 300),
-      vsync: this,
-    );
-
-    _headerAnimation = Tween<double>(begin: 0.3, end: 0.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
-    );
+  void _onSearchFocusChange() {
+    setState(() {
+      _isSearchFocused = _searchFocusNode.hasFocus;
+      // Clear results to make room for suggestions when search is focused
+      if (_isSearchFocused) {
+        _temples = [];
+      }
+    });
   }
 
   Future<void> _loadInitialData() async {
@@ -143,6 +143,9 @@ class _MainScreenState extends State<MainScreen>
   }
 
   Future<void> _loadNearbyTemples() async {
+    // Hide keyboard when loading nearby temples
+    FocusScope.of(context).unfocus();
+
     final currentLanguageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
 
     setState(() => _isLoading = true);
@@ -213,11 +216,8 @@ class _MainScreenState extends State<MainScreen>
           _hasResults = sortedTemples.isNotEmpty;
           _viewMode = ViewMode.nearby;
           _isLoading = false;
+          _searchSuggestions = []; // Clear suggestions
         });
-
-        if (_hasResults) {
-          _animationController.forward();
-        }
       }
     } catch (e) {
       print('Detailed location error: $e');
@@ -230,6 +230,9 @@ class _MainScreenState extends State<MainScreen>
   }
 
   Future<void> _loadAllTemples() async {
+    // Hide keyboard when loading all temples
+    FocusScope.of(context).unfocus();
+
     final currentLanguageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
 
     if (mounted) {
@@ -257,11 +260,8 @@ class _MainScreenState extends State<MainScreen>
           _hasResults = temples.isNotEmpty;
           _viewMode = ViewMode.list;
           _userLocation = position;
+          _searchSuggestions = []; // Clear suggestions
         });
-
-        if (_hasResults) {
-          _animationController.forward();
-        }
       }
     } catch (e) {
       print('Error loading all temples: $e');
@@ -275,69 +275,157 @@ class _MainScreenState extends State<MainScreen>
     }
   }
 
-  void _performSearch(String query) {
+  void _getSearchSuggestions(String query) {
     _searchDebouncer?.cancel();
-    _searchDebouncer = Timer(const Duration(milliseconds: 300), () async {
-      if (query.isEmpty) {
-        if (mounted) {
-          setState(() {
-            _temples = [];
-            _isFirstLoad = true;
-          });
-        }
-        return;
-      }
 
+    // Don't search until we have at least 3 characters
+    if (query.length < 3) {
+      setState(() {
+        _searchSuggestions = [];
+      });
+      return;
+    }
+
+    _searchDebouncer = Timer(const Duration(milliseconds: 300), () async {
       final currentLanguageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
 
-      if (mounted) {
-        setState(() => _isLoading = true);
-      }
-
       try {
-        Position? position;
-        if (DevConfig.isDevelopmentMode) {
-          position = DevConfig.devLocation;
-        } else {
-          position = await _locationService.getCurrentLocation();
-        }
-
-        final results = await _templeDataService.searchTemples(
-            query,
-            languageCode: currentLanguageCode
+        // Get suggestions based on name, location.address, and deities.name
+        final suggestions = await _templeDataService.getSearchSuggestions(
+          query,
+          languageCode: currentLanguageCode,
         );
 
-        final sortedResults = _sortTemplesByDistance(results, position);
-
         if (mounted) {
-          // Save the search term if we got results
-          if (results.isNotEmpty) {
-            await _searchHistoryService.addSearch(query);
-            await _loadRecentSearches();
-          }
-
           setState(() {
-            _temples = sortedResults;
-            _isFirstLoad = false;
-            _hasResults = results.isNotEmpty;
-            _userLocation = position;
+            _searchSuggestions = suggestions;
           });
-
-          if (_hasResults) {
-            _animationController.forward();
-          }
         }
       } catch (e) {
-        print('Error searching temples: $e');
-        if (mounted) {
-          _showError(_getLocalizedString('search_failed'));
-        }
-      } finally {
-        if (mounted) {
-          setState(() => _isLoading = false);
-        }
+        print('Error getting search suggestions: $e');
       }
     });
+  }
+
+  void _performSearch(String query) async {
+    // Hide keyboard
+    FocusScope.of(context).unfocus();
+
+    if (query.isEmpty) {
+      if (mounted) {
+        setState(() {
+          _temples = [];
+          _isFirstLoad = true;
+          _searchSuggestions = [];
+        });
+      }
+      return;
+    }
+
+    final currentLanguageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+
+    if (mounted) {
+      setState(() => _isLoading = true);
+    }
+
+    try {
+      // Save the search term to history
+      await _searchHistoryService.addSearch(query);
+      await _loadRecentSearches();
+
+      Position? position;
+      if (DevConfig.isDevelopmentMode) {
+        position = DevConfig.devLocation;
+      } else {
+        position = await _locationService.getCurrentLocation();
+      }
+
+      final results = await _templeDataService.searchTemples(
+          query,
+          languageCode: currentLanguageCode
+      );
+
+      final sortedResults = _sortTemplesByDistance(results, position);
+
+      if (mounted) {
+        setState(() {
+          _temples = sortedResults;
+          _isFirstLoad = false;
+          _hasResults = results.isNotEmpty;
+          _userLocation = position;
+          _searchSuggestions = []; // Clear suggestions
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      print('Error performing search: $e');
+      if (mounted) {
+        _showError(_getLocalizedString('search_failed'));
+      }
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  void _onSuggestionSelected(String suggestion) {
+    _searchController.text = suggestion;
+    _performSearch(suggestion);
+  }
+
+  Widget _buildSearchSuggestions() {
+    if (_searchSuggestions.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      margin: const EdgeInsets.only(top: 4),
+      child: ListView.separated(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: _searchSuggestions.length,
+        separatorBuilder: (context, index) => Divider(height: 1, color: Colors.grey.shade300),
+        itemBuilder: (context, index) {
+          return InkWell(
+            onTap: () => _onSuggestionSelected(_searchSuggestions[index]),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              child: Row(
+                children: [
+                  Icon(Icons.search, size: 24, color: Colors.grey.shade700),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      _searchSuggestions[index],
+                      style: TextStyle(
+                        fontSize: _isSearchFocused ? 18.0 : 14.0,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black87,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Widget _buildRecentSearches() {
@@ -419,7 +507,7 @@ class _MainScreenState extends State<MainScreen>
                         search,
                         style: TextStyle(
                           color: Colors.grey[800],
-                          fontSize: 13,
+                          fontSize: 15,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -460,24 +548,67 @@ class _MainScreenState extends State<MainScreen>
   // Handle language change to reload data
   void _onLanguageChanged() {
     print("🌍 Language changed - reloading data");
-    // Reload temples based on current view mode
+
+    // Reset state before reloading
     if (mounted) {
-      switch (_viewMode) {
-        case ViewMode.nearby:
-          if (_userLocation != null) {
-            _loadNearbyTemples();
-          } else {
-            _loadAllTemples();
+      setState(() {
+        _isFirstLoad = true;
+        _isLoading = true;
+        _temples = [];
+      });
+
+      // Use a small delay to allow UI to update
+      Future.delayed(Duration(milliseconds: 100), () {
+        // Then reload based on current view mode
+        if (mounted) {
+          switch (_viewMode) {
+            case ViewMode.nearby:
+              if (_userLocation != null) {
+                _loadNearbyTemples();
+              } else {
+                _loadAllTemples();
+              }
+              break;
+            case ViewMode.list:
+              _loadAllTemples();
+              break;
+            case ViewMode.none:
+              _loadAllTemples(); // Default to showing all temples
+              break;
           }
-          break;
-        case ViewMode.list:
-          _loadAllTemples();
-          break;
-        case ViewMode.none:
-        // Do nothing for now
-          break;
-      }
+        }
+      });
     }
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            _isFirstLoad
+                ? Icons.search
+                : _viewMode == ViewMode.nearby
+                ? Icons.location_off
+                : Icons.search_off,
+            size: 64,
+            color: Colors.grey,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            _isFirstLoad
+                ? _getLocalizedString('search_temples')
+                : _viewMode == ViewMode.nearby
+                ? _getLocalizedString('no_temples_nearby') + '\n' + _getLocalizedString('try_expanding_search')
+                : _getLocalizedString('no_temples_found') + '\n' + _getLocalizedString('try_different_search'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.grey, fontSize: 16),
+
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -486,18 +617,30 @@ class _MainScreenState extends State<MainScreen>
     final languageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
 
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Animated Header
-            AnimatedBuilder(
-              animation: _headerAnimation,
-              builder: (context, child) {
-                return Container(
+      body: GestureDetector(
+        onTap: () {
+          // Hide keyboard when tapping outside of text field
+          FocusScope.of(context).unfocus();
+        },
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (ScrollNotification scrollInfo) {
+            // Hide keyboard when user starts scrolling
+            if (scrollInfo.depth == 0) {
+              FocusScope.of(context).unfocus();
+            }
+            return false;
+          },
+          child: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Header
+                Container(
+                  color: Colors.white,
                   padding: const EdgeInsets.all(16),
-                  alignment: Alignment(0, _headerAnimation.value),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(
                         children: [
@@ -524,6 +667,7 @@ class _MainScreenState extends State<MainScreen>
                       // Search bar
                       TextField(
                         controller: _searchController,
+                        focusNode: _searchFocusNode,
                         decoration: InputDecoration(
                           hintText: _getLocalizedString('search_temples'),
                           prefixIcon: const Icon(Icons.search),
@@ -532,7 +676,9 @@ class _MainScreenState extends State<MainScreen>
                             icon: const Icon(Icons.clear),
                             onPressed: () {
                               _searchController.clear();
-                              _performSearch('');
+                              setState(() {
+                                _searchSuggestions = [];
+                              });
                             },
                           )
                               : null,
@@ -547,16 +693,23 @@ class _MainScreenState extends State<MainScreen>
                             vertical: 12,
                           ),
                         ),
-                        onChanged: _performSearch,
+                        onChanged: _getSearchSuggestions,
                         // Text direction based on language
                         textDirection: _getTextDirectionForLanguage(languageCode),
                         textAlign: _getTextDirectionForLanguage(languageCode) == TextDirection.rtl
                             ? TextAlign.right
                             : TextAlign.left,
+                        style: TextStyle(
+                          fontSize: _isSearchFocused ? 18.0 : 14.0,
+                        ),
                       ),
 
-                      // Recent searches
-                      _buildRecentSearches(),
+                      // Search suggestions
+                      if (_isSearchFocused && _searchSuggestions.isNotEmpty)
+                        _buildSearchSuggestions(),
+
+                      // Recent searches (only show when not focused)
+                      if (!_isSearchFocused) _buildRecentSearches(),
 
                       const SizedBox(height: 16),
 
@@ -618,74 +771,43 @@ class _MainScreenState extends State<MainScreen>
                       ),
                     ],
                   ),
-                );
-              },
-            ),
+                ),
 
-            // Content Area
-            Expanded(
-              child:
-              _isLoading
-                  ? ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: 5, // Show 5 skeleton items while loading
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: TempleCardSkeleton(),
-                  );
-                },
-              )
-                  : _temples.isEmpty
-                  ? _buildEmptyState()
-                  : ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: _temples.length,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: TempleCard(
-                      temple: _temples[index],
-                      userLocation: _userLocation,
-                      showDistance: true,
-                    ),
-                  );
-                },
-              ),
+                // Content Area
+                Expanded(
+                  child: _isLoading
+                      ? ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: 5, // Show 5 skeleton items while loading
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: TempleCardSkeleton(),
+                      );
+                    },
+                  )
+                      : _temples.isEmpty
+                      ? _buildEmptyState()
+                      : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: _temples.length,
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: TempleCard(
+                          temple: _temples[index],
+                          userLocation: _userLocation,
+                          showDistance: true,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            _isFirstLoad
-                ? Icons.search
-                : _viewMode == ViewMode.nearby
-                ? Icons.location_off
-                : Icons.search_off,
-            size: 64,
-            color: Colors.grey,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            _isFirstLoad
-                ? _getLocalizedString('search_temples')
-                : _viewMode == ViewMode.nearby
-                ? _getLocalizedString('no_temples_nearby') + '\n' +
-                _getLocalizedString('try_expanding_search')
-                : _getLocalizedString('no_temples_found') + '\n' +
-                _getLocalizedString('try_different_search'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.grey),
-          ),
-        ],
       ),
     );
   }
