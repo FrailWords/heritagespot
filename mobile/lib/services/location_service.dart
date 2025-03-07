@@ -7,9 +7,9 @@ import '../config/dev_config.dart';
 class LocationService {
   Future<Position?> getCurrentLocation() async {
     try {
-      if (DevConfig.isDevelopmentMode) {
-        return DevConfig.devLocation;
-      }
+      // if (DevConfig.isDevelopmentMode) {
+      //   return DevConfig.devLocation;
+      // }
 
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
