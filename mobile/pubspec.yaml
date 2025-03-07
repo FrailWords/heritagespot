@@ -81,7 +81,39 @@ flutter:
     - assets/data/
     - assets/data/temples/
     - assets/data/temple_list.json
+    - assets/data/temples/annapoorneshwari_horanadu/
+    - assets/data/temples/arunachaleswar_thiruvannamalai/
+    - assets/data/temples/attukal_bhagavathy_trivandrum/
+    - assets/data/temples/bhutanatha_badami/
     - assets/data/temples/brihadisvara_thanjavur/
+    - assets/data/temples/chennakeshava_belur/
+    - assets/data/temples/durga_temple_aihole/
+    - assets/data/temples/ekambareswarar_kanchipuram/
+    - assets/data/temples/gangaikonda_cholapuram/
+    - assets/data/temples/guruvayur_krishna/
+    - assets/data/temples/kailasanathar_kanchipuram/
+    - assets/data/temples/lepakshi_veerabhadra/
+    - assets/data/temples/mahabaleshwar_gokarna/
+    - assets/data/temples/meenakshi_madurai/
+    - assets/data/temples/murudeshwara_murdeshwar/
+    - assets/data/temples/murugan_tiruchendur/
+    - assets/data/temples/padmanabhaswamy_trivandrum/
+    - assets/data/temples/parthasarathy_aranmula/
+    - assets/data/temples/ramanathaswamy_rameshwaram/
+    - assets/data/temples/ranganathaswamy_trichy/
+    - assets/data/temples/sabarimala_ayyappa/
+    - assets/data/temples/sarangapani_kumbakonam/
+    - assets/data/temples/shore_temple_mahabalipuram/
+    - assets/data/temples/sivagiri_varkala/
+    - assets/data/temples/sri_krishna_udupi/
+    - assets/data/temples/thirunelli_wayanad/
+    - assets/data/temples/thiruvalla_temple/
+    - assets/data/temples/tirupati_balaji/
+    - assets/data/temples/vadakkunnathan_thrissur/
+    - assets/data/temples/vaikom_mahadeva_temple/
+    - assets/data/temples/veera_narayana_belavadi/
+    - assets/data/temples/virupaksha_hampi/
+    - assets/data/temples/vittala_hampi/
 
     # Temple images
     - assets/images/
