@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:provider/provider.dart';
+
 import '../models/temple.dart';
+import '../providers/language_provider.dart';
 import '../screens/temple_detail_screen.dart';
+import '../utils/strings.dart';
 import '../widgets/cached_image_widget.dart';
 
 class TempleCard extends StatelessWidget {
@@ -34,6 +38,10 @@ class TempleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Get current language
+    final languageProvider = Provider.of<LanguageProvider>(context);
+    final languageCode = languageProvider.currentLanguage?.code ?? 'eng_Latn';
+
     return Card(
       elevation: 4,
       shadowColor: Colors.black26,
@@ -45,7 +53,10 @@ class TempleCard extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => TempleDetailScreen(temple: temple),
+              builder: (context) => TempleDetailScreen(
+                temple: temple,
+                initialLanguageCode: languageCode,
+              ),
             ),
           );
         },
@@ -132,6 +143,47 @@ class TempleCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                // Language badge
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).primaryColor.withOpacity(0.9),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.language,
+                          size: 14,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          languageProvider.currentLanguage?.nativeName ?? 'English',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 // Deity/Featured item badge
                 if (temple.deities.isNotEmpty)
                   Positioned(
@@ -233,35 +285,43 @@ class TempleCard extends StatelessWidget {
 
                   SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
-                    child: Wrap(
-                      spacing: 8.0, // Space between pills
-                      runSpacing: 8.0, // Space between rows of pills
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
                       children: [
                         // Opening time pill
                         if (temple.visitingInfo.timings['morning'] != null)
-                          _buildInfoPill(
-                            context,
-                            'Opens ${temple.visitingInfo.timings['morning']!.open}',
-                            Colors.orange,
-                            Icons.access_time,
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: _buildInfoPill(
+                              context,
+                              '${AppStrings.get('opens', languageCode)} ${temple.visitingInfo.timings['morning']!.open}',
+                              Colors.orange,
+                              Icons.access_time,
+                            ),
                           ),
 
                         // Dress code pill
                         if (temple.visitingInfo.dressCode.isNotEmpty)
-                          _buildInfoPill(
-                            context,
-                            'Dress Code',
-                            Colors.blue,
-                            Icons.checkroom,
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: _buildInfoPill(
+                              context,
+                              AppStrings.get('dress_code', languageCode),
+                              Colors.blue,
+                              Icons.checkroom,
+                            ),
                           ),
 
                         // Special features pills
                         ...temple.significance.specialFeatures.take(2).map((feature) =>
-                            _buildInfoPill(
-                              context,
-                              feature,
-                              Colors.green,
-                              Icons.star,
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8.0),
+                              child: _buildInfoPill(
+                                context,
+                                feature,
+                                Colors.green,
+                                Icons.star,
+                              ),
                             ),
                         ),
                       ],
@@ -287,11 +347,11 @@ class TempleCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,  // Use min to only take the required space
+        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 20),
           const SizedBox(width: 8),
-          Flexible(  // Use Flexible to allow text wrapping
+          Flexible(  // Add Flexible to enable text wrapping
             child: Text(
               text,
               style: TextStyle(color: Colors.white),

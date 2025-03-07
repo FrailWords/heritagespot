@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/temple.dart';
+import '../providers/language_provider.dart';
+import '../services/temple_data_service.dart';
 import '../utils/map_launcher.dart';
+import '../utils/strings.dart';
 import '../widgets/cached_image_widget.dart';
+import '../widgets/language_selector.dart';
 
 class TempleDetailScreen extends StatefulWidget {
   final Temple temple;
+  final String? initialLanguageCode;
 
-  const TempleDetailScreen({Key? key, required this.temple}) : super(key: key);
+  const TempleDetailScreen({
+    Key? key,
+    required this.temple,
+    this.initialLanguageCode,
+  }) : super(key: key);
 
   @override
   State<TempleDetailScreen> createState() => _TempleDetailScreenState();
@@ -15,19 +25,77 @@ class TempleDetailScreen extends StatefulWidget {
 
 class _TempleDetailScreenState extends State<TempleDetailScreen> {
   final ScrollController _scrollController = ScrollController();
-  double _imageHeight = 250.0;
+  final double _imageHeight = 250.0;
   bool _showTitle = false;
+  bool _isLoading = false;
+  Temple? _currentTemple;
+  final _templeDataService = TempleDataService();
+
+  // Safe provider handling
+  LanguageProvider? _languageProvider;
+  bool _isProviderInitialized = false;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    _currentTemple = widget.temple;
+
+    // If an initial language code was provided, load temple data in that language
+    if (widget.initialLanguageCode != null) {
+      _loadTempleInLanguage(widget.initialLanguageCode!);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Safe way to access provider
+    if (!_isProviderInitialized) {
+      _languageProvider = Provider.of<LanguageProvider>(context, listen: false);
+      _languageProvider?.addLanguageChangeListener(_onLanguageChanged);
+      _isProviderInitialized = true;
+    }
+  }
+
+  Future<void> _loadTempleInLanguage(String languageCode) async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final temple = await _templeDataService.getTemple(
+        widget.temple.id,
+        languageCode: languageCode,
+      );
+
+      if (temple != null && mounted) {
+        setState(() {
+          _currentTemple = temple;
+        });
+      }
+    } catch (e) {
+      print('Error loading temple in language $languageCode: $e');
+      // If there's an error, keep using the current temple
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+
+    // Safe cleanup
+    if (_isProviderInitialized && _languageProvider != null) {
+      _languageProvider!.removeLanguageChangeListener(_onLanguageChanged);
+    }
+
     super.dispose();
   }
 
@@ -43,69 +111,111 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     }
   }
 
+  // Helper method to get localized strings
+  String _getLocalizedString(String key) {
+    final languageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+    return AppStrings.get(key, languageCode);
+  }
+
+  // Handle language change
+  void _onLanguageChanged() {
+    if (_languageProvider != null && mounted) {
+      final currentLangCode = _languageProvider!.currentLanguage?.code;
+      if (currentLangCode != null) {
+        _loadTempleInLanguage(currentLangCode);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Get current language code
+    final languageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+
+    // Get current temple data
+    final temple = _currentTemple ?? widget.temple;
+
     return Scaffold(
       body: Stack(
         children: [
           // Main content with scrolling
-          CustomScrollView(
-            controller: _scrollController,
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              // Empty space for the fixed header image
-              SliverToBoxAdapter(child: SizedBox(height: _imageHeight)),
+          _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : CustomScrollView(
+                controller: _scrollController,
+                physics: const BouncingScrollPhysics(),
+                slivers: [
+                  // Empty space for the fixed header image
+                  SliverToBoxAdapter(child: SizedBox(height: _imageHeight)),
 
-              // Content sections
-              SliverList(
-                delegate: SliverChildListDelegate([
-                  // White card that holds all content
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(24),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 10,
-                          offset: const Offset(0, -5),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Center(
-                          child: Container(
-                            margin: const EdgeInsets.only(top: 12, bottom: 12),
-                            width: 40,
-                            height: 5,
-                            decoration: BoxDecoration(
-                              color: Colors.grey[300],
-                              borderRadius: BorderRadius.circular(10),
-                            ),
+                  // Content sections
+                  SliverList(
+                    delegate: SliverChildListDelegate([
+                      // White card that holds all content
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(24),
                           ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 10,
+                              offset: const Offset(0, -5),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 24),
-                        _buildOverviewSection(),
-                        _buildDisclaimerSection(),
-                        _buildArchitectureSection(),
-                        _buildDeitiesSection(),
-                        _buildRitualsSection(),
-                        _buildHistorySection(),
-                        _buildVisitingInfoSection(),
-                        _buildSpecialFeaturesSection(),
-                        _buildCommonQueriesSection(),
-                        const SizedBox(height: 80), // Space for FAB
-                      ],
-                    ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Center(
+                              child: Container(
+                                margin: const EdgeInsets.only(
+                                  top: 12,
+                                  bottom: 12,
+                                ),
+                                width: 40,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[300],
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            ),
+                            // Language switcher
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24.0,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: const [
+                                  LanguageSelector(
+                                    compact: true,
+                                    showNativeNames: true,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            _buildOverviewSection(temple),
+                            _buildDisclaimerSection(),
+                            _buildArchitectureSection(temple),
+                            _buildDeitiesSection(temple),
+                            _buildRitualsSection(temple),
+                            _buildHistorySection(temple),
+                            _buildVisitingInfoSection(temple),
+                            _buildSpecialFeaturesSection(temple),
+                            _buildCommonQueriesSection(temple),
+                            const SizedBox(height: 80), // Space for FAB
+                          ],
+                        ),
+                      ),
+                    ]),
                   ),
-                ]),
+                ],
               ),
-            ],
-          ),
 
           // Fixed header image
           Positioned(
@@ -121,9 +231,9 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
 
                 // Main temple image - always fully visible
                 Hero(
-                  tag: 'temple_image_${widget.temple.id}',
+                  tag: 'temple_image_${temple.id}',
                   child: CachedImageWidget(
-                    templeId: widget.temple.id,
+                    templeId: temple.id,
                     imageName: 'main.jpg',
                     fit: BoxFit.cover,
                   ),
@@ -158,7 +268,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                       duration: const Duration(milliseconds: 200),
                       opacity: _showTitle ? 1.0 : 0.0,
                       child: Text(
-                        widget.temple.name,
+                        temple.name,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: Colors.black87,
@@ -195,7 +305,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                             color: Colors.white,
                           ),
                           onPressed: () => Navigator.pop(context),
-                          tooltip: 'Back to temples list',
+                          tooltip: _getLocalizedString('back'),
                         ),
                       ),
                       Container(
@@ -209,11 +319,14 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                             // Share temple info
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Sharing ${widget.temple.name}'),
+                                content: Text(
+                                  _getLocalizedString('share') +
+                                      ' ${temple.name}',
+                                ),
                               ),
                             );
                           },
-                          tooltip: 'Share temple information',
+                          tooltip: _getLocalizedString('share_temple_info'),
                         ),
                       ),
                     ],
@@ -227,19 +340,18 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed:
             () => launchMapsDirection(
-              widget.temple.location.latitude,
-              widget.temple.location.longitude,
-              widget.temple.name,
+              temple.location.latitude,
+              temple.location.longitude,
+              temple.name,
             ),
         icon: const Icon(Icons.directions),
-        label: const Text('Navigate'),
+        label: Text(_getLocalizedString('navigate')),
         backgroundColor: Colors.green,
-        tooltip: 'Get directions to ${widget.temple.name}',
+        tooltip: _getLocalizedString('directions') + ' ${temple.name}',
       ),
     );
   }
 
-  // New disclaimer section
   Widget _buildDisclaimerSection() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
@@ -260,7 +372,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    "Disclaimer",
+                    _getLocalizedString('disclaimer'),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.blue[800],
@@ -272,7 +384,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              "The information provided is based on publicly available sources and may not be completely accurate or up-to-date. Temple opening hours, dress codes, and other details may change without notice. Please verify critical information before your visit.",
+              _getLocalizedString('disclaimer_text'),
               style: TextStyle(color: Colors.blue[800], height: 1.4),
             ),
           ],
@@ -300,7 +412,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
               ],
             ),
             child: Text(
-              title,
+              _getLocalizedString(title),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -316,34 +428,34 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildOverviewSection() {
+  Widget _buildOverviewSection(Temple temple) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Text(
-            widget.temple.name,
+            temple.name,
             style: Theme.of(
               context,
             ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
         ),
         const SizedBox(height: 16),
-        _buildSectionHeader('Overview'),
+        _buildSectionHeader('overview'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                widget.temple.significance.religious,
+                temple.significance.religious,
                 style: const TextStyle(fontSize: 16, height: 1.5),
               ),
               const SizedBox(height: 16),
-              _buildLocationInfo(),
+              _buildLocationInfo(temple),
               const SizedBox(height: 16),
-              _buildNearbyLandmarks(),
+              _buildNearbyLandmarks(temple),
             ],
           ),
         ),
@@ -351,7 +463,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildLocationInfo() {
+  Widget _buildLocationInfo(Temple temple) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -364,9 +476,12 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
               children: [
                 Icon(Icons.location_on, size: 20, color: Colors.red[700]),
                 const SizedBox(width: 8),
-                const Text(
-                  'Location Details',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  _getLocalizedString('location_details'),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -377,7 +492,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    widget.temple.location.address,
+                    temple.location.address,
                     style: const TextStyle(fontSize: 15),
                   ),
                 ),
@@ -389,14 +504,14 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                 const Icon(Icons.height, size: 16, color: Colors.grey),
                 const SizedBox(width: 8),
                 Text(
-                  'Elevation: ${widget.temple.location.elevation}m',
+                  '${_getLocalizedString('elevation')}: ${temple.location.elevation}${_getLocalizedString('meters')}',
                   style: const TextStyle(fontSize: 15),
                 ),
               ],
             ),
-            if (widget.temple.location.directionalSignificance.isNotEmpty) ...[
+            if (temple.location.directionalSignificance.isNotEmpty) ...[
               const SizedBox(height: 16),
-              _buildDirectionalSignificance(),
+              _buildDirectionalSignificance(temple),
             ],
           ],
         ),
@@ -404,17 +519,17 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildDirectionalSignificance() {
+  Widget _buildDirectionalSignificance(Temple temple) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Directional Significance',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        Text(
+          _getLocalizedString('directional_significance'),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 16),
         // List of directions instead of compass visualization
-        ...widget.temple.location.directionalSignificance.entries.map(
+        ...temple.location.directionalSignificance.entries.map(
           (entry) => Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
@@ -450,7 +565,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildNearbyLandmarks() {
+  Widget _buildNearbyLandmarks(Temple temple) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -458,9 +573,9 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           children: [
             Icon(Icons.place, size: 20, color: Colors.green[700]),
             const SizedBox(width: 8),
-            const Text(
-              'Nearby Landmarks',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              _getLocalizedString('nearby_landmarks'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -469,7 +584,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           spacing: 8,
           runSpacing: 8,
           children:
-              widget.temple.location.nearbyLandmarks
+              temple.location.nearbyLandmarks
                   .map(
                     (landmark) => Chip(
                       label: Text(landmark),
@@ -488,11 +603,11 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildArchitectureSection() {
+  Widget _buildArchitectureSection(Temple temple) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('Architecture'),
+        _buildSectionHeader('architecture'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
@@ -510,7 +625,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Style: ${widget.temple.architecture.style}',
+                        '${_getLocalizedString('style')}: ${temple.architecture.style}',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
@@ -522,7 +637,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              ...widget.temple.architecture.mainStructures.map(
+              ...temple.architecture.mainStructures.map(
                 (structure) => _buildStructureCard(structure),
               ),
               const SizedBox(height: 16),
@@ -538,7 +653,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Conservation Status: ${widget.temple.architecture.conservationStatus}',
+                        '${_getLocalizedString('conservation_status')}: ${temple.architecture.conservationStatus}',
                         style: TextStyle(
                           color: Colors.green[800],
                           fontWeight: FontWeight.w500,
@@ -589,7 +704,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Significance: ${structure.significance}',
+                      '${_getLocalizedString('significance')}: ${structure.significance}',
                       style: TextStyle(
                         fontStyle: FontStyle.italic,
                         color: Colors.blue[800],
@@ -631,18 +746,16 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildDeitiesSection() {
+  Widget _buildDeitiesSection(Temple temple) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('Deities'),
+        _buildSectionHeader('deities'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
             children:
-                widget.temple.deities
-                    .map((deity) => _buildDeityCard(deity))
-                    .toList(),
+                temple.deities.map((deity) => _buildDeityCard(deity)).toList(),
           ),
         ),
       ],
@@ -694,7 +807,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Significance: ${deity.significance}',
+                      '${_getLocalizedString('significance')}: ${deity.significance}',
                       style: TextStyle(
                         fontStyle: FontStyle.italic,
                         color: Colors.purple[800],
@@ -722,7 +835,10 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           children: [
             Icon(Icons.style, size: 16, color: Colors.purple[700]),
             const SizedBox(width: 8),
-            const Text('Forms:', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              '${_getLocalizedString('forms')}:',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -757,9 +873,9 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           children: [
             Icon(Icons.event, size: 16, color: Colors.purple[700]),
             const SizedBox(width: 8),
-            const Text(
-              'Special Days:',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              '${_getLocalizedString('special_days')}:',
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -793,11 +909,11 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildRitualsSection() {
+  Widget _buildRitualsSection(Temple temple) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('Rituals & Practices'),
+        _buildSectionHeader('rituals'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
@@ -817,9 +933,9 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                         children: [
                           Icon(Icons.schedule, color: Colors.indigo[700]),
                           const SizedBox(width: 8),
-                          const Text(
-                            'Temple Timings',
-                            style: TextStyle(
+                          Text(
+                            _getLocalizedString('temple_timings'),
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
@@ -828,7 +944,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                       ),
                       const SizedBox(height: 16),
                       for (var timing
-                          in widget.temple.visitingInfo.timings.entries) ...[
+                          in temple.visitingInfo.timings.entries) ...[
                         _buildTimingCard(timing.key, timing.value),
                         const SizedBox(height: 12),
                       ],
@@ -867,7 +983,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
               Icon(icon, color: textColor, size: 20),
               const SizedBox(width: 8),
               Text(
-                '${period.toUpperCase()}: ${timing.open} - ${timing.close}',
+                '${_getLocalizedString(period.toLowerCase())}: ${timing.open} - ${timing.close}',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: textColor,
@@ -878,7 +994,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           ),
           if (timing.specialRituals.isNotEmpty) ...[
             const SizedBox(height: 8),
-            const Text('Special Rituals:'),
+            Text(_getLocalizedString('special_rituals')),
             const SizedBox(height: 4),
             ...timing.specialRituals.map(
               (ritual) => Padding(
@@ -900,11 +1016,11 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildHistorySection() {
+  Widget _buildHistorySection(Temple temple) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('History'),
+        _buildSectionHeader('history'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
@@ -918,7 +1034,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                   border: Border.all(color: Colors.amber[200]!, width: 1),
                 ),
                 child: Text(
-                  widget.temple.history.origin,
+                  temple.history.origin,
                   style: TextStyle(
                     fontSize: 16,
                     height: 1.5,
@@ -932,7 +1048,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                   Icon(Icons.history_edu, color: Colors.brown[700], size: 20),
                   const SizedBox(width: 8),
                   Text(
-                    'Key Events',
+                    _getLocalizedString('key_events'),
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -942,7 +1058,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              ...widget.temple.history.keyEvents.map(
+              ...temple.history.keyEvents.map(
                 (event) => Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   elevation: 2,
@@ -976,7 +1092,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              _buildMythology(),
+              _buildMythology(temple),
             ],
           ),
         ),
@@ -984,7 +1100,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildMythology() {
+  Widget _buildMythology(Temple temple) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -993,7 +1109,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
             Icon(Icons.auto_stories, color: Colors.deepPurple[700], size: 20),
             const SizedBox(width: 8),
             Text(
-              'Mythology',
+              _getLocalizedString('mythology'),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -1011,7 +1127,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           ),
           child: Column(
             children:
-                widget.temple.history.mythology
+                temple.history.mythology
                     .map(
                       (myth) => Padding(
                         padding: const EdgeInsets.only(bottom: 12),
@@ -1047,21 +1163,21 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildVisitingInfoSection() {
+  Widget _buildVisitingInfoSection(Temple temple) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('Visiting Information'),
+        _buildSectionHeader('visiting_info'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildDressCode(),
+              _buildDressCode(temple),
               const SizedBox(height: 16),
-              _buildGuidelines(),
+              _buildGuidelines(temple),
               const SizedBox(height: 16),
-              _buildAccessibility(),
+              _buildAccessibility(temple),
             ],
           ),
         ),
@@ -1069,7 +1185,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildDressCode() {
+  Widget _buildDressCode(Temple temple) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1082,14 +1198,17 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
               children: [
                 Icon(Icons.checkroom, color: Colors.teal[700]),
                 const SizedBox(width: 8),
-                const Text(
-                  'Dress Code',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  _getLocalizedString('dress_code'),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            ...widget.temple.visitingInfo.dressCode.entries.map(
+            ...temple.visitingInfo.dressCode.entries.map(
               (entry) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1103,7 +1222,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      entry.key.toUpperCase(),
+                      _getLocalizedString(entry.key.toLowerCase()),
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: Colors.teal[800],
@@ -1143,7 +1262,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildGuidelines() {
+  Widget _buildGuidelines(Temple temple) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1156,9 +1275,12 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
               children: [
                 Icon(Icons.info, color: Colors.red[700]),
                 const SizedBox(width: 8),
-                const Text(
-                  'Guidelines',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  _getLocalizedString('guidelines'),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -1172,7 +1294,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
               ),
               child: Column(
                 children:
-                    widget.temple.visitingInfo.guidelines
+                    temple.visitingInfo.guidelines
                         .map(
                           (guideline) => Padding(
                             padding: const EdgeInsets.only(bottom: 8),
@@ -1210,7 +1332,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildAccessibility() {
+  Widget _buildAccessibility(Temple temple) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1223,14 +1345,17 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
               children: [
                 Icon(Icons.accessible, color: Colors.blue[700]),
                 const SizedBox(width: 8),
-                const Text(
-                  'Accessibility',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                Text(
+                  _getLocalizedString('accessibility'),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            ...widget.temple.visitingInfo.accessibility.entries.map(
+            ...temple.visitingInfo.accessibility.entries.map(
               (entry) => Container(
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(12),
@@ -1267,7 +1392,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            _formatAccessibilityTitle(entry.key),
+                            _getLocalizedString(entry.key.toLowerCase()),
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: Colors.blue[800],
@@ -1328,17 +1453,17 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     }
   }
 
-  Widget _buildSpecialFeaturesSection() {
+  Widget _buildSpecialFeaturesSection(Temple temple) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('Special Features'),
+        _buildSectionHeader('special_features'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ...widget.temple.significance.specialFeatures.map(
+              ...temple.significance.specialFeatures.map(
                 (feature) => Card(
                   margin: const EdgeInsets.only(bottom: 16),
                   elevation: 3,
@@ -1375,9 +1500,8 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              // We could add more details about each feature here if desired
                               Text(
-                                'A unique characteristic of this temple.',
+                                _getLocalizedString('unique_characteristic'),
                                 style: TextStyle(
                                   color: Colors.grey[600],
                                   height: 1.4,
@@ -1398,18 +1522,18 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildCommonQueriesSection() {
-    if (widget.temple.commonQueries.isEmpty) return const SizedBox.shrink();
+  Widget _buildCommonQueriesSection(Temple temple) {
+    if (temple.commonQueries.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('Frequently Asked Questions'),
+        _buildSectionHeader('faq'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
             children:
-                widget.temple.commonQueries
+                temple.commonQueries
                     .map(
                       (query) => Card(
                         margin: const EdgeInsets.only(bottom: 12),
@@ -1454,7 +1578,9 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                                           ),
                                         ),
                                         child: Text(
-                                          query.category,
+                                          _getLocalizedString(
+                                            query.category.toLowerCase(),
+                                          ),
                                           style: TextStyle(
                                             fontSize: 12,
                                             color:
@@ -1516,12 +1642,5 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
       default:
         return Colors.grey;
     }
-  }
-
-  String _formatAccessibilityTitle(String key) {
-    return key
-        .split('_')
-        .map((word) => word[0].toUpperCase() + word.substring(1))
-        .join(' ');
   }
 }

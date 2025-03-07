@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:provider/provider.dart';
 
 import '../config/dev_config.dart';
 import '../models/temple.dart';
-import '../services/temple_data_manager.dart';
+import '../providers/language_provider.dart';
+import '../services/temple_data_service.dart';
 import '../services/location_service.dart';
 import '../services/search_history_service.dart';
+import '../utils/strings.dart';
+import '../widgets/language_selector.dart';
 import '../widgets/temple_card.dart';
 import '../widgets/temple_card_skeleton.dart';
 
@@ -21,7 +25,7 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen>
     with SingleTickerProviderStateMixin {
   final _searchController = TextEditingController();
-  final _templeDataManager = TempleDataManager();
+  final _templeDataService = TempleDataService();
   final _locationService = LocationService();
   final _searchHistoryService = SearchHistoryService();
 
@@ -37,12 +41,40 @@ class _MainScreenState extends State<MainScreen>
   Position? _userLocation;
   Timer? _searchDebouncer;
 
+  // Store provider reference
+  LanguageProvider? _languageProvider;
+  bool _isProviderInitialized = false;
+
   @override
   void initState() {
     super.initState();
     _setupAnimations();
     _loadInitialData();
     _loadRecentSearches();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Safe way to access provider
+    if (!_isProviderInitialized) {
+      _languageProvider = Provider.of<LanguageProvider>(context, listen: false);
+      _languageProvider?.addLanguageChangeListener(_onLanguageChanged);
+      _isProviderInitialized = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    // Safe way to clean up
+    if (_isProviderInitialized && _languageProvider != null) {
+      _languageProvider!.removeLanguageChangeListener(_onLanguageChanged);
+    }
+
+    _searchDebouncer?.cancel();
+    _searchController.dispose();
+    _animationController.dispose();
+    super.dispose();
   }
 
   void _setupAnimations() {
@@ -62,7 +94,7 @@ class _MainScreenState extends State<MainScreen>
       print("🚀 Starting initial data load");
 
       // Load data from assets into the database if needed
-      await _templeDataManager.loadTempleDataFromAssets();
+      await _templeDataService.loadTempleDataFromAssets();
 
       // Load a sample of temples to show
       await _loadAllTemples();
@@ -70,17 +102,21 @@ class _MainScreenState extends State<MainScreen>
       print("✅ Initial data load complete");
     } catch (e) {
       print('❌ Error in initial data load: $e');
-      _showError('Failed to load temple data. Please restart the app and try again.');
+      _showError(_getLocalizedString('error_loading'));
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
   Future<void> _loadRecentSearches() async {
     final recentSearches = await _searchHistoryService.getRecentSearches();
-    setState(() {
-      _recentSearches = recentSearches;
-    });
+    if (mounted) {
+      setState(() {
+        _recentSearches = recentSearches;
+      });
+    }
   }
 
   List<Temple> _sortTemplesByDistance(
@@ -107,6 +143,8 @@ class _MainScreenState extends State<MainScreen>
   }
 
   Future<void> _loadNearbyTemples() async {
+    final currentLanguageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+
     setState(() => _isLoading = true);
     try {
       Position position;
@@ -120,7 +158,7 @@ class _MainScreenState extends State<MainScreen>
         bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
         if (!serviceEnabled) {
           _showError(
-            'Please enable location services in your device settings.',
+            _getLocalizedString('location_service_disabled'),
           );
           return;
         }
@@ -130,7 +168,7 @@ class _MainScreenState extends State<MainScreen>
           permission = await Geolocator.requestPermission();
           if (permission == LocationPermission.denied) {
             _showError(
-              'Location permission denied. Please allow location access to find nearby temples.',
+              _getLocalizedString('location_permission_denied'),
             );
             return;
           }
@@ -138,7 +176,7 @@ class _MainScreenState extends State<MainScreen>
 
         if (permission == LocationPermission.deniedForever) {
           _showError(
-            'Location permission permanently denied. Please enable in app settings.',
+            _getLocalizedString('location_permission_permanent_denied'),
           );
           return;
         }
@@ -152,7 +190,9 @@ class _MainScreenState extends State<MainScreen>
       _userLocation = position;
 
       // Get all temples and filter them by distance
-      final allTemples = await _templeDataManager.getAllTemples();
+      final allTemples = await _templeDataService.getAllTemples(
+          languageCode: currentLanguageCode
+      );
       final nearbyTemples = allTemples.where((temple) {
         final distance = _locationService.calculateDistance(
           position.latitude,
@@ -181,14 +221,21 @@ class _MainScreenState extends State<MainScreen>
       }
     } catch (e) {
       print('Detailed location error: $e');
-      _showError('Could not get current location: ${e.toString()}');
+      _showError(_getLocalizedString('location_error') + ': ${e.toString()}');
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
   Future<void> _loadAllTemples() async {
-    setState(() => _isLoading = true);
+    final currentLanguageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+
+    if (mounted) {
+      setState(() => _isLoading = true);
+    }
+
     try {
       Position? position;
       if (DevConfig.isDevelopmentMode) {
@@ -197,25 +244,34 @@ class _MainScreenState extends State<MainScreen>
         position = await _locationService.getCurrentLocation();
       }
 
-      final temples = await _templeDataManager.getAllTemples();
+      final temples = await _templeDataService.getAllTemples(
+          languageCode: currentLanguageCode
+      );
+
       final sortedTemples = _sortTemplesByDistance(temples, position);
 
-      setState(() {
-        _temples = sortedTemples;
-        _isFirstLoad = false;
-        _hasResults = temples.isNotEmpty;
-        _viewMode = ViewMode.list;
-        _userLocation = position;
-      });
+      if (mounted) {
+        setState(() {
+          _temples = sortedTemples;
+          _isFirstLoad = false;
+          _hasResults = temples.isNotEmpty;
+          _viewMode = ViewMode.list;
+          _userLocation = position;
+        });
 
-      if (_hasResults) {
-        _animationController.forward();
+        if (_hasResults) {
+          _animationController.forward();
+        }
       }
     } catch (e) {
       print('Error loading all temples: $e');
-      _showError('Failed to load temples');
+      if (mounted) {
+        _showError(_getLocalizedString('error_loading'));
+      }
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -223,14 +279,21 @@ class _MainScreenState extends State<MainScreen>
     _searchDebouncer?.cancel();
     _searchDebouncer = Timer(const Duration(milliseconds: 300), () async {
       if (query.isEmpty) {
-        setState(() {
-          _temples = [];
-          _isFirstLoad = true;
-        });
+        if (mounted) {
+          setState(() {
+            _temples = [];
+            _isFirstLoad = true;
+          });
+        }
         return;
       }
 
-      setState(() => _isLoading = true);
+      final currentLanguageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+
+      if (mounted) {
+        setState(() => _isLoading = true);
+      }
+
       try {
         Position? position;
         if (DevConfig.isDevelopmentMode) {
@@ -239,7 +302,11 @@ class _MainScreenState extends State<MainScreen>
           position = await _locationService.getCurrentLocation();
         }
 
-        final results = await _templeDataManager.searchTemples(query);
+        final results = await _templeDataService.searchTemples(
+            query,
+            languageCode: currentLanguageCode
+        );
+
         final sortedResults = _sortTemplesByDistance(results, position);
 
         if (mounted) {
@@ -262,9 +329,13 @@ class _MainScreenState extends State<MainScreen>
         }
       } catch (e) {
         print('Error searching temples: $e');
-        _showError('Search failed');
+        if (mounted) {
+          _showError(_getLocalizedString('search_failed'));
+        }
       } finally {
-        if (mounted) setState(() => _isLoading = false);
+        if (mounted) {
+          setState(() => _isLoading = false);
+        }
       }
     });
   }
@@ -290,7 +361,7 @@ class _MainScreenState extends State<MainScreen>
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'Recent Searches',
+                  _getLocalizedString('recent_searches'),
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.grey[600],
@@ -304,7 +375,7 @@ class _MainScreenState extends State<MainScreen>
                     await _loadRecentSearches();
                   },
                   child: Text(
-                    'Clear',
+                    _getLocalizedString('clear'),
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.blue[600],
@@ -369,8 +440,51 @@ class _MainScreenState extends State<MainScreen>
     );
   }
 
+  // Helper method to get localized strings
+  String _getLocalizedString(String key) {
+    final languageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+    return AppStrings.get(key, languageCode);
+  }
+
+  // Determine text direction based on language
+  TextDirection _getTextDirectionForLanguage(String languageCode) {
+    // RTL languages (Arabic/Urdu scripts)
+    if (languageCode == 'urd_Arab' ||
+        languageCode == 'kas_Arab' ||
+        languageCode == 'snd_Arab') {
+      return TextDirection.rtl;
+    }
+    return TextDirection.ltr;
+  }
+
+  // Handle language change to reload data
+  void _onLanguageChanged() {
+    print("🌍 Language changed - reloading data");
+    // Reload temples based on current view mode
+    if (mounted) {
+      switch (_viewMode) {
+        case ViewMode.nearby:
+          if (_userLocation != null) {
+            _loadNearbyTemples();
+          } else {
+            _loadAllTemples();
+          }
+          break;
+        case ViewMode.list:
+          _loadAllTemples();
+          break;
+        case ViewMode.none:
+        // Do nothing for now
+          break;
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Get current language code
+    final languageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -385,14 +499,25 @@ class _MainScreenState extends State<MainScreen>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        'Temple Guide',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).primaryColor,
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _getLocalizedString('app_name'),
+                              style: Theme.of(
+                                context,
+                              ).textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).primaryColor,
+                              ),
+                            ),
+                          ),
+                          // Language selector
+                          const LanguageSelector(
+                            compact: true,
+                            showNativeNames: true,
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 24),
 
@@ -400,8 +525,17 @@ class _MainScreenState extends State<MainScreen>
                       TextField(
                         controller: _searchController,
                         decoration: InputDecoration(
-                          hintText: 'Search temples...',
+                          hintText: _getLocalizedString('search_temples'),
                           prefixIcon: const Icon(Icons.search),
+                          suffixIcon: _searchController.text.isNotEmpty
+                              ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              _searchController.clear();
+                              _performSearch('');
+                            },
+                          )
+                              : null,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
@@ -414,6 +548,11 @@ class _MainScreenState extends State<MainScreen>
                           ),
                         ),
                         onChanged: _performSearch,
+                        // Text direction based on language
+                        textDirection: _getTextDirectionForLanguage(languageCode),
+                        textAlign: _getTextDirectionForLanguage(languageCode) == TextDirection.rtl
+                            ? TextAlign.right
+                            : TextAlign.left,
                       ),
 
                       // Recent searches
@@ -432,7 +571,7 @@ class _MainScreenState extends State<MainScreen>
                                 }
                               },
                               icon: const Icon(Icons.search),
-                              label: const Text('Search'),
+                              label: Text(_getLocalizedString('search')),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Theme.of(context).primaryColor,
                                 foregroundColor: Colors.white,
@@ -450,7 +589,7 @@ class _MainScreenState extends State<MainScreen>
                             child: ElevatedButton.icon(
                               onPressed: _loadNearbyTemples,
                               icon: const Icon(Icons.near_me),
-                              label: const Text('Near Me'),
+                              label: Text(_getLocalizedString('near_me')),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.green,
                                 foregroundColor: Colors.white,
@@ -472,7 +611,7 @@ class _MainScreenState extends State<MainScreen>
                       TextButton.icon(
                         onPressed: _loadAllTemples,
                         icon: const Icon(Icons.list),
-                        label: const Text('View All Temples'),
+                        label: Text(_getLocalizedString('view_all')),
                         style: TextButton.styleFrom(
                           foregroundColor: Colors.grey[700],
                         ),
@@ -537,23 +676,17 @@ class _MainScreenState extends State<MainScreen>
           const SizedBox(height: 16),
           Text(
             _isFirstLoad
-                ? 'Search for temples or use nearby search'
+                ? _getLocalizedString('search_temples')
                 : _viewMode == ViewMode.nearby
-                ? 'No temples found nearby\nTry expanding your search'
-                : 'No temples found\nTry a different search term',
+                ? _getLocalizedString('no_temples_nearby') + '\n' +
+                _getLocalizedString('try_expanding_search')
+                : _getLocalizedString('no_temples_found') + '\n' +
+                _getLocalizedString('try_different_search'),
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.grey),
           ),
         ],
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _searchDebouncer?.cancel();
-    _searchController.dispose();
-    _animationController.dispose();
-    super.dispose();
   }
 }

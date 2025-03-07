@@ -20,16 +20,6 @@ class DevConfig {
     headingAccuracy: 0.0,
   );
 
-  // Predefined search terms for testing
-  static const List<String> testSearchTerms = [
-    'Krishna',
-    'Shiva',
-    'Meenakshi',
-    'Tirupati',
-    'Kerala',
-    'Tamil Nadu',
-  ];
-
   // Enable this to show debug overlays
   static const bool showDebugOverlay = false;
 

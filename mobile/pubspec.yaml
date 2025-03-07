@@ -1,5 +1,5 @@
 name: mobile
-description: Temple Guide Mobile App
+description: Temples Of South India
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -79,8 +79,9 @@ flutter:
   assets:
     # Temple data JSON files
     - assets/data/
-    - assets/data/temple_list.json
     - assets/data/temples/
+    - assets/data/temple_list.json
+    - assets/data/temples/brihadisvara_thanjavur/
 
     # Temple images
     - assets/images/
