@@ -254,7 +254,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                         temple.name,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                          color: Colors.white70,
                           shadows: [
                             Shadow(
                               offset: const Offset(0, 1),
@@ -291,27 +291,27 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                           tooltip: _getLocalizedString('back'),
                         ),
                       ),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.black38,
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.share, color: Colors.white),
-                          onPressed: () {
-                            // Share temple info
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  _getLocalizedString('share') +
-                                      ' ${temple.name}',
-                                ),
-                              ),
-                            );
-                          },
-                          tooltip: _getLocalizedString('share_temple_info'),
-                        ),
-                      ),
+                      // Container(
+                      //   decoration: BoxDecoration(
+                      //     color: Colors.black38,
+                      //     borderRadius: BorderRadius.circular(24),
+                      //   ),
+                      //   child: IconButton(
+                      //     icon: const Icon(Icons.share, color: Colors.white),
+                      //     onPressed: () {
+                      //       // Share temple info
+                      //       ScaffoldMessenger.of(context).showSnackBar(
+                      //         SnackBar(
+                      //           content: Text(
+                      //             _getLocalizedString('share') +
+                      //                 ' ${temple.name}',
+                      //           ),
+                      //         ),
+                      //       );
+                      //     },
+                      //     tooltip: _getLocalizedString('share_temple_info'),
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),
