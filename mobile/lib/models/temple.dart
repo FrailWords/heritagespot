@@ -181,13 +181,30 @@ class Deity {
     required this.specialDays,
   });
 
+  static Map<String, String> parseSpecialDays(String specialDaysString) {
+    final Map<String, String> result = {};
+
+    // Split by pipe to get individual day-description pairs
+    final pairs = specialDaysString.split('|');
+
+    for (var pair in pairs) {
+      // Split each pair by colon to separate key and value
+      final parts = pair.split(':');
+      if (parts.length == 2) {
+        result[parts[0]] = parts[1];
+      }
+    }
+
+    return result;
+  }
+
   factory Deity.fromJson(Map<String, dynamic> json) {
     return Deity(
       name: json['name'],
       description: json['description'],
       significance: json['significance'],
       forms: List<String>.from(json['forms']),
-      specialDays: Map<String, String>.from(json['special_days']),
+      specialDays: parseSpecialDays(json['special_days']),
     );
   }
 }
