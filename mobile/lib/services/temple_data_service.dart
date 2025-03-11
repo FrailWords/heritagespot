@@ -24,6 +24,9 @@ class TempleDataService {
 
   TempleDataService._internal();
 
+  List<Temple> _cachedSearchResults = [];
+  String _lastSearchQuery = '';
+
   Future<Database> get database async {
     if (_database != null) return _database!;
     _database = await _initDatabase();
@@ -845,13 +848,42 @@ class TempleDataService {
           return a.length.compareTo(b.length);
         });
 
-    // Limit to 5 suggestions
-    return sortedSuggestions.take(5).toList();
+    // Limit to 3 suggestions
+    return sortedSuggestions.take(3).toList();
   }
 
   // Helper method to check if text contains the query as a substring
   bool _containsQueryAsSubstring(String text, String query) {
     final normalizedText = _normalizeTextForSearch(text.toLowerCase(), '');
     return normalizedText.contains(query);
+  }
+
+  /// Cache search results and query for returning from temple details
+  void cacheSearchResults(List<Temple> results, String query) {
+    _cachedSearchResults = List.from(
+      results,
+    ); // Create a copy to avoid reference issues
+    _lastSearchQuery = query;
+  }
+
+  /// Get cached search results
+  List<Temple> getCachedSearchResults() {
+    return _cachedSearchResults;
+  }
+
+  /// Get the last search query
+  String getLastSearchQuery() {
+    return _lastSearchQuery;
+  }
+
+  /// Check if we have cached results
+  bool hasCachedResults() {
+    return _cachedSearchResults.isNotEmpty;
+  }
+
+  /// Clear the search cache (for example, when changing language)
+  void clearSearchCache() {
+    _cachedSearchResults = [];
+    _lastSearchQuery = '';
   }
 }

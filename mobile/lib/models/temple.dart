@@ -184,27 +184,44 @@ class Deity {
   static Map<String, String> parseSpecialDays(String specialDaysString) {
     final Map<String, String> result = {};
 
-    // Split by pipe to get individual day-description pairs
-    final pairs = specialDaysString.split('|');
+    try {
+      // Split by pipe to get individual day-description pairs
+      final pairs = specialDaysString.split('|');
 
-    for (var pair in pairs) {
-      // Split each pair by colon to separate key and value
-      final parts = pair.split(':');
-      if (parts.length == 2) {
-        result[parts[0]] = parts[1];
+      for (var pair in pairs) {
+        // Split each pair by colon to separate key and value
+        final parts = pair.split(':');
+        if (parts.length == 2) {
+          result[parts[0]] = parts[1];
+        }
       }
+    } catch (e) {
+      print('Error parsing special days: $e');
     }
 
     return result;
   }
 
   factory Deity.fromJson(Map<String, dynamic> json) {
+    // Check the type of special_days and handle accordingly
+    String specialDaysString;
+
+    if (json['special_days'] is Map) {
+      // Convert the map to the string format your code expects
+      final Map<String, dynamic> specialDaysMap = json['special_days'];
+      specialDaysString = specialDaysMap.entries
+          .map((entry) => '${entry.key}:${entry.value}')
+          .join('|');
+    } else {
+      specialDaysString = json['special_days'] as String;
+    }
+
     return Deity(
       name: json['name'],
       description: json['description'],
       significance: json['significance'],
       forms: List<String>.from(json['forms']),
-      specialDays: parseSpecialDays(json['special_days']),
+      specialDays: parseSpecialDays(specialDaysString),
     );
   }
 }

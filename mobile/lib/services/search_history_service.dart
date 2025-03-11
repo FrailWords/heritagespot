@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class SearchHistoryService {
   static const String _key = 'recent_searches';
-  static const int _maxSearches = 5;
+  static const int _maxSearches = 2;
 
   Future<List<String>> getRecentSearches() async {
     final prefs = await SharedPreferences.getInstance();
@@ -28,14 +28,17 @@ class SearchHistoryService {
       return;
     }
 
+    // Trim the query to a maximum length to prevent unusually long search terms
+    final trimmedQuery = query.length > 30 ? query.substring(0, 20) + '...' : query;
+
     final prefs = await SharedPreferences.getInstance();
     final List<String> searches = await getRecentSearches();
 
     // Remove the query if it already exists to avoid duplicates
-    searches.removeWhere((search) => search.toLowerCase() == query.toLowerCase());
+    searches.removeWhere((search) => search.toLowerCase() == trimmedQuery.toLowerCase());
 
     // Add the query to the beginning of the list
-    searches.insert(0, query);
+    searches.insert(0, trimmedQuery);
 
     // Limit the number of saved searches
     if (searches.length > _maxSearches) {

@@ -7,6 +7,7 @@ import '../services/temple_data_service.dart';
 import '../utils/map_launcher.dart';
 import '../utils/strings.dart';
 import '../widgets/cached_image_widget.dart';
+import '../widgets/zoomable_scroll_view.dart';
 
 class TempleDetailScreen extends StatefulWidget {
   final Temple temple;
@@ -135,203 +136,176 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     final temple = _currentTemple ?? widget.temple;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          // Main content with scrolling
-          _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : CustomScrollView(
-                controller: _scrollController,
-                physics: const BouncingScrollPhysics(),
-                slivers: [
-                  // Empty space for the fixed header image
-                  SliverToBoxAdapter(child: SizedBox(height: _imageHeight)),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : ZoomableScrollView(
+        scrollController: _scrollController,
+        fixedHeaderHeight: _imageHeight,
+        fixedHeader: _buildTempleHeader(temple, context),  // Pass context here
+        childBuilder: (scrollController) => CustomScrollView(
+          controller: scrollController,
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            // Empty space for the fixed header image
+            SliverToBoxAdapter(child: SizedBox(height: _imageHeight)),
 
-                  // Content sections
-                  SliverList(
-                    delegate: SliverChildListDelegate([
-                      // White card that holds all content
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(24),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 10,
-                              offset: const Offset(0, -5),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Center(
-                              child: Container(
-                                margin: const EdgeInsets.only(
-                                  top: 12,
-                                  bottom: 12,
-                                ),
-                                width: 40,
-                                height: 5,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[300],
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                            ),
-                            _buildOverviewSection(temple),
-                            _buildDisclaimerSection(),
-                            _buildArchitectureSection(temple),
-                            _buildDeitiesSection(temple),
-                            _buildRitualsSection(temple),
-                            _buildHistorySection(temple),
-                            _buildVisitingInfoSection(temple),
-                            _buildSpecialFeaturesSection(temple),
-                            _buildCommonQueriesSection(temple),
-                            const SizedBox(height: 80), // Space for FAB
-                          ],
-                        ),
-                      ),
-                    ]),
-                  ),
-                ],
-              ),
-
-          // Fixed header image
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: _imageHeight,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // Grey background as fallback
-                Container(color: Colors.grey[300]),
-
-                // Main temple image - always fully visible
-                Hero(
-                  tag: 'temple_image_${temple.id}',
-                  child: CachedImageWidget(
-                    templeId: temple.id,
-                    imageName: 'main.jpg',
-                    fit: BoxFit.cover,
-                  ),
-                ),
-
-                // Gradient overlay for better text visibility
+            // Content sections
+            SliverList(
+              delegate: SliverChildListDelegate([
+                // White card that holds all content
                 Container(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black.withOpacity(0.6),
-                        Colors.transparent,
-                        Colors.transparent,
-                        _showTitle
-                            ? Colors.white.withOpacity(0.9)
-                            : Colors.transparent,
-                      ],
-                      stops: const [0.0, 0.3, 0.7, 1.0],
+                    color: Colors.white,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(24),
                     ),
-                  ),
-                ),
-
-                // Temple name at bottom of image that fades in
-                if (_showTitle)
-                  Positioned(
-                    bottom: 16,
-                    left: 24,
-                    right: 24,
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 200),
-                      opacity: _showTitle ? 1.0 : 0.0,
-                      child: Text(
-                        temple.name,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white70,
-                          shadows: [
-                            Shadow(
-                              offset: const Offset(0, 1),
-                              blurRadius: 2.0,
-                              color: Colors.white.withOpacity(0.5),
-                            ),
-                          ],
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 10,
+                        offset: const Offset(0, -5),
                       ),
-                    ),
+                    ],
                   ),
-
-                // App bar with back button
-                Positioned(
-                  top: MediaQuery.of(context).padding.top,
-                  left: 8,
-                  right: 8,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.black38,
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(
-                            Icons.arrow_back,
-                            color: Colors.white,
+                      Center(
+                        child: Container(
+                          margin: const EdgeInsets.only(
+                            top: 12,
+                            bottom: 12,
                           ),
-                          onPressed: () => Navigator.pop(context),
-                          tooltip: _getLocalizedString('back'),
+                          width: 40,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                       ),
-                      // Container(
-                      //   decoration: BoxDecoration(
-                      //     color: Colors.black38,
-                      //     borderRadius: BorderRadius.circular(24),
-                      //   ),
-                      //   child: IconButton(
-                      //     icon: const Icon(Icons.share, color: Colors.white),
-                      //     onPressed: () {
-                      //       // Share temple info
-                      //       ScaffoldMessenger.of(context).showSnackBar(
-                      //         SnackBar(
-                      //           content: Text(
-                      //             _getLocalizedString('share') +
-                      //                 ' ${temple.name}',
-                      //           ),
-                      //         ),
-                      //       );
-                      //     },
-                      //     tooltip: _getLocalizedString('share_temple_info'),
-                      //   ),
-                      // ),
+                      _buildOverviewSection(temple),
+                      _buildDisclaimerSection(),
+                      _buildArchitectureSection(temple),
+                      _buildDeitiesSection(temple),
+                      _buildRitualsSection(temple),
+                      _buildHistorySection(temple),
+                      _buildVisitingInfoSection(temple),
+                      _buildSpecialFeaturesSection(temple),
+                      _buildCommonQueriesSection(temple),
+                      const SizedBox(height: 80), // Space for FAB
                     ],
                   ),
                 ),
-              ],
+              ]),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed:
-            () => launchMapsDirection(
-              temple.location.latitude,
-              temple.location.longitude,
-              temple.name,
-            ),
+        onPressed: () => launchMapsDirection(
+          temple.location.latitude,
+          temple.location.longitude,
+          temple.name,
+        ),
         icon: const Icon(Icons.directions),
         label: Text(_getLocalizedString('navigate')),
         backgroundColor: Colors.green,
         tooltip: _getLocalizedString('directions') + ' ${temple.name}',
       ),
+    );
+  }
+
+  Widget _buildTempleHeader(Temple temple, BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Grey background as fallback
+        Container(color: Colors.grey[300]),
+
+        // Main temple image - always fully visible
+        Hero(
+          tag: 'temple_image_${temple.id}',
+          child: CachedImageWidget(
+            templeId: temple.id,
+            imageName: 'main.jpg',
+            fit: BoxFit.cover,
+          ),
+        ),
+
+        // Gradient overlay for better text visibility
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withOpacity(0.6),
+                Colors.transparent,
+                Colors.transparent,
+                _showTitle
+                    ? Colors.white.withOpacity(0.9)
+                    : Colors.transparent,
+              ],
+              stops: const [0.0, 0.3, 0.7, 1.0],
+            ),
+          ),
+        ),
+
+        // Temple name at bottom of image that fades in
+        if (_showTitle)
+          Positioned(
+            bottom: 16,
+            left: 24,
+            right: 24,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 200),
+              opacity: _showTitle ? 1.0 : 0.0,
+              child: Text(
+                temple.name,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white70,
+                  shadows: [
+                    Shadow(
+                      offset: const Offset(0, 1),
+                      blurRadius: 2.0,
+                      color: Colors.white.withOpacity(0.5),
+                    ),
+                  ],
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+
+        // App bar with back button
+        Positioned(
+          top: MediaQuery.of(context).padding.top,
+          left: 8,
+          right: 8,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.black38,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back,
+                    color: Colors.white,
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                  tooltip: _getLocalizedString('back'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

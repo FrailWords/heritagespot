@@ -5,7 +5,7 @@
 class AppStrings {
   static Map<String, Map<String, String>> localizedStrings = {
     'eng_Latn': {
-      'app_name': 'Temples Of Southern India',
+      'app_name': 'HeritageSpot',
       'app_tagline': 'Explore our divine heritage',
       'select_language': 'Select Your Language',
       'choose_language_desc': 'Choose your preferred language for temple descriptions',
@@ -92,7 +92,7 @@ class AppStrings {
       'west': 'West',
     },
     'hin_Deva': {
-      'app_name': 'दक्षिण भारत के मंदिर ',
+      'app_name': 'HeritageSpot ',
       'app_tagline': 'हमारी दिव्य विरासत का अन्वेषण करें। ',
       'select_language': 'अपनी भाषा चुनें ',
       'choose_language_desc': 'मंदिर के विवरण के लिए अपनी पसंदीदा भाषा चुनें। ',
@@ -179,7 +179,7 @@ class AppStrings {
       'west': 'पश्चिम ',
     },
     'kan_Knda': {
-      'app_name': 'ದಕ್ಷಿಣ ಭಾರತದ ದೇವಾಲಯಗಳು ',
+      'app_name': 'HeritageSpot ',
       'app_tagline': 'ನಮ್ಮ ದೈವಿಕ ಪರಂಪರೆಯನ್ನು ಅನ್ವೇಷಿಸಿ. ',
       'select_language': 'ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ ',
       'choose_language_desc': 'ದೇವಾಲಯದ ವಿವರಣೆಗಾಗಿ ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. ',
@@ -266,7 +266,7 @@ class AppStrings {
       'west': 'ಪಶ್ಚಿಮ ',
     },
     'mal_Mlym': {
-      'app_name': 'ദക്ഷിണേന്ത്യയിലെ ക്ഷേത്രങ്ങൾ ',
+      'app_name': 'HeritageSpot ',
       'app_tagline': 'നമ്മുടെ ദൈവിക പൈതൃകം പര്യവേക്ഷണം ചെയ്യുക. ',
       'select_language': 'നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക ',
       'choose_language_desc': 'ക്ഷേത്ര വിവരണങ്ങൾക്കായി നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭാഷ തിരഞ്ഞെടുക്കുക. ',
@@ -353,7 +353,7 @@ class AppStrings {
       'west': 'പടിഞ്ഞാറ് ',
     },
     'tam_Taml': {
-      'app_name': 'தென்னிந்தியாவின் கோயில்கள் ',
+      'app_name': 'HeritageSpot ',
       'app_tagline': 'நமது தெய்வீக பாரம்பரியத்தை ஆராயுங்கள். ',
       'select_language': 'உங்கள் மொழியைத் தேர்ந்தெடுக்கவும் ',
       'choose_language_desc': 'கோயில் விளக்கங்களுக்கு உங்களுக்கு விருப்பமான மொழியைத் தேர்ந்தெடுக்கவும். ',
@@ -440,7 +440,7 @@ class AppStrings {
       'west': 'மேற்கத்திய ',
     },
     'tel_Telu': {
-      'app_name': 'దక్షిణ భారతదేశంలోని దేవాలయాలు ',
+      'app_name': 'HeritageSpot ',
       'app_tagline': 'మన దైవిక వారసత్వాన్ని అన్వేషించండి. ',
       'select_language': 'మీ భాషను ఎంచుకోండి ',
       'choose_language_desc': 'ఆలయ వివరణల కోసం మీకు ఇష్టమైన భాషను ఎంచుకోండి. ',
