@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -22,28 +23,55 @@ class QRCodeGenerator {
     final deepLinkManager = DeepLinkManager();
     final templeLink = deepLinkManager.generateTempleLink(temple.id);
     final sandalwoodColor = Color(0xFF6D3B26);
+    final characterColor = Color(0xFF8E4522);
 
-    debugPrint('Generated QR data: $templeLink');
+    List<String> regionalChars = ["அ", "अ", "গ", "મ", "ಮ", "ব", "మ", "അ", "A"];
 
-    return QrImageView(
-      data: templeLink,
-      version: QrVersions.auto,
-      errorCorrectionLevel: QrErrorCorrectLevel.H,
-      size: size,
-      backgroundColor: Colors.white,
-      eyeStyle: QrEyeStyle(
-        eyeShape: QrEyeShape.square,
-        color: sandalwoodColor,
-      ),
-      dataModuleStyle: QrDataModuleStyle(
-        dataModuleShape: QrDataModuleShape.square,
-        color: sandalwoodColor,
-      ),
-      // Use your temple icon
-      embeddedImage: AssetImage('assets/icon/icon.png'),
-      embeddedImageStyle: QrEmbeddedImageStyle(
-        size: Size(size * 0.35, size * 0.35),
-      ),
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // QR Code
+        QrImageView(
+          data: templeLink,
+          version: QrVersions.auto,
+          errorCorrectionLevel: QrErrorCorrectLevel.H,
+          size: size,
+          backgroundColor: Colors.white,
+          eyeStyle: QrEyeStyle(
+            eyeShape: QrEyeShape.square,
+            color: sandalwoodColor, // QR Code remains the same
+          ),
+          dataModuleStyle: QrDataModuleStyle(
+            dataModuleShape: QrDataModuleShape.square,
+            color: sandalwoodColor, // QR Code remains the same
+          ),
+          embeddedImage: AssetImage('assets/icon/icon.png'),
+          embeddedImageStyle: QrEmbeddedImageStyle(
+            size: Size(size * 0.30, size * 0.30),
+          ),
+        ),
+
+        // Decorative Regional Characters Around the Central Image
+        ...List.generate(regionalChars.length, (index) {
+          double radius = size * 0.4; // Distance from center
+          double angle = (2 * pi / regionalChars.length) * index; // Even distribution
+          double x = radius * cos(angle);
+          double y = radius * sin(angle);
+
+          return Positioned(
+            left: (size / 2) + x - (size * 0.06), // Centering adjustment
+            top: (size / 2) + y - (size * 0.06), // Centering adjustment
+            child: Text(
+              regionalChars[index],
+              style: TextStyle(
+                fontSize: size * 0.12,
+                fontWeight: FontWeight.bold,
+                color: characterColor, // ONLY Character Color Changed
+              ),
+            ),
+          );
+        }),
+      ],
     );
   }
 
