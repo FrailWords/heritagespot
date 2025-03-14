@@ -21,11 +21,14 @@ class QRCodeGenerator {
   Widget generateQRCode(Temple temple, {double size = 200.0}) {
     final deepLinkManager = DeepLinkManager();
     final templeLink = deepLinkManager.generateTempleLink(temple.id);
-    final sandalwoodColor = Color(0xFF8f5a3e);
+    final sandalwoodColor = Color(0xFF6D3B26);
+
+    debugPrint('Generated QR data: $templeLink');
 
     return QrImageView(
       data: templeLink,
       version: QrVersions.auto,
+      errorCorrectionLevel: QrErrorCorrectLevel.H,
       size: size,
       backgroundColor: Colors.white,
       eyeStyle: QrEyeStyle(
@@ -39,7 +42,7 @@ class QRCodeGenerator {
       // Use your temple icon
       embeddedImage: AssetImage('assets/icon/icon.png'),
       embeddedImageStyle: QrEmbeddedImageStyle(
-        size: Size(size * 0.25, size * 0.25),
+        size: Size(size * 0.35, size * 0.35),
       ),
     );
   }
@@ -96,12 +99,12 @@ class QRCodeGenerator {
       Overlay.of(context).insert(overlayEntry);
 
       // Add delay to ensure widget is rendered
-      await Future.delayed(Duration(milliseconds: 100));
+      await Future.delayed(Duration(milliseconds: 300));
 
       // Capture the rendered widget
       RenderRepaintBoundary boundary =
           qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+      ui.Image image = await boundary.toImage(pixelRatio: 5.0);
       ByteData? byteData = await image.toByteData(
         format: ui.ImageByteFormat.png,
       );
