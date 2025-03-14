@@ -1,5 +1,5 @@
 name: heritage_spot
-description: Explore heritage sites across Southern India
+description: Explore heritage sites across India
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -83,39 +83,73 @@ flutter:
     - assets/data/
     - assets/data/temples/
     - assets/data/temple_list.json
+    - assets/data/temples/ahobilam_nandyal/
     - assets/data/temples/annapoorneshwari_horanadu/
     - assets/data/temples/arunachaleswar_thiruvannamalai/
     - assets/data/temples/attukal_bhagavathy_trivandrum/
+    - assets/data/temples/badrinath_temple/
+    - assets/data/temples/banke_bihari_vrindavan/
+    - assets/data/temples/bhagavathy_chottanikkara/
     - assets/data/temples/bhutanatha_badami/
     - assets/data/temples/brihadisvara_thanjavur/
+    - assets/data/temples/chamundeshwari_mysore/
     - assets/data/temples/chennakeshava_belur/
+    - assets/data/temples/dilwara_temples/
     - assets/data/temples/durga_temple_aihole/
     - assets/data/temples/ekambareswarar_kanchipuram/
     - assets/data/temples/gangaikonda_cholapuram/
+    - assets/data/temples/gomateshwara_shravanabelagola/
     - assets/data/temples/guruvayur_krishna/
+    - assets/data/temples/jagannath_puri/
+    - assets/data/temples/jambukeswarar_thiruvanaikaval/
     - assets/data/temples/kailasanathar_kanchipuram/
+    - assets/data/temples/kalakadu_shadaiudaiyar/
+    - assets/data/temples/kamakhya_temple/
+    - assets/data/temples/kamakshi_amman_kanchipuram/
+    - assets/data/temples/kanakadurga_vijayawada/
+    - assets/data/temples/kapaleeshwarar_mylapore/
+    - assets/data/temples/kashi_vishwanath/
+    - assets/data/temples/kedarnath/
+    - assets/data/temples/khajuraho_temples/
+    - assets/data/temples/konark_sun_temple/
+    - assets/data/temples/krishna_janmabhoomi/
+    - assets/data/temples/kumari_amman/
     - assets/data/temples/lepakshi_veerabhadra/
     - assets/data/temples/mahabaleshwar_gokarna/
+    - assets/data/temples/mahadeva_ettumanoor/
+    - assets/data/temples/mahakaleshwar_ujjain/
+    - assets/data/temples/mallikarjuna_srisailam/
+    - assets/data/temples/manjunatha_dharmasthala/
     - assets/data/temples/meenakshi_madurai/
+    - assets/data/temples/melatur_shiva/
+    - assets/data/temples/mookambika_kollur/
     - assets/data/temples/murudeshwara_murdeshwar/
     - assets/data/temples/murugan_tiruchendur/
     - assets/data/temples/padmanabhaswamy_trivandrum/
     - assets/data/temples/parthasarathy_aranmula/
+    - assets/data/temples/rama_bhadrachalam/
     - assets/data/temples/ramanathaswamy_rameshwaram/
+    - assets/data/temples/ramappa_warangal/
     - assets/data/temples/ranganathaswamy_trichy/
     - assets/data/temples/sabarimala_ayyappa/
     - assets/data/temples/sarangapani_kumbakonam/
+    - assets/data/temples/sharadamba_sringeri/
     - assets/data/temples/shore_temple_mahabalipuram/
+    - assets/data/temples/simhachalam/
     - assets/data/temples/sivagiri_varkala/
+    - assets/data/temples/somnath_temple/
     - assets/data/temples/sri_krishna_udupi/
     - assets/data/temples/thirunelli_wayanad/
     - assets/data/temples/thiruvalla_temple/
+    - assets/data/temples/thousand_pillar_warangal/
     - assets/data/temples/tirupati_balaji/
     - assets/data/temples/vadakkunnathan_thrissur/
     - assets/data/temples/vaikom_mahadeva_temple/
     - assets/data/temples/veera_narayana_belavadi/
+    - assets/data/temples/venkatramana_karkala/
     - assets/data/temples/virupaksha_hampi/
     - assets/data/temples/vittala_hampi/
+    - assets/data/temples/yaganti_kurnool/
 
     # Temple images
     - assets/images/
@@ -153,6 +187,23 @@ flutter:
     - assets/images/veera_narayana_belavadi/
     - assets/images/virupaksha_hampi/
     - assets/images/vittala_hampi/
+    - assets/images/ahobilam_nandyal/
+    - assets/images/badrinath_temple/
+    - assets/images/banke_bihari_vrindavan/
+    - assets/images/bhagavathy_chottanikkara/
+    - assets/images/chamundeshwari_mysore/
+    - assets/images/dilwara_temples/
+    - assets/images/gomateshwara_shravanabelagola/
+    - assets/images/jagannath_puri/
+    - assets/images/jambukeswarar_thiruvanaikaval/
+    - assets/images/kalakadu_shadaiudaiyar/
+    - assets/images/kamakhya_temple/
+    - assets/images/kamakshi_amman_kanchipuram/
+    - assets/images/kanakadurga_vijayawada/
+    - assets/images/kapaleeshwarar_mylapore/
+    - assets/images/kashi_vishwanath/
+    - assets/images/kedarnath/
+    - assets/images/melatur_shiva/
     # Add more temple image directories as needed
 
     # Fonts
