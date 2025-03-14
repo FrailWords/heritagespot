@@ -209,6 +209,9 @@ class LanguageSelector extends StatelessWidget {
       case 'tel': return Colors.purple;
       case 'kan': return Colors.green;
       case 'mal': return Colors.teal;
+      case 'mar': return Colors.deepOrange;
+      case 'ben': return Colors.indigo;
+      case 'guj': return Colors.amber;
       default:
       // For other languages, create a color based on the hashcode of the language code
         final hash = languageCode.hashCode;

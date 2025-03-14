@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../models/language.dart';
+import '../models/region.dart';
 import '../models/temple.dart';
 import 'location_service.dart';
 
@@ -25,7 +26,6 @@ class TempleDataService {
   TempleDataService._internal();
 
   List<Temple> _cachedSearchResults = [];
-  String _lastSearchQuery = '';
 
   Future<Database> get database async {
     if (_database != null) return _database!;
@@ -393,6 +393,7 @@ class TempleDataService {
   }
 
   Future<Temple?> getTemple(String id, {String? languageCode}) async {
+    // First try the database
     final db = await database;
     final lang = languageCode ?? await getCurrentLanguageCode();
 
@@ -408,9 +409,62 @@ class TempleDataService {
       return getTemple(id, languageCode: DEFAULT_LANGUAGE);
     }
 
-    if (temples.isEmpty) return null;
+    if (temples.isNotEmpty) {
+      return _createTempleFromData(temples.first);
+    }
 
-    return _createTempleFromData(temples.first);
+    // If not in database, try loading from assets using the new structure
+    try {
+      // Find which region/state this temple belongs to
+      final regions = await loadRegionalTempleData();
+      for (final region in regions) {
+        for (final state in region.states) {
+          if (state.templeIds.contains(id)) {
+            // Construct path based on region/state structure
+            final assetPath = 'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/$id/$lang.json';
+
+            try {
+              final String templeDataJson = await rootBundle.loadString(assetPath);
+              final templeData = json.decode(templeDataJson);
+              final temple = Temple.fromJson(templeData);
+
+              // Cache in database for future use
+              await saveTemple(temple, lang);
+
+              return temple;
+            } catch (e) {
+              // Try again with default language
+              if (lang != DEFAULT_LANGUAGE) {
+                final defaultPath = 'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/$id/${DEFAULT_LANGUAGE}.json';
+                try {
+                  final String templeDataJson = await rootBundle.loadString(defaultPath);
+                  final templeData = json.decode(templeDataJson);
+                  final temple = Temple.fromJson(templeData);
+
+                  // Cache in database for future use
+                  await saveTemple(temple, DEFAULT_LANGUAGE);
+
+                  return temple;
+                } catch (e) {
+                  print('Temple file not found for $id in default language: $e');
+                }
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {
+      print('Error loading temple from assets: $e');
+    }
+
+    return null;
+  }
+
+  // Helper method to convert region ID to proper directory name format
+  String _capitalizeWithUnderscore(String input) {
+    final parts = input.split('_');
+    final capitalized = parts.map((part) => part[0].toUpperCase() + part.substring(1)).join('_');
+    return capitalized;
   }
 
   Future<List<Temple>> getAllTemples({String? languageCode}) async {
@@ -434,141 +488,6 @@ class TempleDataService {
     return temples.map((data) => _createTempleFromData(data)).toList();
   }
 
-  Future<List<Temple>> searchTemples(
-    String query, {
-    String? languageCode,
-  }) async {
-    final db = await database;
-    final lang = languageCode ?? await getCurrentLanguageCode();
-
-    final temples = await db.query(
-      'temples',
-      where: 'language_code = ?',
-      whereArgs: [lang],
-    );
-
-    // If no temples found in the requested language, fall back to the default language
-    if (temples.isEmpty && lang != DEFAULT_LANGUAGE) {
-      print(
-        "No temples found in $lang for search, falling back to ${DEFAULT_LANGUAGE}",
-      );
-      return searchTemples(query, languageCode: DEFAULT_LANGUAGE);
-    }
-
-    // Normalize the query according to language script
-    final normalizedQuery = _normalizeTextForSearch(
-      query.toLowerCase().trim(),
-      lang,
-    );
-
-    return temples.map((data) => _createTempleFromData(data)).where((temple) {
-      // Create a searchable text combining all relevant fields
-      final searchableText = _createSearchableText(temple, lang);
-
-      // For exact matches
-      if (searchableText.contains(normalizedQuery)) {
-        return true;
-      }
-
-      // For phonetic/approximate matches (if query is 3+ characters)
-      if (normalizedQuery.length >= 3) {
-        return _hasApproximateMatch(searchableText, normalizedQuery, lang);
-      }
-
-      return false;
-    }).toList();
-  }
-
-  // Helper method to normalize text based on language
-  String _normalizeTextForSearch(String text, String languageCode) {
-    // Remove diacritics/accents for Latin script
-    if (languageCode.endsWith('_Latn')) {
-      return _removeDiacritics(text);
-    }
-
-    // Normalize Devanagari nuktas and other marks
-    if (languageCode.endsWith('_Deva')) {
-      // Basic Devanagari normalization
-      return text.replaceAll('\u093c', ''); // Remove nukta
-    }
-
-    return text;
-  }
-
-  // Helper method to remove diacritics from Latin text
-  String _removeDiacritics(String text) {
-    // Simple diacritic mapping for Latin script
-    const diacritics = {
-      'à': 'a',
-      'á': 'a',
-      'â': 'a',
-      'ã': 'a',
-      'ä': 'a',
-      'å': 'a',
-      'è': 'e',
-      'é': 'e',
-      'ê': 'e',
-      'ë': 'e',
-      'ì': 'i',
-      'í': 'i',
-      'î': 'i',
-      'ï': 'i',
-      'ò': 'o',
-      'ó': 'o',
-      'ô': 'o',
-      'õ': 'o',
-      'ö': 'o',
-      'ù': 'u',
-      'ú': 'u',
-      'û': 'u',
-      'ü': 'u',
-      'ñ': 'n',
-      'ç': 'c',
-    };
-
-    return text.split('').map((char) => diacritics[char] ?? char).join('');
-  }
-
-  // Create searchable text with language-specific considerations
-  String _createSearchableText(Temple temple, String languageCode) {
-    final searchFields = [
-      temple.id,
-      temple.name,
-      temple.brief,
-      temple.location.address,
-      temple.history.origin,
-      ...temple.history.mythology,
-      temple.architecture.style,
-      ...temple.deities.map((d) => d.name),
-      ...temple.deities.map((d) => d.description),
-      temple.significance.religious,
-      temple.significance.architectural,
-      temple.significance.cultural,
-      ...temple.significance.specialFeatures,
-    ];
-
-    // Join all fields and normalize for the specific language
-    return _normalizeTextForSearch(
-      searchFields.join(' ').toLowerCase(),
-      languageCode,
-    );
-  }
-
-  // Check for approximate/fuzzy matches
-  bool _hasApproximateMatch(String text, String query, String languageCode) {
-    // Simple approximate matching - check if any words start with the query
-    final words = text.split(' ');
-    for (final word in words) {
-      if (word.startsWith(query)) {
-        return true;
-      }
-    }
-
-    // For languages with different scripts, you might implement
-    // more advanced phonetic matching algorithms here
-
-    return false;
-  }
 
   // Load temple data from JSON assets and save to database
   Future<void> loadTempleDataFromAssets() async {
@@ -576,7 +495,6 @@ class TempleDataService {
       final db = await database;
 
       print("Checking if data is already loaded");
-      // Use a simple query outside any transaction
       final count = Sqflite.firstIntValue(
         await db.rawQuery('SELECT COUNT(*) FROM languages'),
       );
@@ -585,7 +503,6 @@ class TempleDataService {
         print('Languages already in database: $count');
       } else {
         print('Languages table empty, adding default languages');
-        // Insert languages one by one, not in transaction
         for (final languageCode in Language.allCodes) {
           try {
             final language = Language(
@@ -601,7 +518,6 @@ class TempleDataService {
         }
       }
 
-      // Now load temple data without nested transactions
       final templeCount = Sqflite.firstIntValue(
         await db.rawQuery('SELECT COUNT(*) FROM temples'),
       );
@@ -611,48 +527,35 @@ class TempleDataService {
         return;
       }
 
-      print('Loading temple list');
-      final String templeListJson = await rootBundle.loadString(
-        'assets/data/temple_list.json',
-      );
-      final List<dynamic> templeList = json.decode(templeListJson);
-      print('Found ${templeList.length} temples in list');
+      print('Loading temple data from organized structure');
 
-      // Add to the beginning of the method
-      print("Checking if temple data exists by language");
-      final languageCoverage = await getTranslationCoverageReport();
-      print("Current translation coverage: $languageCoverage");
+      // Load the regional temple data to get all temple IDs by region/state
+      final regions = await loadRegionalTempleData();
 
-      // When processing temple files, try all language files
-      for (var templeInfo in templeList) {
-        try {
-          final String templeId = templeInfo['id'];
-          print('Processing temple: $templeId');
+      for (final region in regions) {
+        for (final state in region.states) {
+          for (final templeId in state.templeIds) {
+            print('Processing temple: $templeId in ${state.name}, ${region.name}');
 
-          // Get all available languages for this temple explicitly
-          print("Checking languages for temple $templeId");
-          for (final languageCode in Language.allCodes) {
-            final assetPath =
-                'assets/data/temples/$templeId/$languageCode.json';
-            try {
-              // Try loading directly by path
-              final String templeDataJson = await rootBundle.loadString(
-                assetPath,
-              );
-              print('Loaded temple data for $templeId in $languageCode');
+            // Get all available languages for this temple
+            for (final languageCode in Language.allCodes) {
+              final assetPath = 'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/$templeId/$languageCode.json';
 
-              final templeData = json.decode(templeDataJson);
-              final temple = Temple.fromJson(templeData);
+              try {
+                final String templeDataJson = await rootBundle.loadString(assetPath);
+                print('Loaded temple data for $templeId in $languageCode');
 
-              // Save to database
-              await saveTemple(temple, languageCode);
-              print('Saved temple: ${temple.name} in $languageCode');
-            } catch (e) {
-              // Skip languages without files
+                final templeData = json.decode(templeDataJson);
+                final temple = Temple.fromJson(templeData);
+
+                // Save to database
+                await saveTemple(temple, languageCode);
+                print('Saved temple: ${temple.name} in $languageCode');
+              } catch (e) {
+                // Skip languages without files
+              }
             }
           }
-        } catch (e) {
-          print('Error processing temple: $e');
         }
       }
     } catch (e) {
@@ -660,220 +563,16 @@ class TempleDataService {
     }
   }
 
-  // Check which language files are available for a temple
-  Future<List<String>> _getAvailableLanguagesForTemple(String templeId) async {
-    final List<String> availableLanguages = [];
-    print('DEBUG: Checking languages for temple $templeId');
-
-    try {
-      final languages = await getLanguages();
-      print('DEBUG: Got ${languages.length} languages to check');
-
-      for (final language in languages) {
-        final assetPath = 'assets/data/temples/$templeId/${language.code}.json';
-        print('DEBUG: Checking path: $assetPath');
-
-        try {
-          final asset = await rootBundle.load(assetPath);
-          print('DEBUG: Asset exists with ${asset.lengthInBytes} bytes');
-          availableLanguages.add(language.code);
-          print('Found language ${language.code} for temple $templeId');
-        } catch (e) {
-          print('DEBUG: Failed to load $assetPath: $e');
-          print('No data for ${language.code} for temple $templeId');
-        }
-      }
-
-      print('DEBUG: Found ${availableLanguages.length} languages for temple');
-    } catch (e) {
-      print('ERROR in _getAvailableLanguagesForTemple: $e');
-      print(StackTrace.current);
-    }
-
-    if (availableLanguages.isEmpty) {
-      print('DEBUG: No languages found, adding default');
-      availableLanguages.add(DEFAULT_LANGUAGE);
-    }
-
-    return availableLanguages;
-  }
-
-  // Helper function to get the minimum of two integers
-  int min(int a, int b) {
-    return a < b ? a : b;
-  }
-
-  // Update language status (active/inactive)
-  Future<void> updateLanguageStatus(String languageCode, bool isActive) async {
-    final db = await database;
-    await db.update(
-      'languages',
-      {'is_active': isActive ? 1 : 0},
-      where: 'code = ?',
-      whereArgs: [languageCode],
-    );
-  }
-
-  // Clear all temple data for a specific language (useful for updates)
-  Future<void> clearLanguageData(String languageCode) async {
-    if (languageCode == DEFAULT_LANGUAGE) {
-      throw Exception('Cannot clear data for the default language');
-    }
-
-    final db = await database;
-    await db.delete(
-      'temples',
-      where: 'language_code = ?',
-      whereArgs: [languageCode],
-    );
-  }
-
-  // Get list of temples that have translations in a specific language
-  Future<List<String>> getTempleIdsWithTranslation(String languageCode) async {
-    final db = await database;
-    final results = await db.query(
-      'temples',
-      columns: ['id'],
-      where: 'language_code = ?',
-      whereArgs: [languageCode],
-      distinct: true,
-    );
-
-    return results.map((row) => row['id'] as String).toList();
-  }
-
-  // Get a report of translation coverage
-  Future<Map<String, int>> getTranslationCoverageReport() async {
-    final db = await database;
-    final languages = await getLanguages();
-    final Map<String, int> coverage = {};
-
-    // Get total number of temples
-    final totalTemples =
-        Sqflite.firstIntValue(
-          await db.rawQuery(
-            'SELECT COUNT(DISTINCT id) FROM temples WHERE language_code = ?',
-            [DEFAULT_LANGUAGE],
-          ),
-        ) ??
-        0;
-
-    // Get count for each language
-    for (final language in languages) {
-      final count =
-          Sqflite.firstIntValue(
-            await db.rawQuery(
-              'SELECT COUNT(DISTINCT id) FROM temples WHERE language_code = ?',
-              [language.code],
-            ),
-          ) ??
-          0;
-
-      coverage[language.code] = count;
-    }
-
-    return coverage;
-  }
-
-  // Method to get search suggestions based on temple attributes
-  Future<List<String>> getSearchSuggestions(
-    String query, {
-    String? languageCode,
-  }) async {
-    if (query.length < 3) return [];
-
-    final db = await database;
-    final lang = languageCode ?? await getCurrentLanguageCode();
-
-    print('Getting suggestions for "$query" in language: $lang');
-
-    // Get all temples in the requested language
-    final temples = await db.query(
-      'temples',
-      where: 'language_code = ?',
-      whereArgs: [lang],
-    );
-
-    // If no temples found in the requested language, fall back to default
-    if (temples.isEmpty && lang != DEFAULT_LANGUAGE) {
-      print(
-        'No temples found in $lang for suggestions, falling back to ${DEFAULT_LANGUAGE}',
-      );
-      return getSearchSuggestions(query, languageCode: DEFAULT_LANGUAGE);
-    }
-
-    // Process temples and extract suggestions
-    final normalizedQuery = _normalizeTextForSearch(
-      query.toLowerCase().trim(),
-      lang,
-    );
-    final Set<String> suggestions = {};
-
-    // Load all temples and extract relevant fields for suggestions
-    for (final temple in temples) {
-      final templeObj = _createTempleFromData(temple);
-
-      // Check temple name
-      if (_containsQueryAsSubstring(templeObj.name, normalizedQuery)) {
-        suggestions.add(templeObj.name);
-      }
-
-      // Check location address (city, state, etc.)
-      if (_containsQueryAsSubstring(
-        templeObj.location.address,
-        normalizedQuery,
-      )) {
-        suggestions.add(templeObj.location.address);
-      }
-
-      // Check deity names
-      for (final deity in templeObj.deities) {
-        if (_containsQueryAsSubstring(deity.name, normalizedQuery)) {
-          suggestions.add(deity.name);
-        }
-      }
-    }
-
-    // Sort and limit the suggestions
-    final sortedSuggestions =
-        suggestions.toList()..sort((a, b) {
-          // Prioritize suggestions that start with the query
-          final aStarts = a.toLowerCase().startsWith(normalizedQuery);
-          final bStarts = b.toLowerCase().startsWith(normalizedQuery);
-
-          if (aStarts && !bStarts) return -1;
-          if (!aStarts && bStarts) return 1;
-
-          // Then sort by length (shorter first)
-          return a.length.compareTo(b.length);
-        });
-
-    // Limit to 3 suggestions
-    return sortedSuggestions.take(3).toList();
-  }
-
-  // Helper method to check if text contains the query as a substring
-  bool _containsQueryAsSubstring(String text, String query) {
-    final normalizedText = _normalizeTextForSearch(text.toLowerCase(), '');
-    return normalizedText.contains(query);
-  }
-
   /// Cache search results and query for returning from temple details
   void cacheSearchResults(List<Temple> results, String query) {
     _cachedSearchResults = List.from(
       results,
     ); // Create a copy to avoid reference issues
-    _lastSearchQuery = query;
   }
 
   /// Get cached search results
   List<Temple> getCachedSearchResults() {
     return _cachedSearchResults;
-  }
-
-  /// Get the last search query
-  String getLastSearchQuery() {
-    return _lastSearchQuery;
   }
 
   /// Check if we have cached results
@@ -884,6 +583,102 @@ class TempleDataService {
   /// Clear the search cache (for example, when changing language)
   void clearSearchCache() {
     _cachedSearchResults = [];
-    _lastSearchQuery = '';
+  }
+
+  // Load the temple list and organize by regions/states
+  Future<List<Region>> loadRegionalTempleData({String? languageCode}) async {
+    // Get all regions with empty temple lists
+    final regions = Region.getAllRegions();
+
+    try {
+      final String templeListJson = await rootBundle.loadString('assets/data/temple_list.json');
+      final List<dynamic> templeList = json.decode(templeListJson);
+
+      // Load the mapping of temples to their regions/states
+      final manifestContent = await rootBundle.loadString('AssetManifest.json');
+      final Map<String, dynamic> manifest = json.decode(manifestContent);
+
+      // Look for directory patterns in the manifest that match our structure
+      for (final assetPath in manifest.keys) {
+        // Example pattern: assets/data/South_India/tamil_nadu/meenakshi_madurai/
+        if (assetPath.contains('assets/data/') && assetPath.contains('_India/')) {
+          // Extract temple data
+          final pathParts = assetPath.split('/');
+          if (pathParts.length >= 5) {
+            final regionId = pathParts[2].toLowerCase(); // South_India -> south_india
+            final stateId = pathParts[3]; // tamil_nadu
+
+            // Only process if this is a temple directory, not a file
+            if (pathParts.length > 5) {
+              final templeId = pathParts[4]; // meenakshi_madurai
+
+              // Find the region and state and add the temple
+              for (final region in regions) {
+                if (region.id == regionId) {
+                  final state = region.getStateById(stateId);
+                  if (state != null) {
+                    state.addTempleId(templeId);
+                  }
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return regions;
+    } catch (e) {
+      print('Error loading regional temple data: $e');
+      return regions; // Return empty regions on error
+    }
+  }
+
+// Get all temples for a specific region
+  Future<List<Temple>> getTemplesByRegion(String regionId, {String? languageCode}) async {
+    final lang = languageCode ?? await getCurrentLanguageCode();
+    final temples = <Temple>[];
+
+    try {
+      final regions = await loadRegionalTempleData();
+      final region = regions.firstWhere((r) => r.id == regionId);
+
+      for (final state in region.states) {
+        temples.addAll(await getTemplesByState(state.id, languageCode: lang));
+      }
+
+      return temples;
+    } catch (e) {
+      print('Error getting temples by region: $e');
+      return [];
+    }
+  }
+
+// Get all temples for a specific state
+  Future<List<Temple>> getTemplesByState(String stateId, {String? languageCode}) async {
+    final lang = languageCode ?? await getCurrentLanguageCode();
+    final temples = <Temple>[];
+
+    try {
+      final regions = await loadRegionalTempleData();
+
+      for (final region in regions) {
+        final state = region.getStateById(stateId);
+        if (state != null) {
+          for (final templeId in state.templeIds) {
+            final temple = await getTemple(templeId, languageCode: lang);
+            if (temple != null) {
+              temples.add(temple);
+            }
+          }
+          break;
+        }
+      }
+
+      return temples;
+    } catch (e) {
+      print('Error getting temples by state: $e');
+      return [];
+    }
   }
 }

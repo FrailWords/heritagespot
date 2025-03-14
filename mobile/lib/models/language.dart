@@ -56,8 +56,11 @@ class Language {
   static const String telugu = 'tel_Telu';
   static const String kannada = 'kan_Knda';
   static const String malayalam = 'mal_Mlym';
+  static const String marathi = 'mar_Deva';
+  static const String bengali = 'ben_Beng';
+  static const String gujarati = 'guj_Gujr';
 
-  // All officially supported language codes (all 22 official Indian languages)
+  // All officially supported language codes
   static const List<String> allCodes = [
     'eng_Latn', // English
     'hin_Deva', // Hindi
@@ -65,47 +68,86 @@ class Language {
     'mal_Mlym', // Malayalam
     'tam_Taml', // Tamil
     'tel_Telu', // Telugu
+    'mar_Deva', // Marathi
+    'ben_Beng', // Bengali
+    'guj_Gujr', // Gujarati
   ];
-
-  // South Indian language codes are now removed as all languages are equal
-  // Languages shouldn't be grouped or separated based on region
 
   // Get native language name from code
   static String getNativeName(String code) {
     switch (code) {
-      case 'eng_Latn': return 'English';
-      case 'hin_Deva': return 'हिन्दी';
-      case 'kan_Knda': return 'ಕನ್ನಡ';
-      case 'mal_Mlym': return 'മലയാളം';
-      case 'tam_Taml': return 'தமிழ்';
-      case 'tel_Telu': return 'తెలుగు';
-      default: return code;
+      case 'eng_Latn':
+        return 'English';
+      case 'hin_Deva':
+        return 'हिन्दी';
+      case 'kan_Knda':
+        return 'ಕನ್ನಡ';
+      case 'mal_Mlym':
+        return 'മലയാളം';
+      case 'tam_Taml':
+        return 'தமிழ்';
+      case 'tel_Telu':
+        return 'తెలుగు';
+      case 'mar_Deva':
+        return 'मराठी';
+      case 'ben_Beng':
+        return 'বাংলা';
+      case 'guj_Gujr':
+        return 'ગુજરાતી';
+      default:
+        return code;
     }
   }
 
   // Get language name from code
   static String getName(String code) {
     switch (code) {
-      case 'eng_Latn': return 'English';
-      case 'hin_Deva': return 'Hindi';
-      case 'kan_Knda': return 'Kannada';
-      case 'mal_Mlym': return 'Malayalam';
-      case 'tam_Taml': return 'Tamil';
-      case 'tel_Telu': return 'Telugu';
-      default: return code;
+      case 'eng_Latn':
+        return 'English';
+      case 'hin_Deva':
+        return 'Hindi';
+      case 'kan_Knda':
+        return 'Kannada';
+      case 'mal_Mlym':
+        return 'Malayalam';
+      case 'tam_Taml':
+        return 'Tamil';
+      case 'tel_Telu':
+        return 'Telugu';
+      case 'mar_Deva':
+        return 'Marathi';
+      case 'ben_Beng':
+        return 'Bengali';
+      case 'guj_Gujr':
+        return 'Gujarati';
+      default:
+        return code;
     }
   }
 
   // Get a native script character for display
   static String getNativeChar(String code) {
     switch (code) {
-      case 'eng_Latn': return 'A';
-      case 'hin_Deva': return 'अ';
-      case 'tam_Taml': return 'அ';
-      case 'tel_Telu': return 'అ';
-      case 'kan_Knda': return 'ಕ';
-      case 'mal_Mlym': return 'മ';
-      default: return code.substring(0, 1).toUpperCase();
+      case 'eng_Latn':
+        return 'A';
+      case 'hin_Deva':
+        return 'अ';
+      case 'tam_Taml':
+        return 'அ';
+      case 'tel_Telu':
+        return 'అ';
+      case 'kan_Knda':
+        return 'ಕ';
+      case 'mal_Mlym':
+        return 'മ';
+      case 'mar_Deva':
+        return 'म';
+      case 'ben_Beng':
+        return 'ব';
+      case 'guj_Gujr':
+        return 'ગ';
+      default:
+        return code.substring(0, 1).toUpperCase();
     }
   }
 }
