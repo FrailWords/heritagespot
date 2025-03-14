@@ -197,6 +197,8 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   }
 
   Widget _buildRegionFilters() {
+    final languageProvider = Provider.of<LanguageProvider>(context);
+
     return Container(
       height: 50,
       padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -210,7 +212,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: FilterChip(
-              label: Text(region.name),
+              label: Text(region.getLocalizedName(context, languageProvider)), // Use localized name
               selected: isSelected,
               onSelected: (_) => _loadTemplesByRegion(region.id),
               selectedColor: region.color.withOpacity(0.2),
@@ -223,6 +225,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   }
 
   Widget _buildStateFilters() {
+    final languageProvider = Provider.of<LanguageProvider>(context);
     final selectedRegion = _regions.firstWhere(
           (region) => region.id == _selectedRegionId,
       orElse: () => app_region.Region.getAllRegions()[0],
@@ -246,7 +249,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: FilterChip(
-              label: Text(state.name),
+              label: Text(state.getLocalizedName(context, languageProvider)), // Use localized name
               selected: isSelected,
               onSelected: (_) => _loadTemplesByState(state.id),
               selectedColor: selectedRegion.color.withOpacity(0.2),
@@ -265,6 +268,8 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   }
 
   Widget _buildRegionGrid() {
+    final languageProvider = Provider.of<LanguageProvider>(context);
+
     return GridView.builder(
       padding: const EdgeInsets.all(16),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -304,7 +309,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  region.name,
+                  region.getLocalizedName(context, languageProvider), // Use localized name
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,

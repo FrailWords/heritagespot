@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:heritage_spot/models/state.dart';
+
+import '../providers/language_provider.dart';
+import '../utils/strings.dart';
 
 /// Model representing a geographical region of India
 class Region {
   final String id;
   final String name;
-  final List<State> states;
+  final List<IndianState> states;
   final Color color;
   final IconData icon;
 
@@ -22,7 +26,7 @@ class Region {
   }
 
   /// Get a state by its ID
-  State? getStateById(String stateId) {
+  IndianState? getStateById(String stateId) {
     try {
       return states.firstWhere((state) => state.id == stateId);
     } catch (e) {
@@ -39,12 +43,12 @@ class Region {
         color: Colors.orange,
         icon: Icons.south,
         states: [
-          State(id: 'tamil_nadu', name: 'Tamil Nadu', templeIds: []),
-          State(id: 'kerala', name: 'Kerala', templeIds: []),
-          State(id: 'karnataka', name: 'Karnataka', templeIds: []),
-          State(id: 'andhra_pradesh', name: 'Andhra Pradesh', templeIds: []),
-          State(id: 'telangana', name: 'Telangana', templeIds: []),
-          State(id: 'goa', name: 'Goa', templeIds: []),
+          IndianState(id: 'tamil_nadu', name: 'Tamil Nadu', templeIds: []),
+          IndianState(id: 'kerala', name: 'Kerala', templeIds: []),
+          IndianState(id: 'karnataka', name: 'Karnataka', templeIds: []),
+          IndianState(id: 'andhra_pradesh', name: 'Andhra Pradesh', templeIds: []),
+          IndianState(id: 'telangana', name: 'Telangana', templeIds: []),
+          IndianState(id: 'goa', name: 'Goa', templeIds: []),
         ],
       ),
       Region(
@@ -53,13 +57,13 @@ class Region {
         color: Colors.blue,
         icon: Icons.north,
         states: [
-          State(id: 'uttar_pradesh', name: 'Uttar Pradesh', templeIds: []),
-          State(id: 'uttarakhand', name: 'Uttarakhand', templeIds: []),
-          State(id: 'delhi', name: 'Delhi', templeIds: []),
-          State(id: 'haryana', name: 'Haryana', templeIds: []),
-          State(id: 'jammu_kashmir', name: 'Jammu & Kashmir', templeIds: []),
-          State(id: 'himachal_pradesh', name: 'Himachal Pradesh', templeIds: []),
-          State(id: 'punjab', name: 'Punjab', templeIds: []),
+          IndianState(id: 'uttar_pradesh', name: 'Uttar Pradesh', templeIds: []),
+          IndianState(id: 'uttarakhand', name: 'Uttarakhand', templeIds: []),
+          IndianState(id: 'delhi', name: 'Delhi', templeIds: []),
+          IndianState(id: 'haryana', name: 'Haryana', templeIds: []),
+          IndianState(id: 'jammu_kashmir', name: 'Jammu & Kashmir', templeIds: []),
+          IndianState(id: 'himachal_pradesh', name: 'Himachal Pradesh', templeIds: []),
+          IndianState(id: 'punjab', name: 'Punjab', templeIds: []),
         ],
       ),
       Region(
@@ -68,9 +72,9 @@ class Region {
         color: Colors.purple,
         icon: Icons.west,
         states: [
-          State(id: 'gujarat', name: 'Gujarat', templeIds: []),
-          State(id: 'maharashtra', name: 'Maharashtra', templeIds: []),
-          State(id: 'rajasthan', name: 'Rajasthan', templeIds: []),
+          IndianState(id: 'gujarat', name: 'Gujarat', templeIds: []),
+          IndianState(id: 'maharashtra', name: 'Maharashtra', templeIds: []),
+          IndianState(id: 'rajasthan', name: 'Rajasthan', templeIds: []),
         ],
       ),
       Region(
@@ -79,13 +83,13 @@ class Region {
         color: Colors.green,
         icon: Icons.east,
         states: [
-          State(id: 'odisha', name: 'Odisha', templeIds: []),
-          State(id: 'west_bengal', name: 'West Bengal', templeIds: []),
-          State(id: 'bihar', name: 'Bihar', templeIds: []),
-          State(id: 'jharkhand', name: 'Jharkhand', templeIds: []),
-          State(id: 'assam', name: 'Assam', templeIds: []),
-          State(id: 'arunachal_pradesh', name: 'Arunachal Pradesh', templeIds: []),
-          State(id: 'northeast', name: 'Other Northeast States', templeIds: []),
+          IndianState(id: 'odisha', name: 'Odisha', templeIds: []),
+          IndianState(id: 'west_bengal', name: 'West Bengal', templeIds: []),
+          IndianState(id: 'bihar', name: 'Bihar', templeIds: []),
+          IndianState(id: 'jharkhand', name: 'Jharkhand', templeIds: []),
+          IndianState(id: 'assam', name: 'Assam', templeIds: []),
+          IndianState(id: 'arunachal_pradesh', name: 'Arunachal Pradesh', templeIds: []),
+          IndianState(id: 'northeast', name: 'Other Northeast States', templeIds: []),
         ],
       ),
       Region(
@@ -94,11 +98,29 @@ class Region {
         color: Colors.red,
         icon: Icons.location_on,
         states: [
-          State(id: 'madhya_pradesh', name: 'Madhya Pradesh', templeIds: []),
-          State(id: 'chhattisgarh', name: 'Chhattisgarh', templeIds: []),
+          IndianState(id: 'madhya_pradesh', name: 'Madhya Pradesh', templeIds: []),
+          IndianState(id: 'chhattisgarh', name: 'Chhattisgarh', templeIds: []),
         ],
       ),
     ];
+  }
+
+  String getLocalizedName(BuildContext context, LanguageProvider languageProvider) {
+    final languageCode = languageProvider.currentLanguage?.code ?? 'eng_Latn';
+    switch(id) {
+      case 'south_india':
+        return AppStrings.get('south_india', languageCode);
+      case 'north_india':
+        return AppStrings.get('north_india', languageCode);
+      case 'east_india':
+        return AppStrings.get('east_india', languageCode);
+      case 'west_india':
+        return AppStrings.get('west_india', languageCode);
+      case 'central_india':
+        return AppStrings.get('central_india', languageCode);
+      default:
+        return name;
+    }
   }
 
   /// Find a region by state ID
@@ -114,22 +136,3 @@ class Region {
   }
 }
 
-/// Model representing a state within a region
-class State {
-  final String id;
-  final String name;
-  final List<String> templeIds;
-
-  State({
-    required this.id,
-    required this.name,
-    required this.templeIds,
-  });
-
-  /// Add a temple ID to the state
-  void addTempleId(String templeId) {
-    if (!templeIds.contains(templeId)) {
-      templeIds.add(templeId);
-    }
-  }
-}
