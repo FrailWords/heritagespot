@@ -114,10 +114,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
     );
 
     if (widget.borderRadius != null) {
-      return ClipRRect(
-        borderRadius: widget.borderRadius!,
-        child: imageWidget,
-      );
+      return ClipRRect(borderRadius: widget.borderRadius!, child: imageWidget);
     }
 
     return imageWidget;
@@ -131,9 +128,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
         color: Colors.grey[300],
         borderRadius: widget.borderRadius,
       ),
-      child: const Center(
-        child: CircularProgressIndicator(),
-      ),
+      child: const Center(child: CircularProgressIndicator()),
     );
   }
 

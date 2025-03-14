@@ -12,10 +12,7 @@ class LanguageSettingsScreen extends StatelessWidget {
     final languageProvider = Provider.of<LanguageProvider>(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Language Settings'),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text('Language Settings'), elevation: 0),
       body: Column(
         children: [
           // Header with informational text
@@ -24,10 +21,7 @@ class LanguageSettingsScreen extends StatelessWidget {
             color: Theme.of(context).primaryColor.withOpacity(0.1),
             child: Row(
               children: [
-                Icon(
-                  Icons.info_outline,
-                  color: Theme.of(context).primaryColor,
-                ),
+                Icon(Icons.info_outline, color: Theme.of(context).primaryColor),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
@@ -43,34 +37,33 @@ class LanguageSettingsScreen extends StatelessWidget {
 
           // Loading indicator if languages are being loaded
           if (languageProvider.isLoading)
-            const Expanded(
-              child: Center(
-                child: CircularProgressIndicator(),
-              ),
-            )
+            const Expanded(child: Center(child: CircularProgressIndicator()))
           else
             Expanded(
               child: ListView.builder(
                 itemCount: languageProvider.availableLanguages.length,
                 itemBuilder: (context, index) {
                   final language = languageProvider.availableLanguages[index];
-                  final isSelected = language.code == languageProvider.currentLanguage?.code;
+                  final isSelected =
+                      language.code == languageProvider.currentLanguage?.code;
 
                   return ListTile(
                     title: Text(
                       language.name,
                       style: TextStyle(
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.normal,
                       ),
                     ),
                     subtitle: Text(language.nativeName),
                     leading: _buildLanguageIcon(language),
-                    trailing: isSelected
-                        ? Icon(
-                      Icons.check_circle,
-                      color: Theme.of(context).primaryColor,
-                    )
-                        : null,
+                    trailing:
+                        isSelected
+                            ? Icon(
+                              Icons.check_circle,
+                              color: Theme.of(context).primaryColor,
+                            )
+                            : null,
                     selected: isSelected,
                     onTap: () {
                       languageProvider.setLanguage(language.code);
@@ -101,9 +94,7 @@ class LanguageSettingsScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       'Some temples may not have information in all languages. English will be used as a fallback when translations are not available.',
-                      style: TextStyle(
-                        color: Colors.amber[800],
-                      ),
+                      style: TextStyle(color: Colors.amber[800]),
                     ),
                   ],
                 ),

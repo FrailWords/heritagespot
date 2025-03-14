@@ -46,7 +46,11 @@ class Region {
           IndianState(id: 'tamil_nadu', name: 'Tamil Nadu', templeIds: []),
           IndianState(id: 'kerala', name: 'Kerala', templeIds: []),
           IndianState(id: 'karnataka', name: 'Karnataka', templeIds: []),
-          IndianState(id: 'andhra_pradesh', name: 'Andhra Pradesh', templeIds: []),
+          IndianState(
+            id: 'andhra_pradesh',
+            name: 'Andhra Pradesh',
+            templeIds: [],
+          ),
           IndianState(id: 'telangana', name: 'Telangana', templeIds: []),
           IndianState(id: 'goa', name: 'Goa', templeIds: []),
         ],
@@ -57,12 +61,24 @@ class Region {
         color: Colors.blue,
         icon: Icons.north,
         states: [
-          IndianState(id: 'uttar_pradesh', name: 'Uttar Pradesh', templeIds: []),
+          IndianState(
+            id: 'uttar_pradesh',
+            name: 'Uttar Pradesh',
+            templeIds: [],
+          ),
           IndianState(id: 'uttarakhand', name: 'Uttarakhand', templeIds: []),
           IndianState(id: 'delhi', name: 'Delhi', templeIds: []),
           IndianState(id: 'haryana', name: 'Haryana', templeIds: []),
-          IndianState(id: 'jammu_kashmir', name: 'Jammu & Kashmir', templeIds: []),
-          IndianState(id: 'himachal_pradesh', name: 'Himachal Pradesh', templeIds: []),
+          IndianState(
+            id: 'jammu_kashmir',
+            name: 'Jammu & Kashmir',
+            templeIds: [],
+          ),
+          IndianState(
+            id: 'himachal_pradesh',
+            name: 'Himachal Pradesh',
+            templeIds: [],
+          ),
           IndianState(id: 'punjab', name: 'Punjab', templeIds: []),
         ],
       ),
@@ -88,8 +104,16 @@ class Region {
           IndianState(id: 'bihar', name: 'Bihar', templeIds: []),
           IndianState(id: 'jharkhand', name: 'Jharkhand', templeIds: []),
           IndianState(id: 'assam', name: 'Assam', templeIds: []),
-          IndianState(id: 'arunachal_pradesh', name: 'Arunachal Pradesh', templeIds: []),
-          IndianState(id: 'northeast', name: 'Other Northeast States', templeIds: []),
+          IndianState(
+            id: 'arunachal_pradesh',
+            name: 'Arunachal Pradesh',
+            templeIds: [],
+          ),
+          IndianState(
+            id: 'northeast',
+            name: 'Other Northeast States',
+            templeIds: [],
+          ),
         ],
       ),
       Region(
@@ -98,16 +122,23 @@ class Region {
         color: Colors.red,
         icon: Icons.location_on,
         states: [
-          IndianState(id: 'madhya_pradesh', name: 'Madhya Pradesh', templeIds: []),
+          IndianState(
+            id: 'madhya_pradesh',
+            name: 'Madhya Pradesh',
+            templeIds: [],
+          ),
           IndianState(id: 'chhattisgarh', name: 'Chhattisgarh', templeIds: []),
         ],
       ),
     ];
   }
 
-  String getLocalizedName(BuildContext context, LanguageProvider languageProvider) {
+  String getLocalizedName(
+    BuildContext context,
+    LanguageProvider languageProvider,
+  ) {
     final languageCode = languageProvider.currentLanguage?.code ?? 'eng_Latn';
-    switch(id) {
+    switch (id) {
       case 'south_india':
         return AppStrings.get('south_india', languageCode);
       case 'north_india':
@@ -135,4 +166,3 @@ class Region {
     return null;
   }
 }
-

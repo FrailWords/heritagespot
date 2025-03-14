@@ -3,7 +3,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
 import '../config/dev_config.dart';
-import '../models/region.dart' as app_region;  // Import with alias to avoid conflict with State class
+import '../models/region.dart'
+    as app_region; // Import with alias to avoid conflict with State class
 import '../models/temple.dart';
 import '../providers/language_provider.dart';
 import '../services/location_service.dart';
@@ -92,7 +93,10 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     });
 
     try {
-      final languageProvider = Provider.of<LanguageProvider>(context, listen: false);
+      final languageProvider = Provider.of<LanguageProvider>(
+        context,
+        listen: false,
+      );
       final languageCode = languageProvider.currentLanguage?.code;
 
       final temples = await _templeDataService.getTemplesByRegion(
@@ -133,7 +137,10 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     });
 
     try {
-      final languageProvider = Provider.of<LanguageProvider>(context, listen: false);
+      final languageProvider = Provider.of<LanguageProvider>(
+        context,
+        listen: false,
+      );
       final languageCode = languageProvider.currentLanguage?.code;
 
       final temples = await _templeDataService.getTemplesByState(
@@ -158,7 +165,10 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     }
   }
 
-  List<Temple> _sortTemplesByDistance(List<Temple> temples, Position? fromPosition) {
+  List<Temple> _sortTemplesByDistance(
+    List<Temple> temples,
+    Position? fromPosition,
+  ) {
     if (fromPosition == null) return temples;
 
     return List.from(temples)..sort((a, b) {
@@ -189,27 +199,28 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
         title: Text(_getLocalizedString('browse_by_region')),
         elevation: 0,
       ),
-      body: _isLoading && _displayTemples.isEmpty
-          ? _buildLoadingState()
-          : Column(
-        children: [
-          // Region filters
-          _buildRegionFilters(),
+      body:
+          _isLoading && _displayTemples.isEmpty
+              ? _buildLoadingState()
+              : Column(
+                children: [
+                  // Region filters
+                  _buildRegionFilters(),
 
-          // Selected region's states
-          if (_selectedRegionId != null)
-            _buildStateFilters(),
+                  // Selected region's states
+                  if (_selectedRegionId != null) _buildStateFilters(),
 
-          // Results
-          Expanded(
-            child: _selectedRegionId == null
-                ? _buildRegionGrid()
-                : _displayTemples.isEmpty && !_isLoading
-                ? _buildEmptyState()
-                : _buildTempleList(),
-          ),
-        ],
-      ),
+                  // Results
+                  Expanded(
+                    child:
+                        _selectedRegionId == null
+                            ? _buildRegionGrid()
+                            : _displayTemples.isEmpty && !_isLoading
+                            ? _buildEmptyState()
+                            : _buildTempleList(),
+                  ),
+                ],
+              ),
     );
   }
 
@@ -258,11 +269,15 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: FilterChip(
-              label: Text(region.getLocalizedName(context, languageProvider)), // Use localized name
+              label: Text(region.getLocalizedName(context, languageProvider)),
+              // Use localized name
               selected: isSelected,
               onSelected: (_) => _loadTemplesByRegion(region.id),
               selectedColor: region.color.withOpacity(0.2),
-              avatar: Icon(region.icon, color: isSelected ? region.color : Colors.grey),
+              avatar: Icon(
+                region.icon,
+                color: isSelected ? region.color : Colors.grey,
+              ),
             ),
           );
         },
@@ -273,7 +288,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   Widget _buildStateFilters() {
     final languageProvider = Provider.of<LanguageProvider>(context);
     final selectedRegion = _regions.firstWhere(
-          (region) => region.id == _selectedRegionId,
+      (region) => region.id == _selectedRegionId,
       orElse: () => app_region.Region.getAllRegions()[0],
     );
 
@@ -295,7 +310,8 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: FilterChip(
-              label: Text(state.getLocalizedName(context, languageProvider)), // Use localized name
+              label: Text(state.getLocalizedName(context, languageProvider)),
+              // Use localized name
               selected: isSelected,
               onSelected: (_) => _loadTemplesByState(state.id),
               selectedColor: selectedRegion.color.withOpacity(0.2),
@@ -328,8 +344,8 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
       itemBuilder: (context, index) {
         final region = _regions[index];
         final totalTemples = region.states.fold(
-            0,
-                (sum, state) => sum + state.templeIds.length
+          0,
+          (sum, state) => sum + state.templeIds.length,
         );
 
         return InkWell(
@@ -348,14 +364,11 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  region.icon,
-                  size: 48,
-                  color: region.color,
-                ),
+                Icon(region.icon, size: 48, color: region.color),
                 const SizedBox(height: 12),
                 Text(
-                  region.getLocalizedName(context, languageProvider), // Use localized name
+                  region.getLocalizedName(context, languageProvider),
+                  // Use localized name
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -366,10 +379,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
                 const SizedBox(height: 8),
                 Text(
                   '$totalTemples ${_getLocalizedString('temples')}',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey[700],
-                  ),
+                  style: TextStyle(fontSize: 14, color: Colors.grey[700]),
                 ),
               ],
             ),
@@ -404,16 +414,18 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => TempleDetailScreen(
-                    temple: _displayTemples[index],
-                  ),
+                  builder:
+                      (context) =>
+                          TempleDetailScreen(temple: _displayTemples[index]),
                 ),
               );
             },
             child: TempleCard(
               temple: _displayTemples[index],
               userLocation: _userLocation, // Pass user location
-              showDistance: _userLocation != null, // Show distance if we have user location
+              showDistance:
+                  _userLocation !=
+                  null, // Show distance if we have user location
             ),
           ),
         );
@@ -422,9 +434,12 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   }
 
   String _getLocalizedString(String key) {
-    final languageCode = Provider.of<LanguageProvider>(context, listen: false)
-        .currentLanguage
-        ?.code ?? 'eng_Latn';
+    final languageCode =
+        Provider.of<LanguageProvider>(
+          context,
+          listen: false,
+        ).currentLanguage?.code ??
+        'eng_Latn';
     return AppStrings.get(key, languageCode);
   }
 }

@@ -421,10 +421,13 @@ class TempleDataService {
         for (final state in region.states) {
           if (state.templeIds.contains(id)) {
             // Construct path based on region/state structure
-            final assetPath = 'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/$id/$lang.json';
+            final assetPath =
+                'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/$id/$lang.json';
 
             try {
-              final String templeDataJson = await rootBundle.loadString(assetPath);
+              final String templeDataJson = await rootBundle.loadString(
+                assetPath,
+              );
               final templeData = json.decode(templeDataJson);
               final temple = Temple.fromJson(templeData);
 
@@ -435,9 +438,12 @@ class TempleDataService {
             } catch (e) {
               // Try again with default language
               if (lang != DEFAULT_LANGUAGE) {
-                final defaultPath = 'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/$id/${DEFAULT_LANGUAGE}.json';
+                final defaultPath =
+                    'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/$id/${DEFAULT_LANGUAGE}.json';
                 try {
-                  final String templeDataJson = await rootBundle.loadString(defaultPath);
+                  final String templeDataJson = await rootBundle.loadString(
+                    defaultPath,
+                  );
                   final templeData = json.decode(templeDataJson);
                   final temple = Temple.fromJson(templeData);
 
@@ -446,7 +452,9 @@ class TempleDataService {
 
                   return temple;
                 } catch (e) {
-                  print('Temple file not found for $id in default language: $e');
+                  print(
+                    'Temple file not found for $id in default language: $e',
+                  );
                 }
               }
             }
@@ -463,7 +471,9 @@ class TempleDataService {
   // Helper method to convert region ID to proper directory name format
   String _capitalizeWithUnderscore(String input) {
     final parts = input.split('_');
-    final capitalized = parts.map((part) => part[0].toUpperCase() + part.substring(1)).join('_');
+    final capitalized = parts
+        .map((part) => part[0].toUpperCase() + part.substring(1))
+        .join('_');
     return capitalized;
   }
 
@@ -487,7 +497,6 @@ class TempleDataService {
 
     return temples.map((data) => _createTempleFromData(data)).toList();
   }
-
 
   // Load temple data from JSON assets and save to database
   Future<void> loadTempleDataFromAssets() async {
@@ -535,14 +544,19 @@ class TempleDataService {
       for (final region in regions) {
         for (final state in region.states) {
           for (final templeId in state.templeIds) {
-            print('Processing temple: $templeId in ${state.name}, ${region.name}');
+            print(
+              'Processing temple: $templeId in ${state.name}, ${region.name}',
+            );
 
             // Get all available languages for this temple
             for (final languageCode in Language.allCodes) {
-              final assetPath = 'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/$templeId/$languageCode.json';
+              final assetPath =
+                  'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/$templeId/$languageCode.json';
 
               try {
-                final String templeDataJson = await rootBundle.loadString(assetPath);
+                final String templeDataJson = await rootBundle.loadString(
+                  assetPath,
+                );
                 print('Loaded temple data for $templeId in $languageCode');
 
                 final templeData = json.decode(templeDataJson);
@@ -591,7 +605,9 @@ class TempleDataService {
     final regions = Region.getAllRegions();
 
     try {
-      final String templeListJson = await rootBundle.loadString('assets/data/temple_list.json');
+      final String templeListJson = await rootBundle.loadString(
+        'assets/data/temple_list.json',
+      );
       final List<dynamic> templeList = json.decode(templeListJson);
 
       // Load the mapping of temples to their regions/states
@@ -601,11 +617,13 @@ class TempleDataService {
       // Look for directory patterns in the manifest that match our structure
       for (final assetPath in manifest.keys) {
         // Example pattern: assets/data/South_India/tamil_nadu/meenakshi_madurai/
-        if (assetPath.contains('assets/data/') && assetPath.contains('_India/')) {
+        if (assetPath.contains('assets/data/') &&
+            assetPath.contains('_India/')) {
           // Extract temple data
           final pathParts = assetPath.split('/');
           if (pathParts.length >= 5) {
-            final regionId = pathParts[2].toLowerCase(); // South_India -> south_india
+            final regionId =
+                pathParts[2].toLowerCase(); // South_India -> south_india
             final stateId = pathParts[3]; // tamil_nadu
 
             // Only process if this is a temple directory, not a file
@@ -634,8 +652,11 @@ class TempleDataService {
     }
   }
 
-// Get all temples for a specific region
-  Future<List<Temple>> getTemplesByRegion(String regionId, {String? languageCode}) async {
+  // Get all temples for a specific region
+  Future<List<Temple>> getTemplesByRegion(
+    String regionId, {
+    String? languageCode,
+  }) async {
     final lang = languageCode ?? await getCurrentLanguageCode();
     final temples = <Temple>[];
 
@@ -654,8 +675,11 @@ class TempleDataService {
     }
   }
 
-// Get all temples for a specific state
-  Future<List<Temple>> getTemplesByState(String stateId, {String? languageCode}) async {
+  // Get all temples for a specific state
+  Future<List<Temple>> getTemplesByState(
+    String stateId, {
+    String? languageCode,
+  }) async {
     final lang = languageCode ?? await getCurrentLanguageCode();
     final temples = <Temple>[];
 

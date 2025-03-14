@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/language.dart';
 import '../services/temple_data_service.dart';
 
@@ -26,30 +27,37 @@ class LanguageProvider extends ChangeNotifier {
       _availableLanguages = await _templeDataService.getLanguages();
 
       // Get the current language code from preferences
-      final currentLanguageCode = await _templeDataService.getCurrentLanguageCode();
+      final currentLanguageCode =
+          await _templeDataService.getCurrentLanguageCode();
 
       // Find the current language in available languages
       _currentLanguage = _availableLanguages.firstWhere(
-            (lang) => lang.code == currentLanguageCode,
-        orElse: () => _availableLanguages.firstWhere(
+        (lang) => lang.code == currentLanguageCode,
+        orElse:
+            () => _availableLanguages.firstWhere(
               (lang) => lang.code == TempleDataService.DEFAULT_LANGUAGE,
-          orElse: () => _availableLanguages.first,
-        ),
+              orElse: () => _availableLanguages.first,
+            ),
       );
     } catch (e) {
       print('Error initializing languages: $e');
       // Set default language on error
       if (_availableLanguages.isEmpty) {
         // Create language objects for all supported languages
-        _availableLanguages = Language.allCodes.map((code) => Language(
-          code: code,
-          name: Language.getName(code),
-          nativeName: Language.getNativeName(code),
-        )).toList();
+        _availableLanguages =
+            Language.allCodes
+                .map(
+                  (code) => Language(
+                    code: code,
+                    name: Language.getName(code),
+                    nativeName: Language.getNativeName(code),
+                  ),
+                )
+                .toList();
       }
 
       _currentLanguage = _availableLanguages.firstWhere(
-            (lang) => lang.code == TempleDataService.DEFAULT_LANGUAGE,
+        (lang) => lang.code == TempleDataService.DEFAULT_LANGUAGE,
         orElse: () => _availableLanguages.first,
       );
     } finally {
@@ -60,7 +68,9 @@ class LanguageProvider extends ChangeNotifier {
 
   // Getters
   Language? get currentLanguage => _currentLanguage;
+
   List<Language> get availableLanguages => _availableLanguages;
+
   bool get isLoading => _isLoading;
 
   // Register a listener to be notified when language changes
@@ -93,16 +103,21 @@ class LanguageProvider extends ChangeNotifier {
 
     try {
       // Check if translations exist for this language
-      final hasTranslations = await _templeDataService.hasTranslations(languageCode);
+      final hasTranslations = await _templeDataService.hasTranslations(
+        languageCode,
+      );
 
-      if (!hasTranslations && languageCode != TempleDataService.DEFAULT_LANGUAGE) {
-        print('No translations available for $languageCode, falling back to default');
+      if (!hasTranslations &&
+          languageCode != TempleDataService.DEFAULT_LANGUAGE) {
+        print(
+          'No translations available for $languageCode, falling back to default',
+        );
         languageCode = TempleDataService.DEFAULT_LANGUAGE;
       }
 
       // Update the current language
       _currentLanguage = _availableLanguages.firstWhere(
-            (lang) => lang.code == languageCode,
+        (lang) => lang.code == languageCode,
         orElse: () => _availableLanguages.first,
       );
 
@@ -111,7 +126,6 @@ class LanguageProvider extends ChangeNotifier {
 
       // Notify specific language change listeners
       _notifyLanguageChangeListeners();
-
     } catch (e) {
       print('Error setting language: $e');
     } finally {

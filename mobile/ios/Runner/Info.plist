@@ -56,5 +56,20 @@
         <string>http</string>
         <string>https</string>
     </array>
+    <key>CFBundleURLTypes</key>
+    <array>
+      <dict>
+        <key>CFBundleTypeRole</key>
+        <string>Editor</string>
+        <key>CFBundleURLName</key>
+        <string>com.heritage.spot</string>
+        <key>CFBundleURLSchemes</key>
+        <array>
+          <string>heritagespot</string>
+        </array>
+      </dict>
+    </array>
+    <key>FlutterDeepLinkingEnabled</key>
+    <true/>
 </dict>
 </plist>

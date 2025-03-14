@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import './providers/language_provider.dart';
 import './screens/main_screen.dart';
 import './screens/splash_screen.dart';
+import './services/deep_link_manager.dart'; // Add this import
 import './services/temple_data_service.dart';
 import './services/version_manager.dart';
-import 'package:provider/provider.dart';
 
 void main() async {
   // Ensure Flutter bindings are initialized
@@ -85,18 +87,48 @@ class _AppInitializerState extends State<AppInitializer> {
   }
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
+  // Changed to StatefulWidget
   const MyApp({Key? key}) : super(key: key);
+
+  @override
+  _MyAppState createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  final _deepLinkManager = DeepLinkManager();
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize deep links after the app is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initDeepLinks();
+    });
+  }
+
+  Future<void> _initDeepLinks() async {
+    if (_navigatorKey.currentContext != null) {
+      await _deepLinkManager.initDeepLinks(_navigatorKey.currentContext!);
+    }
+  }
+
+  @override
+  void dispose() {
+    _deepLinkManager.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => LanguageProvider())
-      ],
+      providers: [ChangeNotifierProvider(create: (_) => LanguageProvider())],
       child: Consumer<LanguageProvider>(
         builder: (context, languageProvider, _) {
           return MaterialApp(
+            navigatorKey: _navigatorKey,
+            // Add this
             title: 'HeritageSpot',
             theme: ThemeData(
               primarySwatch: Colors.deepOrange,

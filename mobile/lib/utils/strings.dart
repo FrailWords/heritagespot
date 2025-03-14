@@ -109,6 +109,10 @@ class AppStrings {
       'select_region': 'Select a Region',
       'no_temples_in_state': 'No temples found in this state',
       'no_temples_in_region': 'No temples found in this region',
+      'qr_code': 'QR Code',
+      'share_qr_code': 'Share QR Code',
+      'scan_to_view': 'Scan to view temple details',
+      'close': 'Close',
 
       // English state translations
       'state_tamil_nadu': 'Tamil Nadu',
@@ -229,7 +233,8 @@ class AppStrings {
       'south': 'दक्षिण ',
       'west': 'पश्चिम ',
       'browse_by_region': 'क्षेत्र के अनुसार ब्राउज़ करें',
-      'explore_temples': 'क्षेत्र के अनुसार मंदिरों का अन्वेषण करें या अपने पास वाले खोजें',
+      'explore_temples':
+          'क्षेत्र के अनुसार मंदिरों का अन्वेषण करें या अपने पास वाले खोजें',
       'temples': 'मंदिर',
       'states': 'राज्य',
       'south_india': 'दक्षिण भारत',
@@ -243,6 +248,10 @@ class AppStrings {
       'select_region': 'एक क्षेत्र चुनें',
       'no_temples_in_state': 'इस राज्य में कोई मंदिर नहीं मिला',
       'no_temples_in_region': 'इस क्षेत्र में कोई मंदिर नहीं मिला',
+      'qr_code': 'क्यूआर कोड',
+      'share_qr_code': 'क्यूआर कोड शेयर करें',
+      'scan_to_view': 'मंदिर की जानकारी देखने के लिए स्कैन करें',
+      'close': 'बंद करें',
 
       // Hindi state translations
       'state_tamil_nadu': 'तमिलनाडु',
@@ -365,7 +374,8 @@ class AppStrings {
       'south': 'ದಕ್ಷಿಣ ',
       'west': 'ಪಶ್ಚಿಮ ',
       'browse_by_region': 'ಪ್ರದೇಶದ ಮೂಲಕ ಬ್ರೌಸ್ ಮಾಡಿ',
-      'explore_temples': 'ಪ್ರದೇಶದ ಮೂಲಕ ದೇವಾಲಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಹತ್ತಿರದಲ್ಲಿರುವವುಗಳನ್ನು ಹುಡುಕಿ',
+      'explore_temples':
+          'ಪ್ರದೇಶದ ಮೂಲಕ ದೇವಾಲಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಹತ್ತಿರದಲ್ಲಿರುವವುಗಳನ್ನು ಹುಡುಕಿ',
       'temples': 'ದೇವಾಲಯಗಳು',
       'states': 'ರಾಜ್ಯಗಳು',
       'south_india': 'ದಕ್ಷಿಣ ಭಾರತ',
@@ -379,6 +389,10 @@ class AppStrings {
       'select_region': 'ಪ್ರದೇಶವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
       'no_temples_in_state': 'ಈ ರಾಜ್ಯದಲ್ಲಿ ಯಾವುದೇ ದೇವಾಲಯಗಳು ಕಂಡುಬಂದಿಲ್ಲ',
       'no_temples_in_region': 'ಈ ಪ್ರದೇಶದಲ್ಲಿ ಯಾವುದೇ ದೇವಾಲಯಗಳು ಕಂಡುಬಂದಿಲ್ಲ',
+      'qr_code': 'ಕ್ಯೂಆರ್ ಕೋಡ್',
+      'share_qr_code': 'ಕ್ಯೂಆರ್ ಕೋಡ್ ಹಂಚಿಕೊಳ್ಳಿ',
+      'scan_to_view': 'ದೇವಾಲಯ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
+      'close': 'ಮುಚ್ಚಿರಿ',
 
       // Kannada (kan_Knda) state translations
       'state_tamil_nadu': 'ತಮಿಳುನಾಡು',
@@ -502,7 +516,8 @@ class AppStrings {
       'south': 'തെക്ക് ',
       'west': 'പടിഞ്ഞാറ് ',
       'browse_by_region': 'മേഖല അനുസരിച്ച് ബ്രൗസ് ചെയ്യുക',
-      'explore_temples': 'മേഖല അനുസരിച്ച് ക്ഷേത്രങ്ങൾ പര്യവേക്ഷണം ചെയ്യുക അല്ലെങ്കിൽ നിങ്ങൾക്ക് അടുത്തുള്ളവ കണ്ടെത്തുക',
+      'explore_temples':
+          'മേഖല അനുസരിച്ച് ക്ഷേത്രങ്ങൾ പര്യവേക്ഷണം ചെയ്യുക അല്ലെങ്കിൽ നിങ്ങൾക്ക് അടുത്തുള്ളവ കണ്ടെത്തുക',
       'temples': 'ക്ഷേത്രങ്ങൾ',
       'states': 'സംസ്ഥാനങ്ങൾ',
       'south_india': 'ദക്ഷിണേന്ത്യ',
@@ -514,8 +529,13 @@ class AppStrings {
       'temples_in_state': '{state} ലെ ക്ഷേത്രങ്ങൾ',
       'select_state': 'ഒരു സംസ്ഥാനം തിരഞ്ഞെടുക്കുക',
       'select_region': 'ഒരു മേഖല തിരഞ്ഞെടുക്കുക',
-      'no_temples_in_state': 'ഈ സംസ്ഥാനത്ത് ക്ഷേത്രങ്ങളൊന്നും കണ്ടെത്തിയിട്ടില്ല',
+      'no_temples_in_state':
+          'ഈ സംസ്ഥാനത്ത് ക്ഷേത്രങ്ങളൊന്നും കണ്ടെത്തിയിട്ടില്ല',
       'no_temples_in_region': 'ഈ മേഖലയിൽ ക്ഷേത്രങ്ങളൊന്നും കണ്ടെത്തിയിട്ടില്ല',
+      'qr_code': 'ക്യുആർ കോഡ്',
+      'share_qr_code': 'ക്യുആർ കോഡ് പങ്കിടുക',
+      'scan_to_view': 'ക്ഷേത്ര വിശദാംശങ്ങൾ കാണാൻ സ്കാൻ ചെയ്യുക',
+      'close': 'അടയ്‌ക്കുക',
 
       // Malayalam (mal_Mlym) state translations
       'state_tamil_nadu': 'തമിഴ്‌നാട്',
@@ -639,7 +659,8 @@ class AppStrings {
       'south': 'தெற்கே ',
       'west': 'மேற்கத்திய ',
       'browse_by_region': 'பகுதி வாரியாக உலாவு',
-      'explore_temples': 'பகுதி வாரியாக கோவில்களை ஆராயுங்கள் அல்லது உங்களுக்கு அருகில் உள்ளவற்றைக் கண்டறியுங்கள்',
+      'explore_temples':
+          'பகுதி வாரியாக கோவில்களை ஆராயுங்கள் அல்லது உங்களுக்கு அருகில் உள்ளவற்றைக் கண்டறியுங்கள்',
       'temples': 'கோவில்கள்',
       'states': 'மாநிலங்கள்',
       'south_india': 'தென் இந்தியா',
@@ -653,6 +674,10 @@ class AppStrings {
       'select_region': 'ஒரு பகுதியைத் தேர்ந்தெடுக்கவும்',
       'no_temples_in_state': 'இந்த மாநிலத்தில் கோவில்கள் எதுவும் காணப்படவில்லை',
       'no_temples_in_region': 'இந்த பகுதியில் கோவில்கள் எதுவும் காணப்படவில்லை',
+      'qr_code': 'விரைவுக் குறியீடு',
+      'share_qr_code': 'விரைவுக் குறியீட்டைப் பகிரவும்',
+      'scan_to_view': 'கோயில் விவரங்களைக் காண ஸ்கேன் செய்யவும்',
+      'close': 'மூடு',
 
       // Tamil (tam_Taml) state translations
       'state_tamil_nadu': 'தமிழ்நாடு',
@@ -774,7 +799,8 @@ class AppStrings {
       'south': 'దక్షిణం ',
       'west': 'పశ్చిమం ',
       'browse_by_region': 'ప్రాంతం ద్వారా బ్రౌజ్ చేయండి',
-      'explore_temples': 'ప్రాంతం ద్వారా ఆలయాలను అన్వేషించండి లేదా మీకు దగ్గరగా ఉన్నవాటిని కనుగొనండి',
+      'explore_temples':
+          'ప్రాంతం ద్వారా ఆలయాలను అన్వేషించండి లేదా మీకు దగ్గరగా ఉన్నవాటిని కనుగొనండి',
       'temples': 'ఆలయాలు',
       'states': 'రాష్ట్రాలు',
       'south_india': 'దక్షిణ భారతదేశం',
@@ -788,6 +814,10 @@ class AppStrings {
       'select_region': 'ప్రాంతాన్ని ఎంచుకోండి',
       'no_temples_in_state': 'ఈ రాష్ట్రంలో ఆలయాలు కనుగొనబడలేదు',
       'no_temples_in_region': 'ఈ ప్రాంతంలో ఆలయాలు కనుగొనబడలేదు',
+      'qr_code': 'క్యూఆర్ కోడ్',
+      'share_qr_code': 'క్యూఆర్ కోడ్‌ను షేర్ చేయండి',
+      'scan_to_view': 'దేవాలయ వివరాలను చూడటానికి స్కాన్ చేయండి',
+      'close': 'మూసివేయి',
 
       // Telugu (tel_Telu) state translations
       'state_tamil_nadu': 'తమిళనాడు',
@@ -924,6 +954,10 @@ class AppStrings {
       'select_region': 'प्रदेश निवडा',
       'no_temples_in_state': 'या राज्यात कोणतीही मंदिरे आढळली नाहीत',
       'no_temples_in_region': 'या प्रदेशात कोणतीही मंदिरे आढळली नाहीत',
+      'qr_code': 'क्यूआर कोड',
+      'share_qr_code': 'क्यूआर कोड शेअर करा',
+      'scan_to_view': 'मंदिराची माहिती पाहण्यासाठी स्कॅन करा',
+      'close': 'बंद करा',
 
       // Marathi (mar_Deva) state translations
       'state_tamil_nadu': 'तामिळनाडू',
@@ -1061,6 +1095,10 @@ class AppStrings {
       'select_region': 'একটি অঞ্চল নির্বাচন করুন',
       'no_temples_in_state': 'এই রাজ্যে কোন মন্দির পাওয়া যায়নি',
       'no_temples_in_region': 'এই অঞ্চলে কোন মন্দির পাওয়া যায়নি',
+      'qr_code': 'কিউআর কোড',
+      'share_qr_code': 'কিউআর কোড শেয়ার করুন',
+      'scan_to_view': 'মন্দিরের বিবরণ দেখতে স্ক্যান করুন',
+      'close': 'বন্ধ করুন',
 
       // Bengali (ben_Beng) state translations
       'state_tamil_nadu': 'তামিলনাড়ু',
@@ -1197,6 +1235,10 @@ class AppStrings {
       'select_region': 'પ્રદેશ પસંદ કરો',
       'no_temples_in_state': 'આ રાજ્યમાં કોઈ મંદિરો મળ્યા નથી',
       'no_temples_in_region': 'આ પ્રદેશમાં કોઈ મંદિરો મળ્યા નથી',
+      'qr_code': 'ક્યુઆર કોડ',
+      'share_qr_code': 'ક્યુઆર કોડ શેર કરો',
+      'scan_to_view': 'મંદિરની વિગતો જોવા માટે સ્કેન કરો',
+      'close': 'બંધ કરો',
 
       // Gujarati (guj_Gujr) state translations
       'state_tamil_nadu': 'તમિલનાડુ',
@@ -1223,7 +1265,7 @@ class AppStrings {
       'state_arunachal_pradesh': 'અરુણાચલ પ્રદેશ',
       'state_northeast': 'અન્ય ઉત્તરપૂર્વ રાજ્યો',
       'state_madhya_pradesh': 'મધ્ય પ્રદેશ',
-      'state_chhattisgarh': 'છત્તીસગઢ'
+      'state_chhattisgarh': 'છત્તીસગઢ',
     },
   };
 

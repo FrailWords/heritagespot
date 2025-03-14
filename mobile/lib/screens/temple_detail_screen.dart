@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../models/temple.dart';
 import '../providers/language_provider.dart';
+import '../services/deep_link_manager.dart';
 import '../services/temple_data_service.dart';
+import '../services/qr_code_generator.dart';
 import '../utils/map_launcher.dart';
 import '../utils/strings.dart';
 import '../widgets/cached_image_widget.dart';
@@ -136,78 +138,86 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     final temple = _currentTemple ?? widget.temple;
 
     return Scaffold(
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : ZoomableScrollView(
-        scrollController: _scrollController,
-        fixedHeaderHeight: _imageHeight,
-        fixedHeader: _buildTempleHeader(temple, context),  // Pass context here
-        childBuilder: (scrollController) => CustomScrollView(
-          controller: scrollController,
-          physics: const BouncingScrollPhysics(),
-          slivers: [
-            // Empty space for the fixed header image
-            SliverToBoxAdapter(child: SizedBox(height: _imageHeight)),
-
-            // Content sections
-            SliverList(
-              delegate: SliverChildListDelegate([
-                // White card that holds all content
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(24),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 10,
-                        offset: const Offset(0, -5),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Center(
-                        child: Container(
-                          margin: const EdgeInsets.only(
-                            top: 12,
-                            bottom: 12,
-                          ),
-                          width: 40,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: Colors.grey[300],
-                            borderRadius: BorderRadius.circular(10),
-                          ),
+      body:
+          _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : ZoomableScrollView(
+                scrollController: _scrollController,
+                fixedHeaderHeight: _imageHeight,
+                fixedHeader: _buildTempleHeader(
+                  temple,
+                  context,
+                ), // Pass context here
+                childBuilder:
+                    (scrollController) => CustomScrollView(
+                      controller: scrollController,
+                      physics: const BouncingScrollPhysics(),
+                      slivers: [
+                        // Empty space for the fixed header image
+                        SliverToBoxAdapter(
+                          child: SizedBox(height: _imageHeight),
                         ),
-                      ),
-                      _buildOverviewSection(temple),
-                      _buildDisclaimerSection(),
-                      _buildArchitectureSection(temple),
-                      _buildDeitiesSection(temple),
-                      _buildRitualsSection(temple),
-                      _buildHistorySection(temple),
-                      _buildVisitingInfoSection(temple),
-                      _buildSpecialFeaturesSection(temple),
-                      _buildCommonQueriesSection(temple),
-                      const SizedBox(height: 80), // Space for FAB
-                    ],
-                  ),
-                ),
-              ]),
-            ),
-          ],
-        ),
-      ),
+
+                        // Content sections
+                        SliverList(
+                          delegate: SliverChildListDelegate([
+                            // White card that holds all content
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(24),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, -5),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Center(
+                                    child: Container(
+                                      margin: const EdgeInsets.only(
+                                        top: 12,
+                                        bottom: 12,
+                                      ),
+                                      width: 40,
+                                      height: 5,
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey[300],
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                  ),
+                                  _buildOverviewSection(temple),
+                                  _buildDisclaimerSection(),
+                                  _buildArchitectureSection(temple),
+                                  _buildDeitiesSection(temple),
+                                  _buildRitualsSection(temple),
+                                  _buildHistorySection(temple),
+                                  _buildVisitingInfoSection(temple),
+                                  _buildSpecialFeaturesSection(temple),
+                                  _buildCommonQueriesSection(temple),
+                                  const SizedBox(height: 80), // Space for FAB
+                                ],
+                              ),
+                            ),
+                          ]),
+                        ),
+                      ],
+                    ),
+              ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => launchMapsDirection(
-          temple.location.latitude,
-          temple.location.longitude,
-          temple.name,
-        ),
+        onPressed:
+            () => launchMapsDirection(
+              temple.location.latitude,
+              temple.location.longitude,
+              temple.name,
+            ),
         icon: const Icon(Icons.directions),
         label: Text(_getLocalizedString('navigate')),
         backgroundColor: Colors.green,
@@ -243,9 +253,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                 Colors.black.withOpacity(0.6),
                 Colors.transparent,
                 Colors.transparent,
-                _showTitle
-                    ? Colors.white.withOpacity(0.9)
-                    : Colors.transparent,
+                _showTitle ? Colors.white.withOpacity(0.9) : Colors.transparent,
               ],
               stops: const [0.0, 0.3, 0.7, 1.0],
             ),
@@ -294,18 +302,107 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back,
-                    color: Colors.white,
-                  ),
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
                   onPressed: () => Navigator.pop(context),
                   tooltip: _getLocalizedString('back'),
                 ),
+              ),
+
+              // Action buttons grouped on right
+              Row(
+                children: [
+                  // Share button
+                  Container(
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.black38,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.share, color: Colors.white),
+                      onPressed: () {
+                        DeepLinkManager().shareTemple(temple, context);
+                      },
+                      tooltip: _getLocalizedString('share'),
+                    ),
+                  ),
+
+                  // QR Code button
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.black38,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.qr_code, color: Colors.white),
+                      onPressed: () {
+                        _showQRCodeDialog(temple, context);
+                      },
+                      tooltip: _getLocalizedString('qr_code'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  // Add this function to your _TempleDetailScreenState class
+  void _showQRCodeDialog(Temple temple, BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                temple.name,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 16),
+              QRCodeGenerator().generateQRCode(temple, size: 250),
+              SizedBox(height: 16),
+              Text(
+                _getLocalizedString('scan_to_view'),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[700],
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(Icons.close),
+                    label: Text(_getLocalizedString('close')),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      QRCodeGenerator().shareQRCode(temple, context);
+                    },
+                    icon: Icon(Icons.share),
+                    label: Text(_getLocalizedString('share_qr_code')),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -364,14 +461,20 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
             children: [
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: Colors.orange[100], // Darkening the background color
+                    color: Colors.orange[100],
+                    // Darkening the background color
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.orange[300]!, width: 1.5), // Adding a border
+                    border: Border.all(color: Colors.orange[300]!, width: 1.5),
+                    // Adding a border
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.1), // Enhancing shadow for visibility
+                        color: Colors.black.withOpacity(0.1),
+                        // Enhancing shadow for visibility
                         blurRadius: 5,
                         offset: const Offset(0, 2),
                       ),
@@ -392,7 +495,8 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
             ],
           ),
           SizedBox(height: 8), // Space between header and divider
-          Container( // Container for the divider
+          Container(
+            // Container for the divider
             width: double.infinity, // Ensures it stretches across the width
             child: Divider(
               color: Colors.orange[300], // Adjusted divider color
@@ -1554,10 +1658,15 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                                           ),
                                         ),
                                         child: Text(
-                                          _getLocalizedString(query.category.toLowerCase()),
+                                          _getLocalizedString(
+                                            query.category.toLowerCase(),
+                                          ),
                                           style: TextStyle(
                                             fontSize: 14, // Increased from 12
-                                            color: _getCategoryColor(query.category)[800],
+                                            color:
+                                                _getCategoryColor(
+                                                  query.category,
+                                                )[800],
                                             fontWeight: FontWeight.w500,
                                           ),
                                         ),

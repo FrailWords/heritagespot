@@ -46,6 +46,15 @@ dependencies:
   crypto: ^3.0.3
   path: ^1.9.1
 
+  # Deep linking
+  app_links: ^6.4.0
+
+  # Sharing
+  share_plus: ^10.1.4
+
+  # QR code generation
+  qr_flutter: ^4.1.0
+
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
@@ -81,7 +90,6 @@ flutter:
   assets:
     # Temple data JSON files
     - assets/data/
-    - assets/data/temples/
     - assets/data/temple_list.json
 
     # Regional structure - South India

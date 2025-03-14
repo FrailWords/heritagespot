@@ -37,7 +37,8 @@ class _ZoomableScrollViewState extends State<ZoomableScrollView> {
   bool _ownsScrollController = false;
 
   // For transformations
-  final TransformationController _transformationController = TransformationController();
+  final TransformationController _transformationController =
+      TransformationController();
 
   @override
   void initState() {
@@ -81,7 +82,8 @@ class _ZoomableScrollViewState extends State<ZoomableScrollView> {
           transformationController: _transformationController,
           minScale: _minScale,
           maxScale: _maxScale,
-          panEnabled: _scale > 1.0, // Only enable panning when zoomed in
+          panEnabled: _scale > 1.0,
+          // Only enable panning when zoomed in
           scaleEnabled: true,
           onInteractionUpdate: (ScaleUpdateDetails details) {
             // Update scale on pinch

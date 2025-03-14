@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
@@ -8,7 +7,9 @@ import 'package:sqflite/sqflite.dart';
 
 class CachedImageManager {
   static final CachedImageManager _instance = CachedImageManager._internal();
+
   factory CachedImageManager() => _instance;
+
   CachedImageManager._internal();
 
   static Database? _database;
@@ -22,11 +23,7 @@ class CachedImageManager {
   Future<Database> _initDatabase() async {
     try {
       String path = join(await getDatabasesPath(), 'image_cache.db');
-      return await openDatabase(
-        path,
-        version: 1,
-        onCreate: _createDb,
-      );
+      return await openDatabase(path, version: 1, onCreate: _createDb);
     } catch (e) {
       print('Image cache database initialization error: $e');
       rethrow;
@@ -87,7 +84,10 @@ class CachedImageManager {
     return null;
   }
 
-  Future<String?> _extractImageFromAssets(String templeId, String imageName) async {
+  Future<String?> _extractImageFromAssets(
+    String templeId,
+    String imageName,
+  ) async {
     try {
       final cacheKey = '$templeId/$imageName';
       final assetPath = 'assets/images/$cacheKey';
@@ -147,9 +147,10 @@ class CachedImageManager {
   Future<void> clearOldCache() async {
     try {
       final db = await database;
-      final thirtyDaysAgo = DateTime.now()
-          .subtract(const Duration(days: 30))
-          .millisecondsSinceEpoch;
+      final thirtyDaysAgo =
+          DateTime.now()
+              .subtract(const Duration(days: 30))
+              .millisecondsSinceEpoch;
 
       final oldImages = await db.query(
         'cached_images',

@@ -9,11 +9,7 @@ class IndianState {
   final String name;
   final List<String> templeIds;
 
-  IndianState({
-    required this.id,
-    required this.name,
-    required this.templeIds,
-  });
+  IndianState({required this.id, required this.name, required this.templeIds});
 
   /// Add a temple ID to the state
   void addTempleId(String templeId) {
@@ -22,7 +18,10 @@ class IndianState {
     }
   }
 
-  String getLocalizedName(BuildContext context, LanguageProvider languageProvider) {
+  String getLocalizedName(
+    BuildContext context,
+    LanguageProvider languageProvider,
+  ) {
     final languageCode = languageProvider.currentLanguage?.code ?? 'eng_Latn';
 
     // Use state_id as the translation key
@@ -34,5 +33,4 @@ class IndianState {
     // If the key is returned (meaning no translation found), return the default name
     return (localizedName == translationKey) ? name : localizedName;
   }
-
 }

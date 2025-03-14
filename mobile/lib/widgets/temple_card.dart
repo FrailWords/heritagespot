@@ -45,18 +45,17 @@ class TempleCard extends StatelessWidget {
     return Card(
       elevation: 4,
       shadowColor: Colors.black26,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         onTap: () {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => TempleDetailScreen(
-                temple: temple,
-                initialLanguageCode: languageCode,
-              ),
+              builder:
+                  (context) => TempleDetailScreen(
+                    temple: temple,
+                    initialLanguageCode: languageCode,
+                  ),
             ),
           );
         },
@@ -316,20 +315,22 @@ class TempleCard extends StatelessWidget {
                           ),
 
                         // Special features pills
-                        ...temple.significance.specialFeatures.take(2).map((feature) =>
-                            Padding(
-                              padding: const EdgeInsets.only(right: 8.0),
-                              child: _buildInfoPill(
-                                context,
-                                feature,
-                                Colors.green,
-                                Icons.star,
+                        ...temple.significance.specialFeatures
+                            .take(2)
+                            .map(
+                              (feature) => Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: _buildInfoPill(
+                                  context,
+                                  feature,
+                                  Colors.green,
+                                  Icons.star,
+                                ),
                               ),
                             ),
-                        ),
                       ],
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -339,10 +340,17 @@ class TempleCard extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoPill(BuildContext context, String text, Color color, IconData icon) {
+  Widget _buildInfoPill(
+    BuildContext context,
+    String text,
+    Color color,
+    IconData icon,
+  ) {
     return Container(
       constraints: BoxConstraints(
-        maxWidth: MediaQuery.of(context).size.width * 0.6, // Set a reasonable max width
+        maxWidth:
+            MediaQuery.of(context).size.width *
+            0.6, // Set a reasonable max width
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -354,12 +362,14 @@ class TempleCard extends StatelessWidget {
         children: [
           Icon(icon, size: 20),
           const SizedBox(width: 8),
-          Flexible(  // Add Flexible to enable text wrapping
+          Flexible(
+            // Add Flexible to enable text wrapping
             child: Text(
               text,
               style: TextStyle(color: Colors.white),
               softWrap: true,
-              overflow: TextOverflow.visible, // Ensure the text is fully visible
+              overflow:
+                  TextOverflow.visible, // Ensure the text is fully visible
             ),
           ),
         ],

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../models/language.dart';
 
 class SplashScreen extends StatelessWidget {
   @override
@@ -62,11 +61,7 @@ class SplashScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 // Your app icon
-                Image.asset(
-                  'assets/icon/icon.png',
-                  width: 120,
-                  height: 120,
-                ),
+                Image.asset('assets/icon/icon.png', width: 120, height: 120),
                 SizedBox(height: 24),
                 // App name
                 Text(
@@ -80,10 +75,7 @@ class SplashScreen extends StatelessWidget {
                 SizedBox(height: 16),
                 Text(
                   'Explore heritage sites across India',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Color(0xFF9b6a4f),
-                  ),
+                  style: TextStyle(fontSize: 16, color: Color(0xFF9b6a4f)),
                 ),
 
                 // Language support indicator - updated count
@@ -95,7 +87,7 @@ class SplashScreen extends StatelessWidget {
                       Icon(Icons.translate, size: 16, color: Color(0xFF9b6a4f)),
                       SizedBox(width: 8),
                       Text(
-                        'Available in 9 languages',  // Updated count from 6 to 9
+                        'Available in 9 languages', // Updated count from 6 to 9
                         style: TextStyle(
                           fontSize: 14,
                           color: Color(0xFF9b6a4f),
@@ -111,10 +103,14 @@ class SplashScreen extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.location_on, size: 16, color: Color(0xFF9b6a4f)),
+                      Icon(
+                        Icons.location_on,
+                        size: 16,
+                        color: Color(0xFF9b6a4f),
+                      ),
                       SizedBox(width: 8),
                       Text(
-                        'Covering all regions of India',  // Added this line
+                        'Covering all regions of India', // Added this line
                         style: TextStyle(
                           fontSize: 14,
                           color: Color(0xFF9b6a4f),
@@ -144,10 +140,7 @@ class LanguageCharacter extends StatelessWidget {
     return Container(
       width: 50,
       height: 50,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
       child: Center(
         child: Text(
           character,
