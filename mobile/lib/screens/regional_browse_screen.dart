@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
+import '../config/dev_config.dart';
 import '../models/region.dart' as app_region;  // Import with alias to avoid conflict with State class
 import '../models/temple.dart';
 import '../providers/language_provider.dart';
+import '../services/location_service.dart';
 import '../services/temple_data_service.dart';
 import '../utils/strings.dart';
 import '../widgets/temple_card.dart';
@@ -19,6 +22,7 @@ class RegionalBrowseScreen extends StatefulWidget {
 
 class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   final _templeDataService = TempleDataService();
+  final _locationService = LocationService();
   bool _isLoading = true;
   List<app_region.Region> _regions = [];
 
@@ -29,10 +33,26 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   // Temples to display
   List<Temple> _displayTemples = [];
 
+  // User location
+  Position? _userLocation;
+
   @override
   void initState() {
     super.initState();
     _loadRegions();
+    _tryGetUserLocation();
+  }
+
+  Future<void> _tryGetUserLocation() async {
+    try {
+      if (DevConfig.isDevelopmentMode) {
+        _userLocation = DevConfig.devLocation;
+      } else {
+        _userLocation = await _locationService.getCurrentLocation();
+      }
+    } catch (e) {
+      print('Error getting location: $e');
+    }
   }
 
   Future<void> _loadRegions() async {
@@ -80,9 +100,12 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
         languageCode: languageCode,
       );
 
+      // Sort by distance if user location is available
+      final sortedTemples = _sortTemplesByDistance(temples, _userLocation);
+
       if (mounted) {
         setState(() {
-          _displayTemples = temples;
+          _displayTemples = sortedTemples;
           _isLoading = false;
         });
       }
@@ -118,9 +141,12 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
         languageCode: languageCode,
       );
 
+      // Sort by distance if user location is available
+      final sortedTemples = _sortTemplesByDistance(temples, _userLocation);
+
       if (mounted) {
         setState(() {
-          _displayTemples = temples;
+          _displayTemples = sortedTemples;
           _isLoading = false;
         });
       }
@@ -130,6 +156,26 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
         setState(() => _isLoading = false);
       }
     }
+  }
+
+  List<Temple> _sortTemplesByDistance(List<Temple> temples, Position? fromPosition) {
+    if (fromPosition == null) return temples;
+
+    return List.from(temples)..sort((a, b) {
+      final distanceA = Geolocator.distanceBetween(
+        fromPosition.latitude,
+        fromPosition.longitude,
+        a.location.latitude,
+        a.location.longitude,
+      );
+      final distanceB = Geolocator.distanceBetween(
+        fromPosition.latitude,
+        fromPosition.longitude,
+        b.location.latitude,
+        b.location.longitude,
+      );
+      return distanceA.compareTo(distanceB);
+    });
   }
 
   @override
@@ -366,7 +412,8 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
             },
             child: TempleCard(
               temple: _displayTemples[index],
-              showDistance: false,
+              userLocation: _userLocation, // Pass user location
+              showDistance: _userLocation != null, // Show distance if we have user location
             ),
           ),
         );
