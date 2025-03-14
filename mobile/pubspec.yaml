@@ -307,57 +307,192 @@ flutter:
     # Temple images
     - assets/images/
     - assets/images/common/
-    - assets/images/annapoorneshwari_horanadu/
+
+    # South India
+    ## Tamil Nadu
     - assets/images/arunachaleswar_thiruvannamalai/
-    - assets/images/attukal_bhagavathy_trivandrum/
-    - assets/images/bhutanatha_badami/
     - assets/images/brihadisvara_thanjavur/
-    - assets/images/chennakeshava_belur/
-    - assets/images/durga_temple_aihole/
     - assets/images/ekambareswarar_kanchipuram/
     - assets/images/gangaikonda_cholapuram/
-    - assets/images/guruvayur_krishna/
+    - assets/images/jambukeswarar_thiruvanaikaval/
     - assets/images/kailasanathar_kanchipuram/
-    - assets/images/lepakshi_veerabhadra/
-    - assets/images/mahabaleshwar_gokarna/
+    - assets/images/kalakadu_shadaiudaiyar/
+    - assets/images/kamakshi_amman_kanchipuram/
+    - assets/images/kapaleeshwarar_mylapore/
+    - assets/images/kumari_amman/
     - assets/images/meenakshi_madurai/
-    - assets/images/murudeshwara_murdeshwar/
+    - assets/images/melatur_shiva/
     - assets/images/murugan_tiruchendur/
-    - assets/images/padmanabhaswamy_trivandrum/
-    - assets/images/parthasarathy_aranmula/
-    - assets/images/ramanathaswamy_rameshwaram/
+    - assets/images/nataraja_chidambaram/
     - assets/images/ranganathaswamy_trichy/
-    - assets/images/sabarimala_ayyappa/
+    - assets/images/ramanathaswamy_rameshwaram/
     - assets/images/sarangapani_kumbakonam/
     - assets/images/shore_temple_mahabalipuram/
+
+    ## Kerala
+    - assets/images/attukal_bhagavathy_trivandrum/
+    - assets/images/bhagavathy_chottanikkara/
+    - assets/images/guruvayur_krishna/
+    - assets/images/mahadeva_ettumanoor/
+    - assets/images/mookambika_kollur/
+    - assets/images/padmanabhaswamy_trivandrum/
+    - assets/images/parthasarathy_aranmula/
+    - assets/images/sabarimala_ayyappa/
     - assets/images/sivagiri_varkala/
-    - assets/images/sri_krishna_udupi/
-    - assets/images/thirunelli_wayanad/
     - assets/images/thiruvalla_temple/
-    - assets/images/tirupati_balaji/
+    - assets/images/thirunelli_wayanad/
     - assets/images/vadakkunnathan_thrissur/
     - assets/images/vaikom_mahadeva_temple/
+
+    ## Karnataka
+    - assets/images/annapoorneshwari_horanadu/
+    - assets/images/bhutanatha_badami/
+    - assets/images/chamundeshwari_mysore/
+    - assets/images/chennakeshava_belur/
+    - assets/images/durga_temple_aihole/
+    - assets/images/gomateshwara_shravanabelagola/
+    - assets/images/manjunatha_dharmasthala/
+    - assets/images/murudeshwara_murdeshwar/
+    - assets/images/sharadamba_sringeri/
+    - assets/images/sri_krishna_udupi/
     - assets/images/veera_narayana_belavadi/
+    - assets/images/venkatramana_karkala/
     - assets/images/virupaksha_hampi/
     - assets/images/vittala_hampi/
+
+    ## Andhra Pradesh
     - assets/images/ahobilam_nandyal/
-    - assets/images/badrinath_temple/
-    - assets/images/banke_bihari_vrindavan/
-    - assets/images/bhagavathy_chottanikkara/
-    - assets/images/chamundeshwari_mysore/
-    - assets/images/dilwara_temples/
-    - assets/images/gomateshwara_shravanabelagola/
-    - assets/images/jagannath_puri/
-    - assets/images/jambukeswarar_thiruvanaikaval/
-    - assets/images/kalakadu_shadaiudaiyar/
-    - assets/images/kamakhya_temple/
-    - assets/images/kamakshi_amman_kanchipuram/
     - assets/images/kanakadurga_vijayawada/
-    - assets/images/kapaleeshwarar_mylapore/
+    - assets/images/lepakshi_veerabhadra/
+    - assets/images/mallikarjuna_srisailam/
+    - assets/images/simhachalam/
+    - assets/images/tirupati_balaji/
+    - assets/images/yaganti_kurnool/
+
+    ## Telangana
+    - assets/images/rama_bhadrachalam/
+    - assets/images/ramappa_warangal/
+    - assets/images/thousand_pillar_warangal/
+
+    ## Goa
+    - assets/images/mahadeva_tambdi_surla/
+    - assets/images/mahabaleshwar_gokarna/  # Not in original data but in images
+
+    # North India
+    ## Uttar Pradesh
+    - assets/images/banke_bihari_vrindavan/
+    - assets/images/iskcon_vrindavan/
     - assets/images/kashi_vishwanath/
+    - assets/images/krishna_janmabhoomi/
+    - assets/images/vishwanath_bhu_varanasi/
+
+    ## Uttarakhand
+    - assets/images/badrinath_temple/
+    - assets/images/gangotri_uttarakhand/
     - assets/images/kedarnath/
-    - assets/images/melatur_shiva/
-    # Add more temple image directories as needed
+    - assets/images/yamunotri_uttarkashi/
+
+    ## Delhi
+    - assets/images/akshardham_delhi/
+    - assets/images/birla_mandir_delhi/
+    - assets/images/chattarpur_delhi/
+    - assets/images/iskcon_delhi/
+
+    ## Haryana
+    - assets/images/mansa_devi_panchkula/
+    - assets/images/sheetla_mata_gurgaon/
+
+    ## Jammu & Kashmir
+    - assets/images/martand_kashmir/
+    - assets/images/raghunath_jammu/
+    - assets/images/vaishno_devi/
+
+    ## Himachal Pradesh
+    - assets/images/hidimba_manali/
+    - assets/images/jakhoo_shimla/
+    - assets/images/jwala_ji/
+    - assets/images/naina_devi_bilaspur/
+
+    # West India
+    ## Gujarat
+    - assets/images/akshardham_gandhinagar/
+    - assets/images/ambaji_gujarat/
+    - assets/images/dwarkadheesh_dwarka/
+    - assets/images/jain_temples_palitana/
+    - assets/images/nageshwar_jyotirlinga/
+    - assets/images/ranchhodrai_dakor/
+    - assets/images/somnath_temple/
+    - assets/images/swaminarayan_bhuj/
+
+    ## Maharashtra
+    - assets/images/bhimashankar_pune/
+    - assets/images/elephanta_caves_mumbai/
+    - assets/images/jyotiba_kolhapur/
+    - assets/images/kailasa_ellora/
+    - assets/images/mahalakshmi_kolhapur/
+    - assets/images/naganath_aundha/
+    - assets/images/sai_baba_shirdi/
+    - assets/images/siddhivinayak_mumbai/
+    - assets/images/trimbakeshwar_nashik/
+    - assets/images/tulja_bhavani_tuljapur/
+
+    ## Rajasthan
+    - assets/images/balaji_mehandipur/
+    - assets/images/brahma_pushkar/
+    - assets/images/dilwara_temples/
+    - assets/images/eklingji_udaipur/
+    - assets/images/govind_dev_ji_jaipur/
+    - assets/images/karni_mata_deshnoke/
+    - assets/images/ranakpur_jain/
+
+    # East India
+    ## Odisha
+    - assets/images/jagannath_puri/
+    - assets/images/konark_sun_temple/
+    - assets/images/lingaraja_bhubaneswar/
+    - assets/images/mukteshwara_bhubaneswar/
+    - assets/images/rajarani_bhubaneswar/
+
+    ## West Bengal
+    - assets/images/belur_math_howrah/
+    - assets/images/dakshineswar_kali_kolkata/
+    - assets/images/iskcon_mayapur/
+    - assets/images/kalighat_kolkata/
+    - assets/images/taraknath_tarakeswar/
+
+    ## Bihar
+    - assets/images/mahabodhi_bodhgaya/
+    - assets/images/mundeshwari_kaimur/
+    - assets/images/vishnupad_gaya/
+
+    ## Jharkhand
+    - assets/images/baidyanath_deoghar/
+
+    ## Assam
+    - assets/images/kamakhya_temple/
+    - assets/images/navagraha_guwahati/
+    - assets/images/umananda_guwahati/
+
+    ## Arunachal Pradesh
+    - assets/images/malinithan_arunachal/
+
+    # Central India
+    ## Madhya Pradesh
+    - assets/images/bhojeshwar_bhojpur/
+    - assets/images/chaturbhuj_orchha/
+    - assets/images/khajuraho_temples/
+    - assets/images/mahakaleshwar_ujjain/
+    - assets/images/omkareshwar_mandhata/
+    - assets/images/pashupatinath_mandsaur/
+    - assets/images/sasbahu_gwalior/
+    - assets/images/yogini_jabalpur/
+
+    ## Chhattisgarh
+    - assets/images/bambleshwari_dongargarh/
+    - assets/images/bhoramdeo/
+    - assets/images/danteshwari_dantewada/
+    - assets/images/mahamaya_ratanpur/
+
 
     # Fonts
     - assets/fonts/
