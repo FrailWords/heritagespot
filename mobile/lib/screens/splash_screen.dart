@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/language.dart';
 
 class SplashScreen extends StatelessWidget {
   @override
@@ -7,7 +8,7 @@ class SplashScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // Language characters as decorative elements
+          // Language characters as decorative elements - now with more languages
           Positioned(
             top: 80,
             left: 40,
@@ -38,6 +39,22 @@ class SplashScreen extends StatelessWidget {
             right: 50,
             child: LanguageCharacter('മ', Colors.brown.shade100),
           ),
+          // Added new language characters (Bengali, Marathi, Gujarati)
+          Positioned(
+            top: MediaQuery.of(context).size.height * 0.3,
+            right: 40,
+            child: LanguageCharacter('म', Colors.purple.shade100),
+          ),
+          Positioned(
+            bottom: 160,
+            left: 120,
+            child: LanguageCharacter('ব', Colors.green.shade100),
+          ),
+          Positioned(
+            top: 140,
+            left: 100,
+            child: LanguageCharacter('ગ', Colors.blue.shade100),
+          ),
 
           // Main content
           Center(
@@ -62,14 +79,14 @@ class SplashScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16),
                 Text(
-                  'Explore heritage sites across Southern India',
+                  'Explore heritage sites across India',
                   style: TextStyle(
                     fontSize: 16,
                     color: Color(0xFF9b6a4f),
                   ),
                 ),
 
-                // Language support indicator
+                // Language support indicator - updated count
                 Padding(
                   padding: const EdgeInsets.only(top: 40),
                   child: Row(
@@ -78,7 +95,26 @@ class SplashScreen extends StatelessWidget {
                       Icon(Icons.translate, size: 16, color: Color(0xFF9b6a4f)),
                       SizedBox(width: 8),
                       Text(
-                        'Available in 6 languages',
+                        'Available in 9 languages',  // Updated count from 6 to 9
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Color(0xFF9b6a4f),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Region coverage indicator
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.location_on, size: 16, color: Color(0xFF9b6a4f)),
+                      SizedBox(width: 8),
+                      Text(
+                        'Covering all regions of India',  // Added this line
                         style: TextStyle(
                           fontSize: 14,
                           color: Color(0xFF9b6a4f),
