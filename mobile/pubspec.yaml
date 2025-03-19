@@ -185,8 +185,10 @@ flutter:
     - assets/data/North_India/himachal_pradesh/
     - assets/data/North_India/punjab/
     - assets/data/North_India/uttar_pradesh/temples/
+    - assets/data/North_India/uttar_pradesh/mosques/
     - assets/data/North_India/uttarakhand/temples/
     - assets/data/North_India/delhi/temples/
+    - assets/data/North_India/delhi/mosques/
     - assets/data/North_India/haryana/temples/
     - assets/data/North_India/jammu_kashmir/temples/
     - assets/data/North_India/himachal_pradesh/temples/
@@ -199,6 +201,10 @@ flutter:
     - assets/data/North_India/uttar_pradesh/temples/krishna_janmabhoomi/
     - assets/data/North_India/uttar_pradesh/temples/vishwanath_bhu_varanasi/
 
+    # Uttar Pradesh mosques
+    - assets/data/North_India/uttar_pradesh/mosques/jama_masjid_fatehpur_sikri/
+    - assets/data/North_India/uttar_pradesh/mosques/moti_masjid_agra/
+
     # Uttarakhand temples
     - assets/data/North_India/uttarakhand/temples/badrinath_temple/
     - assets/data/North_India/uttarakhand/temples/gangotri_uttarakhand/
@@ -210,6 +216,9 @@ flutter:
     - assets/data/North_India/delhi/temples/birla_mandir_delhi/
     - assets/data/North_India/delhi/temples/chattarpur_delhi/
     - assets/data/North_India/delhi/temples/iskcon_delhi/
+
+    # Delhi mosques
+    - assets/data/North_India/delhi/mosques/jama_masjid_delhi/
 
     # Haryana temples
     - assets/data/North_India/haryana/temples/mansa_devi_panchkula/
