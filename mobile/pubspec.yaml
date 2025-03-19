@@ -425,6 +425,8 @@ flutter:
     - assets/images/kashi_vishwanath/
     - assets/images/krishna_janmabhoomi/
     - assets/images/vishwanath_bhu_varanasi/
+    - assets/images/jama_masjid_fatehpur_sikri/
+    - assets/images/moti_masjid_agra/
 
     ## Uttarakhand
     - assets/images/badrinath_temple/
@@ -437,6 +439,7 @@ flutter:
     - assets/images/birla_mandir_delhi/
     - assets/images/chattarpur_delhi/
     - assets/images/iskcon_delhi/
+    - assets/images/jama_masjid_delhi/
 
     ## Haryana
     - assets/images/mansa_devi_panchkula/
