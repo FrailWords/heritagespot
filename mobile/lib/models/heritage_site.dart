@@ -1,52 +1,77 @@
-class Temple {
+class HeritageSite {
   final String id;
   final String name;
-  final TempleLocation location;
+  final String type; // Added type field: "temple", "mosque", "church", "fort", etc.
+  final Location location;
   final History history;
   final Architecture architecture;
-  final List<Deity> deities;
+  final List<Deity> deities; // For temples
+  final List<Saint> saints; // For churches and some mosques
+  final List<HistoricalFigure> historicalFigures; // For forts and palaces
   final VisitingInfo visitingInfo;
   final Significance significance;
   final List<Festival> festivals;
   final List<CommonQuery> commonQueries;
 
-  Temple({
+  HeritageSite({
     required this.id,
     required this.name,
+    required this.type,
     required this.location,
     required this.history,
     required this.architecture,
-    required this.deities,
+    this.deities = const [], // Optional for non-temple sites
+    this.saints = const [], // Optional for non-church sites
+    this.historicalFigures = const [], // Optional for non-historical sites
     required this.visitingInfo,
     required this.significance,
     required this.festivals,
     required this.commonQueries,
   });
 
-  factory Temple.fromJson(Map<String, dynamic> json) {
-    return Temple(
+  factory HeritageSite.fromJson(Map<String, dynamic> json) {
+    return HeritageSite(
       id: json['id'],
       name: json['name'],
-      location: TempleLocation.fromJson(json['location']),
+      type: json['type'] ?? 'temple', // Default to 'temple' for backward compatibility
+      location: Location.fromJson(json['location']),
       history: History.fromJson(json['history']),
       architecture: Architecture.fromJson(json['architecture']),
-      deities: (json['deities'] as List).map((d) => Deity.fromJson(d)).toList(),
+      deities: json['deities'] != null
+          ? (json['deities'] as List).map((d) => Deity.fromJson(d)).toList()
+          : [],
+      saints: json['saints'] != null
+          ? (json['saints'] as List).map((s) => Saint.fromJson(s)).toList()
+          : [],
+      historicalFigures: json['historical_figures'] != null
+          ? (json['historical_figures'] as List).map((h) => HistoricalFigure.fromJson(h)).toList()
+          : [],
       visitingInfo: VisitingInfo.fromJson(json['visiting_info']),
       significance: Significance.fromJson(json['significance']),
-      festivals:
-          (json['festivals'] as List).map((f) => Festival.fromJson(f)).toList(),
-      commonQueries:
-          (json['common_queries'] as List)
-              .map((q) => CommonQuery.fromJson(q))
-              .toList(),
+      festivals: (json['festivals'] as List).map((f) => Festival.fromJson(f)).toList(),
+      commonQueries: (json['common_queries'] as List).map((q) => CommonQuery.fromJson(q)).toList(),
     );
   }
 
-  // Brief description for temple card
+  // Brief description for site card
   String get brief => significance.religious;
+
+  // Helper method to check if site is a temple
+  bool get isTemple => type == 'temple';
+
+  // Helper method to check if site is a mosque
+  bool get isMosque => type == 'mosque';
+
+  // Helper method to check if site is a church
+  bool get isChurch => type == 'church';
+
+  // Helper method to check if site is a historical fort
+  bool get isFort => type == 'fort';
+
+// Add more helper methods as needed
 }
 
-class TempleLocation {
+class Location {
   final double latitude;
   final double longitude;
   final int elevation;
@@ -54,7 +79,7 @@ class TempleLocation {
   final Map<String, String> directionalSignificance;
   final List<String> nearbyLandmarks;
 
-  TempleLocation({
+  Location({
     required this.latitude,
     required this.longitude,
     required this.elevation,
@@ -63,8 +88,8 @@ class TempleLocation {
     required this.nearbyLandmarks,
   });
 
-  factory TempleLocation.fromJson(Map<String, dynamic> json) {
-    return TempleLocation(
+  factory Location.fromJson(Map<String, dynamic> json) {
+    return Location(
       latitude: json['latitude'],
       longitude: json['longitude'],
       elevation: json['elevation'],
@@ -75,6 +100,15 @@ class TempleLocation {
       nearbyLandmarks: List<String>.from(json['nearby_landmarks']),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'latitude': latitude,
+    'longitude': longitude,
+    'elevation': elevation,
+    'address': address,
+    'directional_significance': directionalSignificance,
+    'nearby_landmarks': nearbyLandmarks,
+  };
 }
 
 class History {
@@ -91,13 +125,16 @@ class History {
   factory History.fromJson(Map<String, dynamic> json) {
     return History(
       origin: json['origin'],
-      keyEvents:
-          (json['key_events'] as List)
-              .map((e) => KeyEvent.fromJson(e))
-              .toList(),
+      keyEvents: (json['key_events'] as List).map((e) => KeyEvent.fromJson(e)).toList(),
       mythology: List<String>.from(json['mythology']),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'origin': origin,
+    'key_events': keyEvents.map((e) => e.toJson()).toList(),
+    'mythology': mythology,
+  };
 }
 
 class KeyEvent {
@@ -118,6 +155,12 @@ class KeyEvent {
       significance: json['significance'],
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'date': date,
+    'event': event,
+    'significance': significance,
+  };
 }
 
 class Architecture {
@@ -134,13 +177,16 @@ class Architecture {
   factory Architecture.fromJson(Map<String, dynamic> json) {
     return Architecture(
       style: json['style'],
-      mainStructures:
-          (json['main_structures'] as List)
-              .map((s) => Structure.fromJson(s))
-              .toList(),
+      mainStructures: (json['main_structures'] as List).map((s) => Structure.fromJson(s)).toList(),
       conservationStatus: json['conservation_status'],
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'style': style,
+    'main_structures': mainStructures.map((s) => s.toJson()).toList(),
+    'conservation_status': conservationStatus,
+  };
 }
 
 class Structure {
@@ -164,6 +210,13 @@ class Structure {
       features: List<String>.from(json['features']),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'description': description,
+    'significance': significance,
+    'features': features,
+  };
 }
 
 class Deity {
@@ -224,6 +277,83 @@ class Deity {
       specialDays: parseSpecialDays(specialDaysString),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'description': description,
+    'significance': significance,
+    'forms': forms,
+    'special_days': specialDays,
+  };
+}
+
+
+class Saint {
+  final String name;
+  final String description;
+  final String significance;
+  final String period; // Historical period
+  final Map<String, String> specialDays;
+
+  Saint({
+    required this.name,
+    required this.description,
+    required this.significance,
+    required this.period,
+    required this.specialDays,
+  });
+
+  factory Saint.fromJson(Map<String, dynamic> json) {
+    return Saint(
+      name: json['name'],
+      description: json['description'],
+      significance: json['significance'],
+      period: json['period'],
+      specialDays: Map<String, String>.from(json['special_days']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'description': description,
+    'significance': significance,
+    'period': period,
+    'special_days': specialDays,
+  };
+}
+
+class HistoricalFigure {
+  final String name;
+  final String title;
+  final String period;
+  final String description;
+  final String significance;
+
+  HistoricalFigure({
+    required this.name,
+    required this.title,
+    required this.period,
+    required this.description,
+    required this.significance,
+  });
+
+  factory HistoricalFigure.fromJson(Map<String, dynamic> json) {
+    return HistoricalFigure(
+      name: json['name'],
+      title: json['title'],
+      period: json['period'],
+      description: json['description'],
+      significance: json['significance'],
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'title': title,
+    'period': period,
+    'description': description,
+    'significance': significance,
+  };
 }
 
 class VisitingInfo {
@@ -242,18 +372,26 @@ class VisitingInfo {
   factory VisitingInfo.fromJson(Map<String, dynamic> json) {
     return VisitingInfo(
       timings: (json['timings'] as Map<String, dynamic>).map(
-        (k, v) => MapEntry(k, Timing.fromJson(v)),
+            (k, v) => MapEntry(k, Timing.fromJson(v)),
       ),
       dressCode: (json['dress_code'] as Map<String, dynamic>).map(
-        (k, v) => MapEntry(k, List<String>.from(v)),
+            (k, v) => MapEntry(k, List<String>.from(v)),
       ),
       guidelines: List<String>.from(json['guidelines']),
       accessibility: (json['accessibility'] as Map<String, dynamic>).map(
-        (k, v) => MapEntry(k, List<String>.from(v)),
+            (k, v) => MapEntry(k, List<String>.from(v)),
       ),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'timings': timings.map((key, value) => MapEntry(key, value.toJson())),
+    'dress_code': dressCode,
+    'guidelines': guidelines,
+    'accessibility': accessibility,
+  };
 }
+
 
 class Timing {
   final String open;
@@ -273,18 +411,28 @@ class Timing {
       specialRituals: List<String>.from(json['special_rituals']),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'open': open,
+    'close': close,
+    'special_rituals': specialRituals,
+  };
 }
 
 class Significance {
   final String religious;
   final String architectural;
   final String cultural;
+  final String? historical; // New field for historical sites
+  final String? archaeological; // New field for archaeological sites
   final List<String> specialFeatures;
 
   Significance({
     required this.religious,
     required this.architectural,
     required this.cultural,
+    this.historical,
+    this.archaeological,
     required this.specialFeatures,
   });
 
@@ -293,8 +441,24 @@ class Significance {
       religious: json['religious'],
       architectural: json['architectural'],
       cultural: json['cultural'],
+      historical: json['historical'],
+      archaeological: json['archaeological'],
       specialFeatures: List<String>.from(json['special_features']),
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    final map = {
+      'religious': religious,
+      'architectural': architectural,
+      'cultural': cultural,
+      'special_features': specialFeatures,
+    };
+
+    if (historical != null) map['historical'] = historical as Object;
+    if (archaeological != null) map['archaeological'] = archaeological as Object;
+
+    return map;
   }
 }
 
@@ -322,7 +486,16 @@ class Festival {
       significance: json['significance'],
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'timing': timing,
+    'duration': duration,
+    'description': description,
+    'significance': significance,
+  };
 }
+
 
 class CommonQuery {
   final String question;
@@ -342,119 +515,11 @@ class CommonQuery {
       category: json['category'],
     );
   }
-}
 
-extension TempleJson on Temple {
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'location': location.toJson(),
-    'history': history.toJson(),
-    'architecture': architecture.toJson(),
-    'deities': deities.map((d) => d.toJson()).toList(),
-    'visiting_info': visitingInfo.toJson(),
-    'significance': significance.toJson(),
-    'festivals': festivals.map((f) => f.toJson()).toList(),
-    'common_queries': commonQueries.map((q) => q.toJson()).toList(),
-  };
-}
-
-extension TempleLocationJson on TempleLocation {
-  Map<String, dynamic> toJson() => {
-    'latitude': latitude,
-    'longitude': longitude,
-    'elevation': elevation,
-    'address': address,
-    'directional_significance': directionalSignificance,
-    'nearby_landmarks': nearbyLandmarks,
-  };
-}
-
-// Add these extensions to your temple.dart file
-
-extension HistoryJson on History {
-  Map<String, dynamic> toJson() => {
-    'origin': origin,
-    'key_events': keyEvents.map((e) => e.toJson()).toList(),
-    'mythology': mythology,
-  };
-}
-
-extension KeyEventJson on KeyEvent {
-  Map<String, dynamic> toJson() => {
-    'date': date,
-    'event': event,
-    'significance': significance,
-  };
-}
-
-extension ArchitectureJson on Architecture {
-  Map<String, dynamic> toJson() => {
-    'style': style,
-    'main_structures': mainStructures.map((s) => s.toJson()).toList(),
-    'conservation_status': conservationStatus,
-  };
-}
-
-extension StructureJson on Structure {
-  Map<String, dynamic> toJson() => {
-    'name': name,
-    'description': description,
-    'significance': significance,
-    'features': features,
-  };
-}
-
-extension DeityJson on Deity {
-  Map<String, dynamic> toJson() => {
-    'name': name,
-    'description': description,
-    'significance': significance,
-    'forms': forms,
-    'special_days': specialDays,
-  };
-}
-
-extension VisitingInfoJson on VisitingInfo {
-  Map<String, dynamic> toJson() => {
-    'timings': timings.map((key, value) => MapEntry(key, value.toJson())),
-    'dress_code': dressCode,
-    'guidelines': guidelines,
-    'accessibility': accessibility,
-  };
-}
-
-extension TimingJson on Timing {
-  Map<String, dynamic> toJson() => {
-    'open': open,
-    'close': close,
-    'special_rituals': specialRituals,
-  };
-}
-
-extension SignificanceJson on Significance {
-  Map<String, dynamic> toJson() => {
-    'religious': religious,
-    'architectural': architectural,
-    'cultural': cultural,
-    'special_features': specialFeatures,
-  };
-}
-
-extension FestivalJson on Festival {
-  Map<String, dynamic> toJson() => {
-    'name': name,
-    'timing': timing,
-    'duration': duration,
-    'description': description,
-    'significance': significance,
-  };
-}
-
-extension CommonQueryJson on CommonQuery {
   Map<String, dynamic> toJson() => {
     'question': question,
     'answer': answer,
     'category': category,
   };
 }
+

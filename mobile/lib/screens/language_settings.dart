@@ -25,7 +25,7 @@ class LanguageSettingsScreen extends StatelessWidget {
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
-                    'Select your preferred language. The app will display temple information in this language when available.',
+                    'Select your preferred language. The app will display heritage site information in this language when available.',
                     style: TextStyle(
                       color: Theme.of(context).primaryColor.withOpacity(0.8),
                     ),
@@ -93,7 +93,7 @@ class LanguageSettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Some temples may not have information in all languages. English will be used as a fallback when translations are not available.',
+                      'Some heritage sites may not have information in all languages. English will be used as a fallback when translations are not available.',
                       style: TextStyle(color: Colors.amber[800]),
                     ),
                   ],
@@ -129,6 +129,9 @@ class LanguageSettingsScreen extends StatelessWidget {
         break;
       case Language.malayalam:
         backgroundColor = Colors.indigo;
+        break;
+      case Language.urdu:
+        backgroundColor = Colors.purple;
         break;
       default:
         backgroundColor = Colors.grey;

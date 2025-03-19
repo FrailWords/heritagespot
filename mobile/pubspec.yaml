@@ -90,7 +90,7 @@ flutter:
   assets:
     # Temple data JSON files
     - assets/data/
-    - assets/data/temple_list.json
+    - assets/data/heritage_site_list.json
 
     # Regional structure - South India
     - assets/data/South_India/
@@ -100,74 +100,80 @@ flutter:
     - assets/data/South_India/andhra_pradesh/
     - assets/data/South_India/telangana/
     - assets/data/South_India/goa/
+    - assets/data/South_India/tamil_nadu/temples/
+    - assets/data/South_India/kerala/temples/
+    - assets/data/South_India/karnataka/temples/
+    - assets/data/South_India/andhra_pradesh/temples/
+    - assets/data/South_India/telangana/temples/
+    - assets/data/South_India/goa/temples/
 
     # Tamil Nadu temples
-    - assets/data/South_India/tamil_nadu/arunachaleswar_thiruvannamalai/
-    - assets/data/South_India/tamil_nadu/brihadisvara_thanjavur/
-    - assets/data/South_India/tamil_nadu/ekambareswarar_kanchipuram/
-    - assets/data/South_India/tamil_nadu/gangaikonda_cholapuram/
-    - assets/data/South_India/tamil_nadu/jambukeswarar_thiruvanaikaval/
-    - assets/data/South_India/tamil_nadu/kailasanathar_kanchipuram/
-    - assets/data/South_India/tamil_nadu/kalakadu_shadaiudaiyar/
-    - assets/data/South_India/tamil_nadu/kamakshi_amman_kanchipuram/
-    - assets/data/South_India/tamil_nadu/kapaleeshwarar_mylapore/
-    - assets/data/South_India/tamil_nadu/kumari_amman/
-    - assets/data/South_India/tamil_nadu/meenakshi_madurai/
-    - assets/data/South_India/tamil_nadu/melatur_shiva/
-    - assets/data/South_India/tamil_nadu/murugan_tiruchendur/
-    - assets/data/South_India/tamil_nadu/nataraja_chidambaram/
-    - assets/data/South_India/tamil_nadu/ranganathaswamy_trichy/
-    - assets/data/South_India/tamil_nadu/ramanathaswamy_rameshwaram/
-    - assets/data/South_India/tamil_nadu/sarangapani_kumbakonam/
-    - assets/data/South_India/tamil_nadu/shore_temple_mahabalipuram/
+    - assets/data/South_India/tamil_nadu/temples/arunachaleswar_thiruvannamalai/
+    - assets/data/South_India/tamil_nadu/temples/brihadisvara_thanjavur/
+    - assets/data/South_India/tamil_nadu/temples/ekambareswarar_kanchipuram/
+    - assets/data/South_India/tamil_nadu/temples/gangaikonda_cholapuram/
+    - assets/data/South_India/tamil_nadu/temples/jambukeswarar_thiruvanaikaval/
+    - assets/data/South_India/tamil_nadu/temples/kailasanathar_kanchipuram/
+    - assets/data/South_India/tamil_nadu/temples/kalakadu_shadaiudaiyar/
+    - assets/data/South_India/tamil_nadu/temples/kamakshi_amman_kanchipuram/
+    - assets/data/South_India/tamil_nadu/temples/kapaleeshwarar_mylapore/
+    - assets/data/South_India/tamil_nadu/temples/kumari_amman/
+    - assets/data/South_India/tamil_nadu/temples/meenakshi_madurai/
+    - assets/data/South_India/tamil_nadu/temples/melatur_shiva/
+    - assets/data/South_India/tamil_nadu/temples/murugan_tiruchendur/
+    - assets/data/South_India/tamil_nadu/temples/nataraja_chidambaram/
+    - assets/data/South_India/tamil_nadu/temples/ranganathaswamy_trichy/
+    - assets/data/South_India/tamil_nadu/temples/ramanathaswamy_rameshwaram/
+    - assets/data/South_India/tamil_nadu/temples/sarangapani_kumbakonam/
+    - assets/data/South_India/tamil_nadu/temples/shore_temple_mahabalipuram/
 
     # Kerala temples
-    - assets/data/South_India/kerala/attukal_bhagavathy_trivandrum/
-    - assets/data/South_India/kerala/bhagavathy_chottanikkara/
-    - assets/data/South_India/kerala/guruvayur_krishna/
-    - assets/data/South_India/kerala/mahadeva_ettumanoor/
-    - assets/data/South_India/kerala/mookambika_kollur/
-    - assets/data/South_India/kerala/padmanabhaswamy_trivandrum/
-    - assets/data/South_India/kerala/parthasarathy_aranmula/
-    - assets/data/South_India/kerala/sabarimala_ayyappa/
-    - assets/data/South_India/kerala/sivagiri_varkala/
-    - assets/data/South_India/kerala/thiruvalla_temple/
-    - assets/data/South_India/kerala/thirunelli_wayanad/
-    - assets/data/South_India/kerala/vadakkunnathan_thrissur/
-    - assets/data/South_India/kerala/vaikom_mahadeva_temple/
+    - assets/data/South_India/kerala/temples/attukal_bhagavathy_trivandrum/
+    - assets/data/South_India/kerala/temples/bhagavathy_chottanikkara/
+    - assets/data/South_India/kerala/temples/guruvayur_krishna/
+    - assets/data/South_India/kerala/temples/mahadeva_ettumanoor/
+    - assets/data/South_India/kerala/temples/mookambika_kollur/
+    - assets/data/South_India/kerala/temples/padmanabhaswamy_trivandrum/
+    - assets/data/South_India/kerala/temples/parthasarathy_aranmula/
+    - assets/data/South_India/kerala/temples/sabarimala_ayyappa/
+    - assets/data/South_India/kerala/temples/sivagiri_varkala/
+    - assets/data/South_India/kerala/temples/thiruvalla_temple/
+    - assets/data/South_India/kerala/temples/thirunelli_wayanad/
+    - assets/data/South_India/kerala/temples/vadakkunnathan_thrissur/
+    - assets/data/South_India/kerala/temples/vaikom_mahadeva_temple/
 
     # Karnataka temples
-    - assets/data/South_India/karnataka/annapoorneshwari_horanadu/
-    - assets/data/South_India/karnataka/bhutanatha_badami/
-    - assets/data/South_India/karnataka/chamundeshwari_mysore/
-    - assets/data/South_India/karnataka/chennakeshava_belur/
-    - assets/data/South_India/karnataka/durga_temple_aihole/
-    - assets/data/South_India/karnataka/gomateshwara_shravanabelagola/
-    - assets/data/South_India/karnataka/manjunatha_dharmasthala/
-    - assets/data/South_India/karnataka/murudeshwara_murdeshwar/
-    - assets/data/South_India/karnataka/sharadamba_sringeri/
-    - assets/data/South_India/karnataka/sri_krishna_udupi/
-    - assets/data/South_India/karnataka/veera_narayana_belavadi/
-    - assets/data/South_India/karnataka/venkatramana_karkala/
-    - assets/data/South_India/karnataka/virupaksha_hampi/
-    - assets/data/South_India/karnataka/vittala_hampi/
+    - assets/data/South_India/karnataka/temples/annapoorneshwari_horanadu/
+    - assets/data/South_India/karnataka/temples/bhutanatha_badami/
+    - assets/data/South_India/karnataka/temples/chamundeshwari_mysore/
+    - assets/data/South_India/karnataka/temples/chennakeshava_belur/
+    - assets/data/South_India/karnataka/temples/durga_temple_aihole/
+    - assets/data/South_India/karnataka/temples/gomateshwara_shravanabelagola/
+    - assets/data/South_India/karnataka/temples/manjunatha_dharmasthala/
+    - assets/data/South_India/karnataka/temples/murudeshwara_murdeshwar/
+    - assets/data/South_India/karnataka/temples/sharadamba_sringeri/
+    - assets/data/South_India/karnataka/temples/sri_krishna_udupi/
+    - assets/data/South_India/karnataka/temples/veera_narayana_belavadi/
+    - assets/data/South_India/karnataka/temples/venkatramana_karkala/
+    - assets/data/South_India/karnataka/temples/virupaksha_hampi/
+    - assets/data/South_India/karnataka/temples/vittala_hampi/
 
     # Andhra Pradesh temples
-    - assets/data/South_India/andhra_pradesh/ahobilam_nandyal/
-    - assets/data/South_India/andhra_pradesh/kanakadurga_vijayawada/
-    - assets/data/South_India/andhra_pradesh/lepakshi_veerabhadra/
-    - assets/data/South_India/andhra_pradesh/mallikarjuna_srisailam/
-    - assets/data/South_India/andhra_pradesh/simhachalam/
-    - assets/data/South_India/andhra_pradesh/tirupati_balaji/
-    - assets/data/South_India/andhra_pradesh/yaganti_kurnool/
+    - assets/data/South_India/andhra_pradesh/temples/ahobilam_nandyal/
+    - assets/data/South_India/andhra_pradesh/temples/kanakadurga_vijayawada/
+    - assets/data/South_India/andhra_pradesh/temples/lepakshi_veerabhadra/
+    - assets/data/South_India/andhra_pradesh/temples/mallikarjuna_srisailam/
+    - assets/data/South_India/andhra_pradesh/temples/simhachalam/
+    - assets/data/South_India/andhra_pradesh/temples/tirupati_balaji/
+    - assets/data/South_India/andhra_pradesh/temples/yaganti_kurnool/
 
     # Telangana temples
-    - assets/data/South_India/telangana/rama_bhadrachalam/
-    - assets/data/South_India/telangana/ramappa_warangal/
-    - assets/data/South_India/telangana/thousand_pillar_warangal/
+    - assets/data/South_India/telangana/temples/rama_bhadrachalam/
+    - assets/data/South_India/telangana/temples/ramappa_warangal/
+    - assets/data/South_India/telangana/temples/thousand_pillar_warangal/
 
     # Goa temples
-    - assets/data/South_India/goa/mahadeva_tambdi_surla/
+    - assets/data/South_India/goa/temples/mahadeva_tambdi_surla/
 
     # Regional structure - North India
     - assets/data/North_India/
@@ -178,77 +184,87 @@ flutter:
     - assets/data/North_India/jammu_kashmir/
     - assets/data/North_India/himachal_pradesh/
     - assets/data/North_India/punjab/
+    - assets/data/North_India/uttar_pradesh/temples/
+    - assets/data/North_India/uttarakhand/temples/
+    - assets/data/North_India/delhi/temples/
+    - assets/data/North_India/haryana/temples/
+    - assets/data/North_India/jammu_kashmir/temples/
+    - assets/data/North_India/himachal_pradesh/temples/
+    - assets/data/North_India/punjab/temples/
 
     # Uttar Pradesh temples
-    - assets/data/North_India/uttar_pradesh/banke_bihari_vrindavan/
-    - assets/data/North_India/uttar_pradesh/iskcon_vrindavan/
-    - assets/data/North_India/uttar_pradesh/kashi_vishwanath/
-    - assets/data/North_India/uttar_pradesh/krishna_janmabhoomi/
-    - assets/data/North_India/uttar_pradesh/vishwanath_bhu_varanasi/
+    - assets/data/North_India/uttar_pradesh/temples/banke_bihari_vrindavan/
+    - assets/data/North_India/uttar_pradesh/temples/iskcon_vrindavan/
+    - assets/data/North_India/uttar_pradesh/temples/kashi_vishwanath/
+    - assets/data/North_India/uttar_pradesh/temples/krishna_janmabhoomi/
+    - assets/data/North_India/uttar_pradesh/temples/vishwanath_bhu_varanasi/
 
     # Uttarakhand temples
-    - assets/data/North_India/uttarakhand/badrinath_temple/
-    - assets/data/North_India/uttarakhand/gangotri_uttarakhand/
-    - assets/data/North_India/uttarakhand/kedarnath/
-    - assets/data/North_India/uttarakhand/yamunotri_uttarkashi/
+    - assets/data/North_India/uttarakhand/temples/badrinath_temple/
+    - assets/data/North_India/uttarakhand/temples/gangotri_uttarakhand/
+    - assets/data/North_India/uttarakhand/temples/kedarnath/
+    - assets/data/North_India/uttarakhand/temples/yamunotri_uttarkashi/
 
     # Delhi temples
-    - assets/data/North_India/delhi/akshardham_delhi/
-    - assets/data/North_India/delhi/birla_mandir_delhi/
-    - assets/data/North_India/delhi/chattarpur_delhi/
-    - assets/data/North_India/delhi/iskcon_delhi/
+    - assets/data/North_India/delhi/temples/akshardham_delhi/
+    - assets/data/North_India/delhi/temples/birla_mandir_delhi/
+    - assets/data/North_India/delhi/temples/chattarpur_delhi/
+    - assets/data/North_India/delhi/temples/iskcon_delhi/
 
     # Haryana temples
-    - assets/data/North_India/haryana/mansa_devi_panchkula/
-    - assets/data/North_India/haryana/sheetla_mata_gurgaon/
+    - assets/data/North_India/haryana/temples/mansa_devi_panchkula/
+    - assets/data/North_India/haryana/temples/sheetla_mata_gurgaon/
 
     # Jammu & Kashmir temples
-    - assets/data/North_India/jammu_kashmir/martand_kashmir/
-    - assets/data/North_India/jammu_kashmir/raghunath_jammu/
-    - assets/data/North_India/jammu_kashmir/vaishno_devi/
+    - assets/data/North_India/jammu_kashmir/temples/martand_kashmir/
+    - assets/data/North_India/jammu_kashmir/temples/raghunath_jammu/
+    - assets/data/North_India/jammu_kashmir/temples/vaishno_devi/
 
     # Himachal Pradesh temples
-    - assets/data/North_India/himachal_pradesh/hidimba_manali/
-    - assets/data/North_India/himachal_pradesh/jakhoo_shimla/
-    - assets/data/North_India/himachal_pradesh/jwala_ji/
-    - assets/data/North_India/himachal_pradesh/naina_devi_bilaspur/
+    - assets/data/North_India/himachal_pradesh/temples/hidimba_manali/
+    - assets/data/North_India/himachal_pradesh/temples/jakhoo_shimla/
+    - assets/data/North_India/himachal_pradesh/temples/jwala_ji/
+    - assets/data/North_India/himachal_pradesh/temples/naina_devi_bilaspur/
 
     # Regional structure - West India
     - assets/data/West_India/
     - assets/data/West_India/gujarat/
     - assets/data/West_India/maharashtra/
     - assets/data/West_India/rajasthan/
+    - assets/data/West_India/gujarat/temples/
+    - assets/data/West_India/maharashtra/temples/
+    - assets/data/West_India/rajasthan/temples/
 
     # Gujarat temples
-    - assets/data/West_India/gujarat/akshardham_gandhinagar/
-    - assets/data/West_India/gujarat/ambaji_gujarat/
-    - assets/data/West_India/gujarat/dwarkadheesh_dwarka/
-    - assets/data/West_India/gujarat/jain_temples_palitana/
-    - assets/data/West_India/gujarat/nageshwar_jyotirlinga/
-    - assets/data/West_India/gujarat/ranchhodrai_dakor/
-    - assets/data/West_India/gujarat/somnath_temple/
-    - assets/data/West_India/gujarat/swaminarayan_bhuj/
+    - assets/data/West_India/gujarat/temples/akshardham_gandhinagar/
+    - assets/data/West_India/gujarat/temples/ambaji_gujarat/
+    - assets/data/West_India/gujarat/temples/dwarkadheesh_dwarka/
+    - assets/data/West_India/gujarat/temples/jain_temples_palitana/
+    - assets/data/West_India/gujarat/temples/nageshwar_jyotirlinga/
+    - assets/data/West_India/gujarat/temples/ranchhodrai_dakor/
+    - assets/data/West_India/gujarat/temples/somnath_temple/
+    - assets/data/West_India/gujarat/temples/swaminarayan_bhuj/
 
     # Maharashtra temples
-    - assets/data/West_India/maharashtra/bhimashankar_pune/
-    - assets/data/West_India/maharashtra/elephanta_caves_mumbai/
-    - assets/data/West_India/maharashtra/jyotiba_kolhapur/
-    - assets/data/West_India/maharashtra/kailasa_ellora/
-    - assets/data/West_India/maharashtra/mahalakshmi_kolhapur/
-    - assets/data/West_India/maharashtra/naganath_aundha/
-    - assets/data/West_India/maharashtra/sai_baba_shirdi/
-    - assets/data/West_India/maharashtra/siddhivinayak_mumbai/
-    - assets/data/West_India/maharashtra/trimbakeshwar_nashik/
-    - assets/data/West_India/maharashtra/tulja_bhavani_tuljapur/
+    - assets/data/West_India/maharashtra/temples/bhimashankar_pune/
+    - assets/data/West_India/maharashtra/temples/elephanta_caves_mumbai/
+    - assets/data/West_India/maharashtra/temples/jyotiba_kolhapur/
+    - assets/data/West_India/maharashtra/temples/kailasa_ellora/
+    - assets/data/West_India/maharashtra/temples/mahalakshmi_kolhapur/
+    - assets/data/West_India/maharashtra/temples/naganath_aundha/
+    - assets/data/West_India/maharashtra/temples/sai_baba_shirdi/
+    - assets/data/West_India/maharashtra/temples/siddhivinayak_mumbai/
+    - assets/data/West_India/maharashtra/temples/trimbakeshwar_nashik/
+    - assets/data/West_India/maharashtra/temples/tulja_bhavani_tuljapur/
 
     # Rajasthan temples
-    - assets/data/West_India/rajasthan/balaji_mehandipur/
-    - assets/data/West_India/rajasthan/brahma_pushkar/
-    - assets/data/West_India/rajasthan/dilwara_temples/
-    - assets/data/West_India/rajasthan/eklingji_udaipur/
-    - assets/data/West_India/rajasthan/govind_dev_ji_jaipur/
-    - assets/data/West_India/rajasthan/karni_mata_deshnoke/
-    - assets/data/West_India/rajasthan/ranakpur_jain/
+    - assets/data/West_India/rajasthan/temples/balaji_mehandipur/
+    - assets/data/West_India/rajasthan/temples/brahma_pushkar/
+    - assets/data/West_India/rajasthan/temples/dilwara_temples/
+    - assets/data/West_India/rajasthan/temples/eklingji_udaipur/
+    - assets/data/West_India/rajasthan/temples/govind_dev_ji_jaipur/
+    - assets/data/West_India/rajasthan/temples/karni_mata_deshnoke/
+    - assets/data/West_India/rajasthan/temples/ranakpur_jain/
 
     # Regional structure - East India
     - assets/data/East_India/
@@ -258,59 +274,66 @@ flutter:
     - assets/data/East_India/jharkhand/
     - assets/data/East_India/assam/
     - assets/data/East_India/arunachal_pradesh/
-    - assets/data/East_India/northeast/
+    - assets/data/East_India/odisha/temples/
+    - assets/data/East_India/west_bengal/temples/
+    - assets/data/East_India/bihar/temples/
+    - assets/data/East_India/jharkhand/temples/
+    - assets/data/East_India/assam/temples/
+    - assets/data/East_India/arunachal_pradesh/temples/
 
     # Odisha temples
-    - assets/data/East_India/odisha/jagannath_puri/
-    - assets/data/East_India/odisha/konark_sun_temple/
-    - assets/data/East_India/odisha/lingaraja_bhubaneswar/
-    - assets/data/East_India/odisha/mukteshwara_bhubaneswar/
-    - assets/data/East_India/odisha/rajarani_bhubaneswar/
+    - assets/data/East_India/odisha/temples/jagannath_puri/
+    - assets/data/East_India/odisha/temples/konark_sun_temple/
+    - assets/data/East_India/odisha/temples/lingaraja_bhubaneswar/
+    - assets/data/East_India/odisha/temples/mukteshwara_bhubaneswar/
+    - assets/data/East_India/odisha/temples/rajarani_bhubaneswar/
 
     # West Bengal temples
-    - assets/data/East_India/west_bengal/belur_math_howrah/
-    - assets/data/East_India/west_bengal/dakshineswar_kali_kolkata/
-    - assets/data/East_India/west_bengal/iskcon_mayapur/
-    - assets/data/East_India/west_bengal/kalighat_kolkata/
-    - assets/data/East_India/west_bengal/taraknath_tarakeswar/
+    - assets/data/East_India/west_bengal/temples/belur_math_howrah/
+    - assets/data/East_India/west_bengal/temples/dakshineswar_kali_kolkata/
+    - assets/data/East_India/west_bengal/temples/iskcon_mayapur/
+    - assets/data/East_India/west_bengal/temples/kalighat_kolkata/
+    - assets/data/East_India/west_bengal/temples/taraknath_tarakeswar/
 
     # Bihar temples
-    - assets/data/East_India/bihar/grivid_rajgir/
-    - assets/data/East_India/bihar/mahabodhi_bodhgaya/
-    - assets/data/East_India/bihar/mundeshwari_kaimur/
-    - assets/data/East_India/bihar/vishnupad_gaya/
+    - assets/data/East_India/bihar/temples/grivid_rajgir/
+    - assets/data/East_India/bihar/temples/mahabodhi_bodhgaya/
+    - assets/data/East_India/bihar/temples/mundeshwari_kaimur/
+    - assets/data/East_India/bihar/temples/vishnupad_gaya/
 
     # Jharkhand temples
-    - assets/data/East_India/jharkhand/baidyanath_deoghar/
+    - assets/data/East_India/jharkhand/temples/baidyanath_deoghar/
 
     # Assam temples
-    - assets/data/East_India/assam/kamakhya_temple/
-    - assets/data/East_India/assam/navagraha_guwahati/
-    - assets/data/East_India/assam/umananda_guwahati/
+    - assets/data/East_India/assam/temples/kamakhya_temple/
+    - assets/data/East_India/assam/temples/navagraha_guwahati/
+    - assets/data/East_India/assam/temples/umananda_guwahati/
 
     # Arunachal Pradesh temples
-    - assets/data/East_India/arunachal_pradesh/malinithan_arunachal/
+    - assets/data/East_India/arunachal_pradesh/temples/malinithan_arunachal/
 
     # Regional structure - Central India
     - assets/data/Central_India/
     - assets/data/Central_India/madhya_pradesh/
     - assets/data/Central_India/chhattisgarh/
+    - assets/data/Central_India/madhya_pradesh/temples/
+    - assets/data/Central_India/chhattisgarh/temples/
 
     # Madhya Pradesh temples
-    - assets/data/Central_India/madhya_pradesh/bhojeshwar_bhojpur/
-    - assets/data/Central_India/madhya_pradesh/chaturbhuj_orchha/
-    - assets/data/Central_India/madhya_pradesh/khajuraho_temples/
-    - assets/data/Central_India/madhya_pradesh/mahakaleshwar_ujjain/
-    - assets/data/Central_India/madhya_pradesh/omkareshwar_mandhata/
-    - assets/data/Central_India/madhya_pradesh/pashupatinath_mandsaur/
-    - assets/data/Central_India/madhya_pradesh/sasbahu_gwalior/
-    - assets/data/Central_India/madhya_pradesh/yogini_jabalpur/
+    - assets/data/Central_India/madhya_pradesh/temples/bhojeshwar_bhojpur/
+    - assets/data/Central_India/madhya_pradesh/temples/chaturbhuj_orchha/
+    - assets/data/Central_India/madhya_pradesh/temples/khajuraho_temples/
+    - assets/data/Central_India/madhya_pradesh/temples/mahakaleshwar_ujjain/
+    - assets/data/Central_India/madhya_pradesh/temples/omkareshwar_mandhata/
+    - assets/data/Central_India/madhya_pradesh/temples/pashupatinath_mandsaur/
+    - assets/data/Central_India/madhya_pradesh/temples/sasbahu_gwalior/
+    - assets/data/Central_India/madhya_pradesh/temples/yogini_jabalpur/
 
     # Chhattisgarh temples
-    - assets/data/Central_India/chhattisgarh/bambleshwari_dongargarh/
-    - assets/data/Central_India/chhattisgarh/bhoramdeo/
-    - assets/data/Central_India/chhattisgarh/danteshwari_dantewada/
-    - assets/data/Central_India/chhattisgarh/mahamaya_ratanpur/
+    - assets/data/Central_India/chhattisgarh/temples/bambleshwari_dongargarh/
+    - assets/data/Central_India/chhattisgarh/temples/bhoramdeo/
+    - assets/data/Central_India/chhattisgarh/temples/danteshwari_dantewada/
+    - assets/data/Central_India/chhattisgarh/temples/mahamaya_ratanpur/
 
     # Temple images
     - assets/images/
@@ -384,7 +407,7 @@ flutter:
 
     ## Goa
     - assets/images/mahadeva_tambdi_surla/
-    - assets/images/mahabaleshwar_gokarna/  # Not in original data but in images
+    - assets/images/mahabaleshwar_gokarna/
 
     # North India
     ## Uttar Pradesh

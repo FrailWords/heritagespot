@@ -4,9 +4,9 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../models/temple.dart';
-import '../screens/temple_detail_screen.dart';
-import '../services/temple_data_service.dart';
+import '../models/heritage_site.dart';
+import '../screens/heritage_site_detail_screen.dart';
+import '../services/heritage_site_service.dart';
 
 class DeepLinkManager {
   static final DeepLinkManager _instance = DeepLinkManager._internal();
@@ -15,7 +15,7 @@ class DeepLinkManager {
 
   DeepLinkManager._internal();
 
-  final TempleDataService _templeDataService = TempleDataService();
+  final HeritageSiteService _heritageSiteService = HeritageSiteService();
 
   late AppLinks _appLinks;
   StreamSubscription? _deepLinkSubscription;
@@ -60,11 +60,11 @@ class DeepLinkManager {
     try {
       final uri = Uri.parse(link);
 
-      if (_isTempleDetailLink(uri)) {
-        final templeId = _extractTempleId(uri);
-        if (templeId != null && templeId.isNotEmpty) {
-          _deepLinkController.add(templeId);
-          await _navigateToTempleDetail(context, templeId);
+      if (_isSiteDetailLink(uri)) {
+        final siteId = _extractSiteId(uri);
+        if (siteId != null && siteId.isNotEmpty) {
+          _deepLinkController.add(siteId);
+          await _navigateToSiteDetail(context, siteId);
         }
       }
     } catch (e) {
@@ -72,30 +72,29 @@ class DeepLinkManager {
     }
   }
 
-  bool _isTempleDetailLink(Uri uri) {
-    // Custom URI scheme: heritagespot://temples/[temple_id]
-    if (uri.scheme == 'heritagespot' && uri.host == 'temples') {
+  bool _isSiteDetailLink(Uri uri) {
+    if (uri.scheme == 'heritagespot' && uri.host == 'sites') {
       return true;
     }
 
     return false;
   }
 
-  String? _extractTempleId(Uri uri) {
+  String? _extractSiteId(Uri uri) {
     try {
-      if (uri.scheme == 'heritagespot' && uri.host == 'temples') {
-        // Format: heritagespot://temples/[temple_id]
+      if (uri.scheme == 'heritagespot' && uri.host == 'sites') {
+        // Format: heritagespot://sites/[site_id]
         return uri.pathSegments.isNotEmpty ? uri.pathSegments.first : null;
       }
     } catch (e) {
-      debugPrint("Error extracting temple ID: $e");
+      debugPrint("Error extracting site ID: $e");
     }
     return null;
   }
 
-  Future<void> _navigateToTempleDetail(
+  Future<void> _navigateToSiteDetail(
     BuildContext context,
-    String templeId,
+    String siteId,
   ) async {
     try {
       // Show loading indicator
@@ -105,24 +104,24 @@ class DeepLinkManager {
         builder: (context) => const Center(child: CircularProgressIndicator()),
       );
 
-      // Get temple details
-      final temple = await _templeDataService.getTemple(templeId);
+      // Get site details
+      final site = await _heritageSiteService.getSite(siteId);
 
       // Close loading indicator
       Navigator.of(context, rootNavigator: true).pop();
 
-      if (temple != null) {
+      if (site != null) {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
-            builder: (context) => TempleDetailScreen(temple: temple),
+            builder: (context) => HeritageSiteDetailScreen(site: site),
           ),
           (route) => route.isFirst,
         );
       } else {
         _showErrorDialog(
           context,
-          "Temple not found",
-          "We couldn't find the temple you're looking for.",
+          "Site not found",
+          "We couldn't find the site you're looking for.",
         );
       }
     } catch (e) {
@@ -130,9 +129,9 @@ class DeepLinkManager {
       _showErrorDialog(
         context,
         "Error",
-        "An error occurred while loading the temple details.",
+        "An error occurred while loading the site details.",
       );
-      debugPrint("Error navigating to temple: $e");
+      debugPrint("Error navigating to site: $e");
     }
   }
 
@@ -153,15 +152,15 @@ class DeepLinkManager {
     );
   }
 
-  String generateTempleLink(String templeId) {
-    return 'heritagespot://temples/$templeId';
+  String generateSiteLink(String siteId) {
+    return 'heritagespot://sites/$siteId';
   }
 
-  Future<void> shareTemple(Temple temple, BuildContext context) async {
-    final link = generateTempleLink(temple.id);
+  Future<void> shareSite(HeritageSite site, BuildContext context) async {
+    final link = generateSiteLink(site.id);
     final shareText =
-        '${temple.name} - Explore this temple on HeritageSpot!\n$link';
+        '${site.name} - Explore this ${site.type} on HeritageSpot!\n$link';
 
-    await Share.share(shareText, subject: temple.name);
+    await Share.share(shareText, subject: site.name);
   }
 }

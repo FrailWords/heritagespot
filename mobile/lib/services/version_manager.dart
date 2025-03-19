@@ -39,7 +39,7 @@ class VersionManager {
 
       // Clear SQLite database
       final dbDir = await getDatabasesPath();
-      final dbFile = File(join(dbDir, 'temple_guide.db'));
+      final dbFile = File(join(dbDir, 'heritage_sites.db'));
       if (await dbFile.exists()) {
         await dbFile.delete();
         print('✓ SQLite database cleared');

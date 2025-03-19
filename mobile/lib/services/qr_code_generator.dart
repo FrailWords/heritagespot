@@ -1,11 +1,11 @@
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:heritage_spot/models/temple.dart';
+import 'package:heritage_spot/models/heritage_site.dart';
 import 'package:heritage_spot/services/deep_link_manager.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -18,10 +18,10 @@ class QRCodeGenerator {
 
   QRCodeGenerator._internal();
 
-  // Generate QR code widget for a temple
-  Widget generateQRCode(Temple temple, {double size = 200.0}) {
+  // Generate QR code widget for a heritage site
+  Widget generateQRCode(HeritageSite heritageSite, {double size = 200.0}) {
     final deepLinkManager = DeepLinkManager();
-    final templeLink = deepLinkManager.generateTempleLink(temple.id);
+    final heritageSiteLink = deepLinkManager.generateSiteLink(heritageSite.id);
     final sandalwoodColor = Color(0xFF6D3B26);
     final characterColor = Color(0xFF8E4522);
 
@@ -32,7 +32,7 @@ class QRCodeGenerator {
       children: [
         // QR Code
         QrImageView(
-          data: templeLink,
+          data: heritageSiteLink,
           version: QrVersions.auto,
           errorCorrectionLevel: QrErrorCorrectLevel.H,
           size: size,
@@ -54,7 +54,8 @@ class QRCodeGenerator {
         // Decorative Regional Characters Around the Central Image
         ...List.generate(regionalChars.length, (index) {
           double radius = size * 0.4; // Distance from center
-          double angle = (2 * pi / regionalChars.length) * index; // Even distribution
+          double angle =
+              (2 * pi / regionalChars.length) * index; // Even distribution
           double x = radius * cos(angle);
           double y = radius * sin(angle);
 
@@ -76,12 +77,15 @@ class QRCodeGenerator {
   }
 
   // Save QR code as image and share it
-  Future<void> shareQRCode(Temple temple, BuildContext context) async {
+  Future<void> shareQRCode(
+    HeritageSite heritageSite,
+    BuildContext context,
+  ) async {
     try {
       // Create a key to capture the QR code
       final qrKey = GlobalKey();
 
-      // Create temporary widget containing the QR code with temple information
+      // Create temporary widget containing the QR code with heritage site information
       final qrCodeWidget = RepaintBoundary(
         key: qrKey,
         child: Card(
@@ -96,15 +100,15 @@ class QRCodeGenerator {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  temple.name,
+                  heritageSite.name,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(height: 16),
-                generateQRCode(temple, size: 200),
+                generateQRCode(heritageSite, size: 200),
                 SizedBox(height: 16),
                 Text(
-                  "Scan to view temple details in HeritageSpot app",
+                  "Scan to view heritage site details in HeritageSpot app",
                   style: TextStyle(fontSize: 14, color: Colors.grey[700]),
                   textAlign: TextAlign.center,
                 ),
@@ -143,15 +147,15 @@ class QRCodeGenerator {
       if (byteData != null) {
         // Save image to temporary file
         final tempDir = await getTemporaryDirectory();
-        final file = File('${tempDir.path}/${temple.id}_qrcode.png');
+        final file = File('${tempDir.path}/${heritageSite.id}_qrcode.png');
         await file.writeAsBytes(byteData.buffer.asUint8List());
 
         // Share the QR code image
         await Share.shareXFiles(
           [XFile(file.path)],
           text:
-              '${temple.name} - Scan this QR code to view temple details in HeritageSpot app',
-          subject: temple.name,
+              '${heritageSite.name} - Scan this QR code to view heritage site details in HeritageSpot app',
+          subject: heritageSite.name,
         );
       }
     } catch (e) {

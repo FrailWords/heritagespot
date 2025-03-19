@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart';
 
 class SplashScreen extends StatelessWidget {
+  final String initializationStatus;
+  final double? loadingProgress;
+
+  const SplashScreen({
+    Key? key,
+    this.initializationStatus = '',
+    this.loadingProgress,
+  }) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -38,7 +47,6 @@ class SplashScreen extends StatelessWidget {
             right: 50,
             child: LanguageCharacter('മ', Colors.brown.shade100),
           ),
-          // Added new language characters (Bengali, Marathi, Gujarati)
           Positioned(
             top: MediaQuery.of(context).size.height * 0.3,
             right: 40,
@@ -53,6 +61,11 @@ class SplashScreen extends StatelessWidget {
             top: 140,
             left: 100,
             child: LanguageCharacter('ગ', Colors.blue.shade100),
+          ),
+          Positioned(
+            top: 200,
+            left: 200,
+            child: LanguageCharacter('ا', Colors.purple.shade100),
           ),
 
           // Main content
@@ -87,7 +100,7 @@ class SplashScreen extends StatelessWidget {
                       Icon(Icons.translate, size: 16, color: Color(0xFF9b6a4f)),
                       SizedBox(width: 8),
                       Text(
-                        'Available in 9 languages', // Updated count from 6 to 9
+                        'Available in 10 languages',
                         style: TextStyle(
                           fontSize: 14,
                           color: Color(0xFF9b6a4f),
@@ -120,6 +133,39 @@ class SplashScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+
+          // Add loading progress bar
+          if (loadingProgress != null)
+            Positioned(
+              bottom: 80,
+              left: 40,
+              right: 40,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: LinearProgressIndicator(
+                  value: loadingProgress,
+                  backgroundColor: Colors.brown.shade50,
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF8f5a3e)),
+                  minHeight: 8,
+                ),
+              ),
+            ),
+
+          // Add initialization status at the bottom
+          Positioned(
+            bottom: 50,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Text(
+                initializationStatus,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF9b6a4f),
+                ),
+              ),
             ),
           ),
         ],

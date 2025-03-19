@@ -41,8 +41,8 @@ class CachedImageManager {
   }
 
   // Get cached image path or extract if not cached
-  Future<String?> getImagePath(String templeId, String imageName) async {
-    final cacheKey = '$templeId/$imageName';
+  Future<String?> getImagePath(String heritageSiteId, String imageName) async {
+    final cacheKey = '$heritageSiteId/$imageName';
 
     try {
       // First check if it's already in the cache
@@ -52,7 +52,7 @@ class CachedImageManager {
       }
 
       // Otherwise extract it from the assets bundle
-      return await _extractImageFromAssets(templeId, imageName);
+      return await _extractImageFromAssets(heritageSiteId, imageName);
     } catch (e) {
       print('Error getting image: $e');
       return null;
@@ -85,11 +85,11 @@ class CachedImageManager {
   }
 
   Future<String?> _extractImageFromAssets(
-    String templeId,
+    String heritageSiteId,
     String imageName,
   ) async {
     try {
-      final cacheKey = '$templeId/$imageName';
+      final cacheKey = '$heritageSiteId/$imageName';
       final assetPath = 'assets/images/$cacheKey';
 
       // Check if asset exists

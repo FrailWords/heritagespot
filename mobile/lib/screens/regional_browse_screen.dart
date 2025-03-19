@@ -3,26 +3,31 @@ import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
 import '../config/dev_config.dart';
-import '../models/region.dart'
-    as app_region; // Import with alias to avoid conflict with State class
-import '../models/temple.dart';
+import '../models/heritage_site.dart';
+import '../models/region.dart' as app_region; // Import with alias to avoid conflict
 import '../providers/language_provider.dart';
+import '../services/heritage_site_service.dart';
 import '../services/location_service.dart';
-import '../services/temple_data_service.dart';
+import '../theme/heritage_theme.dart';
 import '../utils/strings.dart';
-import '../widgets/temple_card.dart';
-import '../widgets/temple_card_skeleton.dart';
-import 'temple_detail_screen.dart';
+import '../widgets/heritage_site_card.dart';
+import '../widgets/site_card_skeleton.dart';
+import 'heritage_site_detail_screen.dart';
 
 class RegionalBrowseScreen extends StatefulWidget {
-  const RegionalBrowseScreen({Key? key}) : super(key: key);
+  final String initialSiteType;
+
+  const RegionalBrowseScreen({
+    Key? key,
+    this.initialSiteType = 'all',
+  }) : super(key: key);
 
   @override
   State<RegionalBrowseScreen> createState() => _RegionalBrowseScreenState();
 }
 
 class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
-  final _templeDataService = TempleDataService();
+  final _heritageSiteService = HeritageSiteService();
   final _locationService = LocationService();
   bool _isLoading = true;
   List<app_region.Region> _regions = [];
@@ -30,9 +35,13 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   // Selected region and state for filtering
   String? _selectedRegionId;
   String? _selectedStateId;
+  String _selectedSiteType = 'all'; // For filtering by site type
 
-  // Temples to display
-  List<Temple> _displayTemples = [];
+  // Sites to display
+  List<HeritageSite> _displaySites = [];
+
+  // Counts by site type
+  Map<String, int> _siteTypeCounts = {};
 
   // User location
   Position? _userLocation;
@@ -40,6 +49,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   @override
   void initState() {
     super.initState();
+    _selectedSiteType = widget.initialSiteType;
     _loadRegions();
     _tryGetUserLocation();
   }
@@ -60,7 +70,13 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final regions = await _templeDataService.loadRegionalTempleData();
+      // Only load sites matching the selected type if it's not 'all'
+      final regions = await _heritageSiteService.loadRegionalHeritageSiteData(
+        siteType: _selectedSiteType == 'all' ? null : _selectedSiteType,
+      );
+
+      // Calculate counts by site type
+      _updateSiteTypeCounts();
 
       if (mounted) {
         setState(() {
@@ -76,12 +92,28 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     }
   }
 
-  Future<void> _loadTemplesByRegion(String regionId) async {
+  // Update the counts of each site type
+  Future<void> _updateSiteTypeCounts() async {
+    try {
+      final counts = await _heritageSiteService.getSiteTypeCounts(
+        regionId: _selectedRegionId,
+        stateId: _selectedStateId,
+      );
+
+      setState(() {
+        _siteTypeCounts = counts;
+      });
+    } catch (e) {
+      print('Error getting site type counts: $e');
+    }
+  }
+
+  Future<void> _loadSitesByRegion(String regionId) async {
     if (_selectedRegionId == regionId) {
       setState(() {
         _selectedRegionId = null;
         _selectedStateId = null;
-        _displayTemples = [];
+        _displaySites = [];
       });
       return;
     }
@@ -93,40 +125,42 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     });
 
     try {
-      final languageProvider = Provider.of<LanguageProvider>(
-        context,
-        listen: false,
-      );
+      final languageProvider = Provider.of<LanguageProvider>(context, listen: false);
       final languageCode = languageProvider.currentLanguage?.code;
 
-      final temples = await _templeDataService.getTemplesByRegion(
+      // Get all sites for this region, filtered by type if needed
+      List<HeritageSite> sites = await _heritageSiteService.getSitesByRegion(
         regionId,
         languageCode: languageCode,
+        siteType: _selectedSiteType == 'all' ? null : _selectedSiteType,
       );
 
       // Sort by distance if user location is available
-      final sortedTemples = _sortTemplesByDistance(temples, _userLocation);
+      final sortedSites = _sortSitesByDistance(sites, _userLocation);
+
+      // Update site type counts for this region
+      await _updateSiteTypeCounts();
 
       if (mounted) {
         setState(() {
-          _displayTemples = sortedTemples;
+          _displaySites = sortedSites;
           _isLoading = false;
         });
       }
     } catch (e) {
-      print('Error loading temples by region: $e');
+      print('Error loading sites by region: $e');
       if (mounted) {
         setState(() => _isLoading = false);
       }
     }
   }
 
-  Future<void> _loadTemplesByState(String stateId) async {
+  Future<void> _loadSitesByState(String stateId) async {
     if (_selectedStateId == stateId) {
       setState(() {
         _selectedStateId = null;
-        // Go back to showing all temples in the region
-        _loadTemplesByRegion(_selectedRegionId!);
+        // Go back to showing all sites in the region
+        _loadSitesByRegion(_selectedRegionId!);
       });
       return;
     }
@@ -137,41 +171,40 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     });
 
     try {
-      final languageProvider = Provider.of<LanguageProvider>(
-        context,
-        listen: false,
-      );
+      final languageProvider = Provider.of<LanguageProvider>(context, listen: false);
       final languageCode = languageProvider.currentLanguage?.code;
 
-      final temples = await _templeDataService.getTemplesByState(
+      // Get sites for this state, filtered by type if needed
+      List<HeritageSite> sites = await _heritageSiteService.getSitesByState(
         stateId,
         languageCode: languageCode,
+        siteType: _selectedSiteType == 'all' ? null : _selectedSiteType,
       );
 
       // Sort by distance if user location is available
-      final sortedTemples = _sortTemplesByDistance(temples, _userLocation);
+      final sortedSites = _sortSitesByDistance(sites, _userLocation);
+
+      // Update site type counts for this state
+      await _updateSiteTypeCounts();
 
       if (mounted) {
         setState(() {
-          _displayTemples = sortedTemples;
+          _displaySites = sortedSites;
           _isLoading = false;
         });
       }
     } catch (e) {
-      print('Error loading temples by state: $e');
+      print('Error loading sites by state: $e');
       if (mounted) {
         setState(() => _isLoading = false);
       }
     }
   }
 
-  List<Temple> _sortTemplesByDistance(
-    List<Temple> temples,
-    Position? fromPosition,
-  ) {
-    if (fromPosition == null) return temples;
+  List<HeritageSite> _sortSitesByDistance(List<HeritageSite> sites, Position? fromPosition) {
+    if (fromPosition == null) return sites;
 
-    return List.from(temples)..sort((a, b) {
+    return List.from(sites)..sort((a, b) {
       final distanceA = Geolocator.distanceBetween(
         fromPosition.latitude,
         fromPosition.longitude,
@@ -188,6 +221,66 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     });
   }
 
+  // Handle site type selection change
+  void _onSiteTypeChanged(String? newType) {
+    if (newType != null && newType != _selectedSiteType) {
+      setState(() {
+        _selectedSiteType = newType;
+
+        // Reload data with the new filter
+        if (_selectedStateId != null) {
+          _loadSitesByState(_selectedStateId!);
+        } else if (_selectedRegionId != null) {
+          _loadSitesByRegion(_selectedRegionId!);
+        } else {
+          _loadRegions();
+        }
+      });
+    }
+  }
+
+  Widget _buildSiteTypeSelector() {
+    return Container(
+      height: 40,
+      padding: EdgeInsets.symmetric(horizontal: 8),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          _buildSiteTypeChip('all', 'all_sites', Icons.location_on, _siteTypeCounts['all'] ?? 0),
+          _buildSiteTypeChip('temple', 'temples', Icons.temple_hindu, _siteTypeCounts['temple'] ?? 0),
+          _buildSiteTypeChip('mosque', 'mosques', Icons.mosque, _siteTypeCounts['mosque'] ?? 0),
+          _buildSiteTypeChip('church', 'churches', Icons.church, _siteTypeCounts['church'] ?? 0),
+          _buildSiteTypeChip('fort', 'forts', Icons.domain, _siteTypeCounts['fort'] ?? 0),
+          _buildSiteTypeChip('palace', 'palaces', Icons.account_balance, _siteTypeCounts['palace'] ?? 0),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSiteTypeChip(String type, String labelKey, IconData icon, int count) {
+    final isSelected = _selectedSiteType == type;
+    final color = type == 'all'
+        ? HeritageTheme.primary
+        : HeritageTheme.getSiteColor(type);
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 8.0),
+      child: FilterChip(
+        label: Text('${_getLocalizedString(labelKey)} (${count})'),
+        selected: isSelected,
+        onSelected: count > 0 ? (_) => _onSiteTypeChanged(type) : null,
+        backgroundColor: color.withOpacity(0.1),
+        selectedColor: color.withOpacity(0.2),
+        checkmarkColor: color,
+        labelStyle: TextStyle(
+          color: isSelected ? color : HeritageTheme.textMedium,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        ),
+        avatar: Icon(icon, color: isSelected ? color : HeritageTheme.textLight),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Get current language
@@ -195,32 +288,34 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     final languageCode = languageProvider.currentLanguage?.code ?? 'eng_Latn';
 
     return Scaffold(
+      backgroundColor: HeritageTheme.background,
       appBar: AppBar(
         title: Text(_getLocalizedString('browse_by_region')),
         elevation: 0,
       ),
-      body:
-          _isLoading && _displayTemples.isEmpty
-              ? _buildLoadingState()
-              : Column(
-                children: [
-                  // Region filters
-                  _buildRegionFilters(),
+      body: _isLoading && _displaySites.isEmpty
+          ? _buildLoadingState()
+          : Column(
+        children: [
+          // Site Type Filter
+          _buildSiteTypeSelector(),
 
-                  // Selected region's states
-                  if (_selectedRegionId != null) _buildStateFilters(),
+          // Region filters
+          _buildRegionFilters(),
 
-                  // Results
-                  Expanded(
-                    child:
-                        _selectedRegionId == null
-                            ? _buildRegionGrid()
-                            : _displayTemples.isEmpty && !_isLoading
-                            ? _buildEmptyState()
-                            : _buildTempleList(),
-                  ),
-                ],
-              ),
+          // Selected region's states
+          if (_selectedRegionId != null) _buildStateFilters(),
+
+          // Results
+          Expanded(
+            child: _selectedRegionId == null
+                ? _buildRegionGrid()
+                : _displaySites.isEmpty && !_isLoading
+                ? _buildEmptyState()
+                : _buildSiteList(),
+          ),
+        ],
+      ),
     );
   }
 
@@ -229,24 +324,33 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const CircularProgressIndicator(),
+          const CircularProgressIndicator(color: HeritageTheme.primary),
           const SizedBox(height: 16),
-          Text(_getLocalizedString('loading')),
+          Text(_getLocalizedString('loading'), style: HeritageTheme.bodyMedium),
         ],
       ),
     );
   }
 
   Widget _buildEmptyState() {
+    IconData iconData = _selectedSiteType == 'all'
+        ? Icons.location_off
+        : HeritageTheme.getSiteIcon(_selectedSiteType);
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.temple_hindu, size: 64, color: Colors.grey),
+          Icon(iconData, size: 64, color: Colors.grey),
           const SizedBox(height: 16),
           Text(
-            _getLocalizedString('no_temples_found'),
-            style: TextStyle(fontSize: 18, color: Colors.grey),
+            _getLocalizedString('no_sites_found'),
+            style: HeritageTheme.headingMedium.copyWith(color: Colors.grey),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _getLocalizedString('try_different_filter'),
+            style: HeritageTheme.bodyMedium.copyWith(color: Colors.grey),
           ),
         ],
       ),
@@ -270,13 +374,17 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: FilterChip(
               label: Text(region.getLocalizedName(context, languageProvider)),
-              // Use localized name
               selected: isSelected,
-              onSelected: (_) => _loadTemplesByRegion(region.id),
+              onSelected: (_) => _loadSitesByRegion(region.id),
               selectedColor: region.color.withOpacity(0.2),
+              backgroundColor: region.color.withOpacity(0.1),
               avatar: Icon(
                 region.icon,
                 color: isSelected ? region.color : Colors.grey,
+              ),
+              labelStyle: TextStyle(
+                color: isSelected ? region.color : HeritageTheme.textMedium,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
           );
@@ -288,7 +396,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   Widget _buildStateFilters() {
     final languageProvider = Provider.of<LanguageProvider>(context);
     final selectedRegion = _regions.firstWhere(
-      (region) => region.id == _selectedRegionId,
+          (region) => region.id == _selectedRegionId,
       orElse: () => app_region.Region.getAllRegions()[0],
     );
 
@@ -303,7 +411,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
           final isSelected = _selectedStateId == state.id;
 
           // Skip empty states
-          if (state.templeIds.isEmpty) {
+          if (state.siteIds.isEmpty) {
             return SizedBox.shrink();
           }
 
@@ -311,16 +419,20 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: FilterChip(
               label: Text(state.getLocalizedName(context, languageProvider)),
-              // Use localized name
               selected: isSelected,
-              onSelected: (_) => _loadTemplesByState(state.id),
+              onSelected: (_) => _loadSitesByState(state.id),
               selectedColor: selectedRegion.color.withOpacity(0.2),
+              backgroundColor: selectedRegion.color.withOpacity(0.1),
               avatar: Text(
-                '${state.templeIds.length}',
+                '${state.siteIds.length}',
                 style: TextStyle(
                   color: isSelected ? selectedRegion.color : Colors.grey,
                   fontWeight: FontWeight.bold,
                 ),
+              ),
+              labelStyle: TextStyle(
+                color: isSelected ? selectedRegion.color : HeritageTheme.textMedium,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
           );
@@ -343,13 +455,13 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
       itemCount: _regions.length,
       itemBuilder: (context, index) {
         final region = _regions[index];
-        final totalTemples = region.states.fold(
+        final totalSites = region.states.fold(
           0,
-          (sum, state) => sum + state.templeIds.length,
+              (sum, state) => sum + state.siteIds.length,
         );
 
         return InkWell(
-          onTap: () => _loadTemplesByRegion(region.id),
+          onTap: () => _loadSitesByRegion(region.id),
           borderRadius: BorderRadius.circular(16),
           child: Container(
             decoration: BoxDecoration(
@@ -368,7 +480,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
                 const SizedBox(height: 12),
                 Text(
                   region.getLocalizedName(context, languageProvider),
-                  // Use localized name
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -377,9 +488,25 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  '$totalTemples ${_getLocalizedString('temples')}',
-                  style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '$totalSites ${_getLocalizedString('sites')}',
+                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                    ),
+                    if (_selectedSiteType != 'all') ...[
+                      Text(
+                        ' • ',
+                        style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                      ),
+                      Icon(
+                        HeritageTheme.getSiteIcon(_selectedSiteType),
+                        size: 14,
+                        color: HeritageTheme.getSiteColor(_selectedSiteType),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),
@@ -389,7 +516,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     );
   }
 
-  Widget _buildTempleList() {
+  Widget _buildSiteList() {
     if (_isLoading) {
       return ListView.builder(
         padding: const EdgeInsets.all(16),
@@ -397,7 +524,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
         itemBuilder: (context, index) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: TempleCardSkeleton(),
+            child: SiteCardSkeleton(),
           );
         },
       );
@@ -405,7 +532,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
 
     return ListView.builder(
       padding: const EdgeInsets.all(16),
-      itemCount: _displayTemples.length,
+      itemCount: _displaySites.length,
       itemBuilder: (context, index) {
         return Padding(
           padding: const EdgeInsets.only(bottom: 16),
@@ -414,18 +541,14 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder:
-                      (context) =>
-                          TempleDetailScreen(temple: _displayTemples[index]),
+                  builder: (context) => HeritageSiteDetailScreen(site: _displaySites[index]),
                 ),
               );
             },
-            child: TempleCard(
-              temple: _displayTemples[index],
-              userLocation: _userLocation, // Pass user location
-              showDistance:
-                  _userLocation !=
-                  null, // Show distance if we have user location
+            child: HeritageSiteCard(
+              site: _displaySites[index],
+              userLocation: _userLocation,
+              showDistance: _userLocation != null,
             ),
           ),
         );
@@ -434,12 +557,10 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   }
 
   String _getLocalizedString(String key) {
-    final languageCode =
-        Provider.of<LanguageProvider>(
-          context,
-          listen: false,
-        ).currentLanguage?.code ??
-        'eng_Latn';
+    final languageCode = Provider.of<LanguageProvider>(
+      context,
+      listen: false,
+    ).currentLanguage?.code ?? 'eng_Latn';
     return AppStrings.get(key, languageCode);
   }
 }

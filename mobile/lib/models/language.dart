@@ -59,6 +59,7 @@ class Language {
   static const String marathi = 'mar_Deva';
   static const String bengali = 'ben_Beng';
   static const String gujarati = 'guj_Gujr';
+  static const String urdu = 'urd_Arab';
 
   // All officially supported language codes
   static const List<String> allCodes = [
@@ -71,6 +72,7 @@ class Language {
     'mar_Deva', // Marathi
     'ben_Beng', // Bengali
     'guj_Gujr', // Gujarati
+    'urd_Arab', // Urdu
   ];
 
   // Get native language name from code
@@ -94,6 +96,8 @@ class Language {
         return 'বাংলা';
       case 'guj_Gujr':
         return 'ગુજરાતી';
+      case 'urd_Arab':
+        return 'اردو';
       default:
         return code;
     }
@@ -120,6 +124,8 @@ class Language {
         return 'Bengali';
       case 'guj_Gujr':
         return 'Gujarati';
+      case 'urd_Arab':
+        return 'Urdu';
       default:
         return code;
     }
@@ -146,6 +152,8 @@ class Language {
         return 'ব';
       case 'guj_Gujr':
         return 'ગ';
+      case 'urd_Arab':
+        return 'ا';
       default:
         return code.substring(0, 1).toUpperCase();
     }

@@ -7,15 +7,25 @@ import '../utils/strings.dart';
 class IndianState {
   final String id;
   final String name;
-  final List<String> templeIds;
+  final List<String> siteIds;
+  final Map<String, String> siteTypes = {}; // Maps siteId to its type
 
-  IndianState({required this.id, required this.name, required this.templeIds});
+  IndianState({required this.id, required this.name, required this.siteIds});
 
-  /// Add a temple ID to the state
-  void addTempleId(String templeId) {
-    if (!templeIds.contains(templeId)) {
-      templeIds.add(templeId);
+  void addSiteId(String siteId) {
+    if (!siteIds.contains(siteId)) {
+      siteIds.add(siteId);
     }
+  }
+
+  void addSiteWithType(String siteId, String type) {
+    addSiteId(siteId);
+    siteTypes[siteId] = type;
+  }
+
+  // Helper to get all sites of a specific type
+  List<String> getSitesByType(String type) {
+    return siteIds.where((id) => siteTypes[id] == type).toList();
   }
 
   String getLocalizedName(

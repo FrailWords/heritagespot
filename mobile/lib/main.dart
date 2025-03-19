@@ -1,11 +1,13 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:heritage_spot/theme/heritage_theme.dart';
 import 'package:provider/provider.dart';
 
 import './providers/language_provider.dart';
 import './screens/main_screen.dart';
 import './screens/splash_screen.dart';
-import './services/deep_link_manager.dart'; // Add this import
-import './services/temple_data_service.dart';
+import './services/deep_link_manager.dart';
+import './services/heritage_site_service.dart';
 import './services/version_manager.dart';
 
 void main() async {
@@ -23,47 +25,122 @@ class AppInitializer extends StatefulWidget {
 
 class _AppInitializerState extends State<AppInitializer> {
   bool _isInitialized = false;
+  double _loadingProgress = 0.0;
+  String _initializationStatus = "Initializing...";
+  Timer? _progressTimer;
 
   @override
   void initState() {
     super.initState();
+    _startLoadingAnimation();
     _initializeApp();
+  }
+
+  @override
+  void dispose() {
+    _progressTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startLoadingAnimation() {
+    // Use a more realistic progress animation
+    _progressTimer = Timer.periodic(Duration(milliseconds: 50), (timer) {
+      if (!_isInitialized) {
+        setState(() {
+          // Slow down progress as it gets higher
+          double increment = 0.005;
+          if (_loadingProgress < 0.3) {
+            increment = 0.01;
+          } else if (_loadingProgress < 0.6) {
+            increment = 0.007;
+          }
+
+          // Cap progress at 90% until fully initialized
+          if (_loadingProgress < 0.9) {
+            _loadingProgress += increment;
+          }
+        });
+      } else {
+        timer.cancel();
+      }
+    });
   }
 
   Future<void> _initializeApp() async {
     try {
+      // Pre-load basic data with status updates
+      setState(() {
+        _initializationStatus = "Checking app version...";
+      });
+
       // Version check and cache clearing
       if (await VersionManager.shouldClearCache()) {
+        setState(() {
+          _initializationStatus = "Updating cache...";
+        });
         await VersionManager.clearAllCaches();
       }
+
+      // Wait for loading animation to show initial messages
+      await Future.delayed(Duration(milliseconds: 500));
     } catch (e) {
-      print('Error clearing cache: $e');
+      print('Error in version check: $e');
     }
 
-    // Force database init with timeout
     try {
-      print("Initializing database...");
-      final service = TempleDataService();
+      setState(() {
+        _initializationStatus = "Initializing database...";
+      });
 
-      // Use Future with timeout
-      await Future.delayed(Duration.zero, () async {
-        await service.database;
-      }).timeout(
-        const Duration(seconds: 5),
-        onTimeout: () {
-          print("Database init timed out!");
-        },
-      );
+      print("Initializing database...");
+      final service = HeritageSiteService();
+
+      // Initialize database with timeout protection
+      try {
+        await Future.delayed(Duration.zero, () async {
+          await service.database;
+        }).timeout(
+          const Duration(seconds: 5),
+          onTimeout: () {
+            print("Database init timed out!");
+            setState(() {
+              _initializationStatus = "Database initialization taking longer than expected...";
+            });
+          },
+        );
+      } catch (e) {
+        print("Database timeout: $e");
+      }
+
+      setState(() {
+        _initializationStatus = "Preparing heritage site data...";
+      });
+
+      // Let the progress animation continue during this process
+      await Future.delayed(Duration(milliseconds: 300));
 
       print("Database initialized");
     } catch (e) {
       print("Error initializing database: $e");
+      setState(() {
+        _initializationStatus = "Error: Unable to initialize data";
+      });
     }
 
     // Ensure the splash screen is shown for at least 2 seconds
-    await Future.delayed(Duration(seconds: 2));
+    // This creates a smoother user experience
+    await Future.delayed(Duration(seconds: 1));
 
     if (mounted) {
+      // Complete the progress bar
+      setState(() {
+        _loadingProgress = 1.0;
+        _initializationStatus = "Ready!";
+      });
+
+      // Short delay to show 100% completion
+      await Future.delayed(Duration(milliseconds: 300));
+
       setState(() {
         _isInitialized = true;
       });
@@ -75,11 +152,11 @@ class _AppInitializerState extends State<AppInitializer> {
     if (!_isInitialized) {
       return MaterialApp(
         title: 'HeritageSpot',
-        theme: ThemeData(
-          primarySwatch: Colors.deepOrange,
-          fontFamily: 'Poppins',
+        theme: HeritageTheme.lightTheme,
+        home: SplashScreen(
+          initializationStatus: _initializationStatus,
+          loadingProgress: _loadingProgress,
         ),
-        home: SplashScreen(),
       );
     } else {
       return MyApp();

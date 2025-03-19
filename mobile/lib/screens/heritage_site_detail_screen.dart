@@ -1,37 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/temple.dart';
+import '../models/heritage_site.dart';
 import '../providers/language_provider.dart';
 import '../services/deep_link_manager.dart';
-import '../services/temple_data_service.dart';
+import '../services/heritage_site_service.dart';
 import '../services/qr_code_generator.dart';
+import '../theme/heritage_theme.dart';
 import '../utils/map_launcher.dart';
 import '../utils/strings.dart';
 import '../widgets/cached_image_widget.dart';
 import '../widgets/zoomable_scroll_view.dart';
 
-class TempleDetailScreen extends StatefulWidget {
-  final Temple temple;
+class HeritageSiteDetailScreen extends StatefulWidget {
+  final HeritageSite site;
   final String? initialLanguageCode;
 
-  const TempleDetailScreen({
+  const HeritageSiteDetailScreen({
     Key? key,
-    required this.temple,
+    required this.site,
     this.initialLanguageCode,
   }) : super(key: key);
 
   @override
-  State<TempleDetailScreen> createState() => _TempleDetailScreenState();
+  State<HeritageSiteDetailScreen> createState() =>
+      _HeritageSiteDetailScreenState();
 }
 
-class _TempleDetailScreenState extends State<TempleDetailScreen> {
+class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
   final ScrollController _scrollController = ScrollController();
   final double _imageHeight = 250.0;
   bool _showTitle = false;
   bool _isLoading = false;
-  Temple? _currentTemple;
-  final _templeDataService = TempleDataService();
+  HeritageSite? _currentSite;
+  final _heritageSiteService = HeritageSiteService();
 
   // Safe provider handling
   LanguageProvider? _languageProvider;
@@ -41,11 +43,11 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    _currentTemple = widget.temple;
+    _currentSite = widget.site;
 
-    // If an initial language code was provided, load temple data in that language
+    // If an initial language code was provided, load site data in that language
     if (widget.initialLanguageCode != null) {
-      _loadTempleInLanguage(widget.initialLanguageCode!);
+      _loadSiteInLanguage(widget.initialLanguageCode!);
     }
   }
 
@@ -60,25 +62,25 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     }
   }
 
-  Future<void> _loadTempleInLanguage(String languageCode) async {
+  Future<void> _loadSiteInLanguage(String languageCode) async {
     setState(() {
       _isLoading = true;
     });
 
     try {
-      final temple = await _templeDataService.getTemple(
-        widget.temple.id,
+      final site = await _heritageSiteService.getSite(
+        widget.site.id,
         languageCode: languageCode,
       );
 
-      if (temple != null && mounted) {
+      if (site != null && mounted) {
         setState(() {
-          _currentTemple = temple;
+          _currentSite = site;
         });
       }
     } catch (e) {
-      print('Error loading temple in language $languageCode: $e');
-      // If there's an error, keep using the current temple
+      print('Error loading site in language $languageCode: $e');
+      // If there's an error, keep using the current site
     } finally {
       if (mounted) {
         setState(() {
@@ -124,7 +126,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     if (_languageProvider != null && mounted) {
       final currentLangCode = _languageProvider!.currentLanguage?.code;
       if (currentLangCode != null) {
-        _loadTempleInLanguage(currentLangCode);
+        _loadSiteInLanguage(currentLangCode);
       }
     }
   }
@@ -134,8 +136,12 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     // Get current language code
     final languageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
 
-    // Get current temple data
-    final temple = _currentTemple ?? widget.temple;
+    // Get current site data
+    final site = _currentSite ?? widget.site;
+
+    // Get the site-specific colors and icons
+    final siteTypeColor = HeritageTheme.getSiteColor(site.type);
+    final siteTypeIcon = HeritageTheme.getSiteIcon(site.type);
 
     return Scaffold(
       body:
@@ -144,10 +150,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
               : ZoomableScrollView(
                 scrollController: _scrollController,
                 fixedHeaderHeight: _imageHeight,
-                fixedHeader: _buildTempleHeader(
-                  temple,
-                  context,
-                ), // Pass context here
+                fixedHeader: _buildSiteHeader(site, context),
                 childBuilder:
                     (scrollController) => CustomScrollView(
                       controller: scrollController,
@@ -193,15 +196,22 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                                       ),
                                     ),
                                   ),
-                                  _buildOverviewSection(temple),
+                                  _buildOverviewSection(site),
                                   _buildDisclaimerSection(),
-                                  _buildArchitectureSection(temple),
-                                  _buildDeitiesSection(temple),
-                                  _buildRitualsSection(temple),
-                                  _buildHistorySection(temple),
-                                  _buildVisitingInfoSection(temple),
-                                  _buildSpecialFeaturesSection(temple),
-                                  _buildCommonQueriesSection(temple),
+                                  _buildArchitectureSection(site),
+
+                                  // Conditional sections based on site type
+                                  if (site.isTemple) _buildDeitiesSection(site),
+                                  if (site.isChurch || site.isMosque)
+                                    _buildSaintsSection(site),
+                                  if (site.isFort || site.type == 'palace')
+                                    _buildHistoricalFiguresSection(site),
+
+                                  _buildRitualsSection(site),
+                                  _buildHistorySection(site),
+                                  _buildVisitingInfoSection(site),
+                                  _buildSpecialFeaturesSection(site),
+                                  _buildCommonQueriesSection(site),
                                   const SizedBox(height: 80), // Space for FAB
                                 ],
                               ),
@@ -214,30 +224,34 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed:
             () => launchMapsDirection(
-              temple.location.latitude,
-              temple.location.longitude,
-              temple.name,
+              site.location.latitude,
+              site.location.longitude,
+              site.name,
             ),
         icon: const Icon(Icons.directions),
         label: Text(_getLocalizedString('navigate')),
-        backgroundColor: Colors.green,
-        tooltip: _getLocalizedString('directions') + ' ${temple.name}',
+        backgroundColor: siteTypeColor,
+        // Use site-specific color
+        tooltip: _getLocalizedString('directions') + ' ${site.name}',
       ),
     );
   }
 
-  Widget _buildTempleHeader(Temple temple, BuildContext context) {
+  Widget _buildSiteHeader(HeritageSite site, BuildContext context) {
+    final siteTypeColor = HeritageTheme.getSiteColor(site.type);
+    final siteTypeIcon = HeritageTheme.getSiteIcon(site.type);
+
     return Stack(
       fit: StackFit.expand,
       children: [
         // Grey background as fallback
         Container(color: Colors.grey[300]),
 
-        // Main temple image - always fully visible
+        // Main site image - always fully visible
         Hero(
-          tag: 'temple_image_${temple.id}',
+          tag: 'site_image_${site.id}',
           child: CachedImageWidget(
-            templeId: temple.id,
+            siteId: site.id, // Using existing caching mechanism
             imageName: 'main.jpg',
             fit: BoxFit.cover,
           ),
@@ -260,7 +274,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           ),
         ),
 
-        // Temple name at bottom of image that fades in
+        // Site name at bottom of image that fades in
         if (_showTitle)
           Positioned(
             bottom: 16,
@@ -270,7 +284,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
               duration: const Duration(milliseconds: 200),
               opacity: _showTitle ? 1.0 : 0.0,
               child: Text(
-                temple.name,
+                site.name,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: Colors.white70,
@@ -287,6 +301,41 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
               ),
             ),
           ),
+
+        // Type badge in the top-right corner
+        Positioned(
+          top: MediaQuery.of(context).padding.top + 8,
+          right: 16,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: siteTypeColor.withOpacity(0.8),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(siteTypeIcon, color: Colors.white, size: 16),
+                const SizedBox(width: 8),
+                Text(
+                  site.type.toUpperCase(),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
 
         // App bar with back button
         Positioned(
@@ -321,7 +370,8 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                     child: IconButton(
                       icon: const Icon(Icons.share, color: Colors.white),
                       onPressed: () {
-                        DeepLinkManager().shareTemple(temple, context);
+                        // This will need to be updated in your DeepLinkManager
+                        DeepLinkManager().shareSite(site, context);
                       },
                       tooltip: _getLocalizedString('share'),
                     ),
@@ -336,7 +386,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                     child: IconButton(
                       icon: const Icon(Icons.qr_code, color: Colors.white),
                       onPressed: () {
-                        _showQRCodeDialog(temple, context);
+                        _showQRCodeDialog(site, context);
                       },
                       tooltip: _getLocalizedString('qr_code'),
                     ),
@@ -350,59 +400,56 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  // Add this function to your _TempleDetailScreenState class
-  void _showQRCodeDialog(Temple temple, BuildContext context) {
+  // Add this function to your _HeritageSiteDetailScreenState class
+  void _showQRCodeDialog(HeritageSite site, BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                temple.name,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 16),
-              QRCodeGenerator().generateQRCode(temple, size: 250),
-              SizedBox(height: 16),
-              Text(
-                _getLocalizedString('scan_to_view'),
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[700],
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      builder:
+          (context) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextButton.icon(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close),
-                    label: Text(_getLocalizedString('close')),
+                  Text(
+                    site.name,
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    textAlign: TextAlign.center,
                   ),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      QRCodeGenerator().shareQRCode(temple, context);
-                    },
-                    icon: Icon(Icons.share),
-                    label: Text(_getLocalizedString('share_qr_code')),
+                  SizedBox(height: 16),
+                  QRCodeGenerator().generateQRCode(site, size: 250),
+                  SizedBox(height: 16),
+                  Text(
+                    _getLocalizedString('scan_to_view'),
+                    style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(Icons.close),
+                        label: Text(_getLocalizedString('close')),
+                      ),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          QRCodeGenerator().shareQRCode(site, context);
+                        },
+                        icon: Icon(Icons.share),
+                        label: Text(_getLocalizedString('share_qr_code')),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
   }
 
@@ -412,9 +459,12 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.blue[50],
+          color: HeritageTheme.info.withOpacity(0.1),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.blue[200]!, width: 1),
+          border: Border.all(
+            color: HeritageTheme.info.withOpacity(0.3),
+            width: 1,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -422,14 +472,14 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline, color: Colors.blue[700], size: 20),
+                Icon(Icons.info_outline, color: HeritageTheme.info, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     _getLocalizedString('disclaimer'),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Colors.blue[800],
+                      color: HeritageTheme.info,
                       fontSize: 18,
                     ),
                   ),
@@ -440,9 +490,9 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
             Text(
               _getLocalizedString('disclaimer_text'),
               style: TextStyle(
-                color: Colors.blue[800],
+                color: HeritageTheme.info.withOpacity(0.8),
                 height: 1.5,
-                fontSize: 16, // Increased from default
+                fontSize: 16,
               ),
             ),
           ],
@@ -451,75 +501,28 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.orange[100],
-                    // Darkening the background color
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.orange[300]!, width: 1.5),
-                    // Adding a border
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        // Enhancing shadow for visibility
-                        blurRadius: 5,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    _getLocalizedString(title),
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.orange[800],
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 8), // Space between header and divider
-          Container(
-            // Container for the divider
-            width: double.infinity, // Ensures it stretches across the width
-            child: Divider(
-              color: Colors.orange[300], // Adjusted divider color
-              thickness: 1.0, // Thickness of the divider
-            ),
-          ),
-        ],
-      ),
+  Widget _buildSectionHeader(String title, {Color? color, IconData? icon}) {
+    final siteTypeColor =
+        color ?? HeritageTheme.getSiteColor(_currentSite?.type ?? 'temple');
+    final headerIcon =
+        icon ?? HeritageTheme.getSiteIcon(_currentSite?.type ?? 'temple');
+
+    return HeritageSectionHeader(
+      title: _getLocalizedString(title),
+      color: siteTypeColor,
+      icon: headerIcon,
     );
   }
 
-  Widget _buildOverviewSection(Temple temple) {
+  Widget _buildOverviewSection(HeritageSite site) {
+    final siteTypeColor = HeritageTheme.getSiteColor(site.type);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Text(
-            temple.name,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-          ),
+          child: Text(site.name, style: HeritageTheme.headingLarge),
         ),
         const SizedBox(height: 16),
         _buildSectionHeader('overview'),
@@ -529,13 +532,13 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                temple.significance.religious,
-                style: const TextStyle(fontSize: 16, height: 1.5),
+                site.brief,
+                style: HeritageTheme.bodyLarge.copyWith(height: 1.5),
               ),
               const SizedBox(height: 16),
-              _buildLocationInfo(temple),
+              _buildLocationInfo(site),
               const SizedBox(height: 16),
-              _buildNearbyLandmarks(temple),
+              _buildNearbyLandmarks(site),
             ],
           ),
         ),
@@ -543,7 +546,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildLocationInfo(Temple temple) {
+  Widget _buildLocationInfo(HeritageSite site) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -554,26 +557,23 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.location_on, size: 20, color: Colors.red[700]),
+                Icon(Icons.location_on, size: 20, color: HeritageTheme.error),
                 const SizedBox(width: 8),
                 Text(
                   _getLocalizedString('location_details'),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: HeritageTheme.headingSmall,
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Row(
               children: [
-                const Icon(Icons.map, size: 16, color: Colors.grey),
+                const Icon(Icons.map, size: 16, color: HeritageTheme.textLight),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    temple.location.address,
-                    style: const TextStyle(fontSize: 15),
+                    site.location.address,
+                    style: HeritageTheme.bodyMedium,
                   ),
                 ),
               ],
@@ -581,17 +581,21 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.height, size: 16, color: Colors.grey),
+                const Icon(
+                  Icons.height,
+                  size: 16,
+                  color: HeritageTheme.textLight,
+                ),
                 const SizedBox(width: 8),
                 Text(
-                  '${_getLocalizedString('elevation')}: ${temple.location.elevation}${_getLocalizedString('meters')}',
-                  style: const TextStyle(fontSize: 15),
+                  '${_getLocalizedString('elevation')}: ${site.location.elevation}${_getLocalizedString('meters')}',
+                  style: HeritageTheme.bodyMedium,
                 ),
               ],
             ),
-            if (temple.location.directionalSignificance.isNotEmpty) ...[
+            if (site.location.directionalSignificance.isNotEmpty) ...[
               const SizedBox(height: 16),
-              _buildDirectionalSignificance(temple),
+              _buildDirectionalSignificance(site),
             ],
           ],
         ),
@@ -599,7 +603,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildDirectionalSignificance(Temple temple) {
+  Widget _buildDirectionalSignificance(HeritageSite site) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -609,7 +613,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
         ),
         const SizedBox(height: 16),
         // List of directions instead of compass visualization
-        ...temple.location.directionalSignificance.entries.map(
+        ...site.location.directionalSignificance.entries.map(
           (entry) => Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
@@ -621,14 +625,14 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.blue[50],
+                    color: HeritageTheme.info.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     entry.key.toUpperCase(),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Colors.blue[800],
+                      color: HeritageTheme.info,
                       fontSize: 12,
                     ),
                   ),
@@ -645,17 +649,17 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildNearbyLandmarks(Temple temple) {
+  Widget _buildNearbyLandmarks(HeritageSite site) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(Icons.place, size: 20, color: Colors.green[700]),
+            Icon(Icons.place, size: 20, color: HeritageTheme.success),
             const SizedBox(width: 8),
             Text(
               _getLocalizedString('nearby_landmarks'),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: HeritageTheme.headingSmall,
             ),
           ],
         ),
@@ -664,12 +668,12 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           spacing: 8,
           runSpacing: 8,
           children:
-              temple.location.nearbyLandmarks
+              site.location.nearbyLandmarks
                   .map(
                     (landmark) => Chip(
                       label: Text(landmark),
-                      backgroundColor: Colors.orange[50],
-                      labelStyle: TextStyle(color: Colors.orange[800]),
+                      backgroundColor: HeritageTheme.accent.withOpacity(0.1),
+                      labelStyle: TextStyle(color: HeritageTheme.accent),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 0,
@@ -683,11 +687,11 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildArchitectureSection(Temple temple) {
+  Widget _buildArchitectureSection(HeritageSite site) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('architecture'),
+        _buildSectionHeader('architecture', icon: Icons.architecture),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
@@ -696,20 +700,20 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.blue[50],
+                  color: HeritageTheme.info.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.architecture, color: Colors.blue[700]),
+                    Icon(Icons.architecture, color: HeritageTheme.info),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${_getLocalizedString('style')}: ${temple.architecture.style}',
+                        '${_getLocalizedString('style')}: ${site.architecture.style}',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
-                          color: Colors.blue[800],
+                          color: HeritageTheme.info,
                         ),
                       ),
                     ),
@@ -717,25 +721,25 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              ...temple.architecture.mainStructures.map(
+              ...site.architecture.mainStructures.map(
                 (structure) => _buildStructureCard(structure),
               ),
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.green[50],
+                  color: HeritageTheme.success.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.verified, color: Colors.green[700]),
+                    Icon(Icons.verified, color: HeritageTheme.success),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${_getLocalizedString('conservation_status')}: ${temple.architecture.conservationStatus}',
+                        '${_getLocalizedString('conservation_status')}: ${site.architecture.conservationStatus}',
                         style: TextStyle(
-                          color: Colors.green[800],
+                          color: HeritageTheme.success,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -760,34 +764,34 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              structure.name,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+            Text(structure.name, style: HeritageTheme.headingSmall),
             const SizedBox(height: 12),
             Text(
               structure.description,
-              style: const TextStyle(fontSize: 15, height: 1.5),
+              style: HeritageTheme.bodyMedium.copyWith(height: 1.5),
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.blue[50],
+                color: HeritageTheme.info.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue[100]!, width: 1),
+                border: Border.all(
+                  color: HeritageTheme.info.withOpacity(0.2),
+                  width: 1,
+                ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.info_outline, color: Colors.blue[800], size: 20),
+                  Icon(Icons.info_outline, color: HeritageTheme.info, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       '${_getLocalizedString('significance')}: ${structure.significance}',
                       style: TextStyle(
                         fontStyle: FontStyle.italic,
-                        color: Colors.blue[800],
+                        color: HeritageTheme.info,
                       ),
                     ),
                   ),
@@ -803,8 +807,8 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                       .map(
                         (feature) => Chip(
                           label: Text(feature),
-                          backgroundColor: Colors.blue[50],
-                          labelStyle: TextStyle(color: Colors.blue[800]),
+                          backgroundColor: HeritageTheme.info.withOpacity(0.1),
+                          labelStyle: TextStyle(color: HeritageTheme.info),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 4,
                             vertical: 0,
@@ -814,7 +818,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                           avatar: Icon(
                             Icons.check_circle,
                             size: 16,
-                            color: Colors.blue[800],
+                            color: HeritageTheme.info,
                           ),
                         ),
                       )
@@ -826,16 +830,19 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildDeitiesSection(Temple temple) {
+  // This section is shown for temples
+  Widget _buildDeitiesSection(HeritageSite site) {
+    if (site.deities.isEmpty) return SizedBox.shrink();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('deities'),
+        _buildSectionHeader('deities', icon: Icons.auto_awesome),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
             children:
-                temple.deities.map((deity) => _buildDeityCard(deity)).toList(),
+                site.deities.map((deity) => _buildDeityCard(deity)).toList(),
           ),
         ),
       ],
@@ -854,43 +861,44 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.auto_awesome, color: Colors.purple[700]),
+                Icon(Icons.auto_awesome, color: HeritageTheme.templeColor),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    deity.name,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  child: Text(deity.name, style: HeritageTheme.headingMedium),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(
               deity.description,
-              style: const TextStyle(fontSize: 15, height: 1.5),
+              style: HeritageTheme.bodyMedium.copyWith(height: 1.5),
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.purple[50],
+                color: HeritageTheme.templeColor.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.purple[100]!, width: 1),
+                border: Border.all(
+                  color: HeritageTheme.templeColor.withOpacity(0.2),
+                  width: 1,
+                ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.info_outline, color: Colors.purple[800], size: 20),
+                  Icon(
+                    Icons.info_outline,
+                    color: HeritageTheme.templeColor,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       '${_getLocalizedString('significance')}: ${deity.significance}',
                       style: TextStyle(
                         fontStyle: FontStyle.italic,
-                        color: Colors.purple[800],
+                        color: HeritageTheme.templeColor,
                       ),
                     ),
                   ),
@@ -913,7 +921,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
       children: [
         Row(
           children: [
-            Icon(Icons.style, size: 16, color: Colors.purple[700]),
+            Icon(Icons.style, size: 16, color: HeritageTheme.templeColor),
             const SizedBox(width: 8),
             Text(
               '${_getLocalizedString('forms')}:',
@@ -930,8 +938,10 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                   .map(
                     (form) => Chip(
                       label: Text(form),
-                      backgroundColor: Colors.purple[50],
-                      labelStyle: TextStyle(color: Colors.purple[800]),
+                      backgroundColor: HeritageTheme.templeColor.withOpacity(
+                        0.1,
+                      ),
+                      labelStyle: TextStyle(color: HeritageTheme.templeColor),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 0,
@@ -951,7 +961,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
       children: [
         Row(
           children: [
-            Icon(Icons.event, size: 16, color: Colors.purple[700]),
+            Icon(Icons.event, size: 16, color: HeritageTheme.templeColor),
             const SizedBox(width: 8),
             Text(
               '${_getLocalizedString('special_days')}:',
@@ -989,11 +999,254 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildRitualsSection(Temple temple) {
+  // This section is shown for churches and mosques
+  Widget _buildSaintsSection(HeritageSite site) {
+    if (site.saints.isEmpty) return SizedBox.shrink();
+
+    final siteColor = HeritageTheme.getSiteColor(site.type);
+    final sectionTitle = site.isChurch ? 'saints' : 'religious_figures';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('rituals'),
+        _buildSectionHeader(sectionTitle, icon: Icons.person),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: Column(
+            children:
+                site.saints
+                    .map((saint) => _buildSaintCard(saint, site.type))
+                    .toList(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSaintCard(Saint saint, String siteType) {
+    final siteColor = HeritageTheme.getSiteColor(siteType);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.person, color: siteColor),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(saint.name, style: HeritageTheme.headingMedium),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            // Display the time period
+            Text(
+              saint.period,
+              style: HeritageTheme.bodySmall.copyWith(
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              saint.description,
+              style: HeritageTheme.bodyMedium.copyWith(height: 1.5),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: siteColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: siteColor.withOpacity(0.2), width: 1),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline, color: siteColor, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${_getLocalizedString('significance')}: ${saint.significance}',
+                      style: TextStyle(
+                        fontStyle: FontStyle.italic,
+                        color: siteColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (saint.specialDays.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _buildSaintSpecialDays(saint, siteColor),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSaintSpecialDays(Saint saint, Color color) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.event, size: 16, color: color),
+            const SizedBox(width: 8),
+            Text(
+              '${_getLocalizedString('special_days')}:',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ...saint.specialDays.entries.map(
+          (entry) => Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.05),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${entry.key}: ',
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+                Expanded(
+                  child: Text(
+                    entry.value,
+                    style: TextStyle(color: Colors.grey[800]),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // This section is shown for forts and palaces
+  Widget _buildHistoricalFiguresSection(HeritageSite site) {
+    if (site.historicalFigures.isEmpty) return SizedBox.shrink();
+
+    final siteColor = HeritageTheme.getSiteColor(site.type);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader('historical_figures', icon: Icons.history_edu),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: Column(
+            children:
+                site.historicalFigures
+                    .map(
+                      (figure) => _buildHistoricalFigureCard(figure, site.type),
+                    )
+                    .toList(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHistoricalFigureCard(HistoricalFigure figure, String siteType) {
+    final siteColor = HeritageTheme.getSiteColor(siteType);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.history_edu, color: siteColor),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(figure.name, style: HeritageTheme.headingMedium),
+                      Text(
+                        figure.title,
+                        style: HeritageTheme.bodySmall.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            // Display the time period
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: siteColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                figure.period,
+                style: HeritageTheme.bodySmall.copyWith(color: siteColor),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              figure.description,
+              style: HeritageTheme.bodyMedium.copyWith(height: 1.5),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: siteColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: siteColor.withOpacity(0.2), width: 1),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline, color: siteColor, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${_getLocalizedString('significance')}: ${figure.significance}',
+                      style: TextStyle(
+                        fontStyle: FontStyle.italic,
+                        color: siteColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRitualsSection(HeritageSite site) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionHeader('rituals', icon: Icons.schedule),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
@@ -1011,20 +1264,16 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.schedule, color: Colors.indigo[700]),
+                          Icon(Icons.schedule, color: HeritageTheme.accent),
                           const SizedBox(width: 8),
                           Text(
                             _getLocalizedString('temple_timings'),
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: HeritageTheme.headingSmall,
                           ),
                         ],
                       ),
                       const SizedBox(height: 16),
-                      for (var timing
-                          in temple.visitingInfo.timings.entries) ...[
+                      for (var timing in site.visitingInfo.timings.entries) ...[
                         _buildTimingCard(timing.key, timing.value),
                         const SizedBox(height: 12),
                       ],
@@ -1040,9 +1289,12 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
   }
 
   Widget _buildTimingCard(String period, Timing timing) {
-    final bgColor = period == 'morning' ? Colors.amber[50] : Colors.indigo[50];
+    final bgColor =
+        period == 'morning'
+            ? HeritageTheme.warning.withOpacity(0.1)
+            : HeritageTheme.accent.withOpacity(0.1);
     final textColor =
-        period == 'morning' ? Colors.amber[800] : Colors.indigo[800];
+        period == 'morning' ? HeritageTheme.warning : HeritageTheme.accent;
     final icon = period == 'morning' ? Icons.wb_sunny : Icons.nightlight_round;
 
     return Container(
@@ -1050,10 +1302,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: period == 'morning' ? Colors.amber[200]! : Colors.indigo[200]!,
-          width: 1,
-        ),
+        border: Border.all(color: textColor.withOpacity(0.3), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1096,11 +1345,11 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildHistorySection(Temple temple) {
+  Widget _buildHistorySection(HeritageSite site) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('history'),
+        _buildSectionHeader('history', icon: Icons.history),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
@@ -1109,36 +1358,39 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.amber[50],
+                  color: HeritageTheme.warning.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.amber[200]!, width: 1),
+                  border: Border.all(
+                    color: HeritageTheme.warning.withOpacity(0.2),
+                    width: 1,
+                  ),
                 ),
                 child: Text(
-                  temple.history.origin,
+                  site.history.origin,
                   style: TextStyle(
                     fontSize: 16,
                     height: 1.5,
-                    color: Colors.amber[900],
+                    color: HeritageTheme.textDark,
                   ),
                 ),
               ),
               const SizedBox(height: 24),
               Row(
                 children: [
-                  Icon(Icons.history_edu, color: Colors.brown[700], size: 20),
+                  Icon(Icons.history_edu, color: HeritageTheme.primary),
                   const SizedBox(width: 8),
                   Text(
                     _getLocalizedString('key_events'),
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.brown[800],
+                      color: HeritageTheme.primary,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              ...temple.history.keyEvents.map(
+              ...site.history.keyEvents.map(
                 (event) => Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   elevation: 2,
@@ -1162,17 +1414,17 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: Colors.brown[50],
+                        color: HeritageTheme.primary.withOpacity(0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.history, color: Colors.brown[700]),
+                      child: Icon(Icons.history, color: HeritageTheme.primary),
                     ),
                     minLeadingWidth: 0,
                   ),
                 ),
               ),
               const SizedBox(height: 24),
-              _buildMythology(temple),
+              _buildMythology(site),
             ],
           ),
         ),
@@ -1180,20 +1432,25 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildMythology(Temple temple) {
+  Widget _buildMythology(HeritageSite site) {
+    if (site.history.mythology.isEmpty) return SizedBox.shrink();
+
+    // Use a more neutral title for non-temple sites
+    final mythologyTitle = site.isTemple ? 'mythology' : 'legends_and_stories';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(Icons.auto_stories, color: Colors.deepPurple[700], size: 20),
+            Icon(Icons.auto_stories, color: HeritageTheme.secondary),
             const SizedBox(width: 8),
             Text(
-              _getLocalizedString('mythology'),
+              _getLocalizedString(mythologyTitle),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.deepPurple[800],
+                color: HeritageTheme.secondary,
               ),
             ),
           ],
@@ -1202,12 +1459,12 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.deepPurple[50],
+            color: HeritageTheme.secondary.withOpacity(0.1),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
             children:
-                temple.history.mythology
+                site.history.mythology
                     .map(
                       (myth) => Padding(
                         padding: const EdgeInsets.only(bottom: 12),
@@ -1219,7 +1476,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                               child: Icon(
                                 Icons.auto_stories,
                                 size: 18,
-                                color: Colors.deepPurple[700],
+                                color: HeritageTheme.secondary,
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -1227,7 +1484,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                               child: Text(
                                 myth,
                                 style: TextStyle(
-                                  color: Colors.deepPurple[900],
+                                  color: HeritageTheme.textDark,
                                   height: 1.5,
                                 ),
                               ),
@@ -1243,21 +1500,21 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildVisitingInfoSection(Temple temple) {
+  Widget _buildVisitingInfoSection(HeritageSite site) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('visiting_info'),
+        _buildSectionHeader('visiting_info', icon: Icons.info),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildDressCode(temple),
+              _buildDressCode(site),
               const SizedBox(height: 16),
-              _buildGuidelines(temple),
+              _buildGuidelines(site),
               const SizedBox(height: 16),
-              _buildAccessibility(temple),
+              _buildAccessibility(site),
             ],
           ),
         ),
@@ -1265,7 +1522,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildDressCode(Temple temple) {
+  Widget _buildDressCode(HeritageSite site) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1276,19 +1533,16 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.checkroom, color: Colors.teal[700]),
+                Icon(Icons.checkroom, color: HeritageTheme.accent),
                 const SizedBox(width: 8),
                 Text(
                   _getLocalizedString('dress_code'),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: HeritageTheme.headingSmall,
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            ...temple.visitingInfo.dressCode.entries.map(
+            ...site.visitingInfo.dressCode.entries.map(
               (entry) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1298,14 +1552,14 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.teal[50],
+                      color: HeritageTheme.accent.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       _getLocalizedString(entry.key.toLowerCase()),
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Colors.teal[800],
+                        color: HeritageTheme.accent,
                       ),
                     ),
                   ),
@@ -1319,7 +1573,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                           Icon(
                             Icons.check_circle,
                             size: 16,
-                            color: Colors.teal[700],
+                            color: HeritageTheme.accent,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -1342,7 +1596,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildGuidelines(Temple temple) {
+  Widget _buildGuidelines(HeritageSite site) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1353,14 +1607,11 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.info, color: Colors.red[700]),
+                Icon(Icons.info, color: HeritageTheme.error),
                 const SizedBox(width: 8),
                 Text(
                   _getLocalizedString('guidelines'),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: HeritageTheme.headingSmall,
                 ),
               ],
             ),
@@ -1368,13 +1619,16 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red[50],
+                color: HeritageTheme.error.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.red[100]!, width: 1),
+                border: Border.all(
+                  color: HeritageTheme.error.withOpacity(0.2),
+                  width: 1,
+                ),
               ),
               child: Column(
                 children:
-                    temple.visitingInfo.guidelines
+                    site.visitingInfo.guidelines
                         .map(
                           (guideline) => Padding(
                             padding: const EdgeInsets.only(bottom: 8),
@@ -1386,7 +1640,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                                   child: Icon(
                                     Icons.warning_amber,
                                     size: 14,
-                                    color: Colors.red[700],
+                                    color: HeritageTheme.error,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -1394,7 +1648,9 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                                   child: Text(
                                     guideline,
                                     style: TextStyle(
-                                      color: Colors.red[900],
+                                      color: HeritageTheme.error.withOpacity(
+                                        0.8,
+                                      ),
                                       height: 1.3,
                                     ),
                                   ),
@@ -1412,7 +1668,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildAccessibility(Temple temple) {
+  Widget _buildAccessibility(HeritageSite site) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1423,24 +1679,21 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.accessible, color: Colors.blue[700]),
+                Icon(Icons.accessible, color: HeritageTheme.info),
                 const SizedBox(width: 8),
                 Text(
                   _getLocalizedString('accessibility'),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: HeritageTheme.headingSmall,
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            ...temple.visitingInfo.accessibility.entries.map(
+            ...site.visitingInfo.accessibility.entries.map(
               (entry) => Container(
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.blue[50],
+                  color: HeritageTheme.info.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
@@ -1468,14 +1721,14 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                           Icon(
                             _getAccessibilityIcon(entry.key),
                             size: 16,
-                            color: Colors.blue[700],
+                            color: HeritageTheme.info,
                           ),
                           const SizedBox(width: 6),
                           Text(
                             _getLocalizedString(entry.key.toLowerCase()),
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: Colors.blue[800],
+                              color: HeritageTheme.info,
                             ),
                           ),
                         ],
@@ -1493,7 +1746,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                               child: Icon(
                                 Icons.check_circle,
                                 size: 14,
-                                color: Colors.blue[700],
+                                color: HeritageTheme.info,
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -1501,7 +1754,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                               child: Text(
                                 info,
                                 style: TextStyle(
-                                  color: Colors.blue[900],
+                                  color: HeritageTheme.textMedium,
                                   height: 1.3,
                                 ),
                               ),
@@ -1533,17 +1786,17 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     }
   }
 
-  Widget _buildSpecialFeaturesSection(Temple temple) {
+  Widget _buildSpecialFeaturesSection(HeritageSite site) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('special_features'),
+        _buildSectionHeader('special_features', icon: Icons.star),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ...temple.significance.specialFeatures.map(
+              ...site.significance.specialFeatures.map(
                 (feature) => Card(
                   margin: const EdgeInsets.only(bottom: 16),
                   elevation: 3,
@@ -1558,12 +1811,12 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Colors.amber[100],
+                            color: HeritageTheme.warning.withOpacity(0.1),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             Icons.star,
-                            color: Colors.amber[800],
+                            color: HeritageTheme.warning,
                             size: 24,
                           ),
                         ),
@@ -1572,18 +1825,12 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                feature,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                              Text(feature, style: HeritageTheme.headingSmall),
                               const SizedBox(height: 4),
                               Text(
                                 _getLocalizedString('unique_characteristic'),
                                 style: TextStyle(
-                                  color: Colors.grey[600],
+                                  color: HeritageTheme.textLight,
                                   height: 1.4,
                                 ),
                               ),
@@ -1602,18 +1849,18 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
     );
   }
 
-  Widget _buildCommonQueriesSection(Temple temple) {
-    if (temple.commonQueries.isEmpty) return const SizedBox.shrink();
+  Widget _buildCommonQueriesSection(HeritageSite site) {
+    if (site.commonQueries.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('faq'),
+        _buildSectionHeader('faq', icon: Icons.question_answer),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
             children:
-                temple.commonQueries
+                site.commonQueries
                     .map(
                       (query) => Card(
                         margin: const EdgeInsets.only(bottom: 12),
@@ -1621,85 +1868,73 @@ class _TempleDetailScreenState extends State<TempleDetailScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Builder(
-                          builder: (BuildContext context) {
-                            return Theme(
-                              data: Theme.of(
-                                context,
-                              ).copyWith(dividerColor: Colors.transparent),
-                              child: ExpansionTile(
-                                tilePadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
-                                ),
-                                title: Text(
-                                  query.question,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 18, // Increased from 16
-                                  ),
-                                ),
-                                subtitle: Padding(
-                                  padding: const EdgeInsets.only(top: 4),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 2,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color:
-                                              _getCategoryColor(
-                                                query.category,
-                                              )[50],
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          _getLocalizedString(
-                                            query.category.toLowerCase(),
-                                          ),
-                                          style: TextStyle(
-                                            fontSize: 14, // Increased from 12
-                                            color:
-                                                _getCategoryColor(
-                                                  query.category,
-                                                )[800],
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                childrenPadding: const EdgeInsets.only(
-                                  left: 16,
-                                  right: 16,
-                                  bottom: 16,
-                                ),
-                                expandedCrossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                        child: Theme(
+                          data: Theme.of(
+                            context,
+                          ).copyWith(dividerColor: Colors.transparent),
+                          child: ExpansionTile(
+                            tilePadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            title: Text(
+                              query.question,
+                              style: HeritageTheme.headingSmall,
+                            ),
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Row(
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.all(12),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: Colors.grey[50],
+                                      color:
+                                          _getCategoryColor(query.category)[50],
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Text(
-                                      query.answer,
-                                      style: const TextStyle(
-                                        height: 1.5,
-                                        fontSize: 17, // Increased from default
+                                      _getLocalizedString(
+                                        query.category.toLowerCase(),
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color:
+                                            _getCategoryColor(
+                                              query.category,
+                                            )[800],
+                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                   ),
                                 ],
                               ),
-                            );
-                          },
+                            ),
+                            childrenPadding: const EdgeInsets.only(
+                              left: 16,
+                              right: 16,
+                              bottom: 16,
+                            ),
+                            expandedCrossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[50],
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  query.answer,
+                                  style: HeritageTheme.bodyMedium.copyWith(
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     )

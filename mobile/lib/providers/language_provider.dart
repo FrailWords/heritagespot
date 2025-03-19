@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../models/language.dart';
-import '../services/temple_data_service.dart';
+import '../services/heritage_site_service.dart';
 
 class LanguageProvider extends ChangeNotifier {
-  final TempleDataService _templeDataService = TempleDataService();
+  final HeritageSiteService heritageSiteDataService = HeritageSiteService();
 
   Language? _currentLanguage;
   List<Language> _availableLanguages = [];
@@ -24,18 +24,18 @@ class LanguageProvider extends ChangeNotifier {
 
     try {
       // Load available languages from database
-      _availableLanguages = await _templeDataService.getLanguages();
+      _availableLanguages = await heritageSiteDataService.getLanguages();
 
       // Get the current language code from preferences
       final currentLanguageCode =
-          await _templeDataService.getCurrentLanguageCode();
+          await heritageSiteDataService.getCurrentLanguageCode();
 
       // Find the current language in available languages
       _currentLanguage = _availableLanguages.firstWhere(
         (lang) => lang.code == currentLanguageCode,
         orElse:
             () => _availableLanguages.firstWhere(
-              (lang) => lang.code == TempleDataService.DEFAULT_LANGUAGE,
+              (lang) => lang.code == HeritageSiteService.DEFAULT_LANGUAGE,
               orElse: () => _availableLanguages.first,
             ),
       );
@@ -57,7 +57,7 @@ class LanguageProvider extends ChangeNotifier {
       }
 
       _currentLanguage = _availableLanguages.firstWhere(
-        (lang) => lang.code == TempleDataService.DEFAULT_LANGUAGE,
+        (lang) => lang.code == HeritageSiteService.DEFAULT_LANGUAGE,
         orElse: () => _availableLanguages.first,
       );
     } finally {
@@ -103,16 +103,16 @@ class LanguageProvider extends ChangeNotifier {
 
     try {
       // Check if translations exist for this language
-      final hasTranslations = await _templeDataService.hasTranslations(
+      final hasTranslations = await heritageSiteDataService.hasTranslations(
         languageCode,
       );
 
       if (!hasTranslations &&
-          languageCode != TempleDataService.DEFAULT_LANGUAGE) {
+          languageCode != HeritageSiteService.DEFAULT_LANGUAGE) {
         print(
           'No translations available for $languageCode, falling back to default',
         );
-        languageCode = TempleDataService.DEFAULT_LANGUAGE;
+        languageCode = HeritageSiteService.DEFAULT_LANGUAGE;
       }
 
       // Update the current language
@@ -122,7 +122,7 @@ class LanguageProvider extends ChangeNotifier {
       );
 
       // Save the language preference
-      await _templeDataService.setCurrentLanguageCode(languageCode);
+      await heritageSiteDataService.setCurrentLanguageCode(languageCode);
 
       // Notify specific language change listeners
       _notifyLanguageChangeListeners();

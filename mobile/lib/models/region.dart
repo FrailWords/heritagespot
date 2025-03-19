@@ -20,9 +20,9 @@ class Region {
     required this.icon,
   });
 
-  /// Get all temples across all states in this region
-  List<String> get allTempleIds {
-    return states.expand((state) => state.templeIds).toList();
+  /// Get all heritage sites across all states in this region
+  List<String> get allSiteIds {
+    return states.expand((state) => state.siteIds).toList();
   }
 
   /// Get a state by its ID
@@ -43,16 +43,16 @@ class Region {
         color: Colors.orange,
         icon: Icons.south,
         states: [
-          IndianState(id: 'tamil_nadu', name: 'Tamil Nadu', templeIds: []),
-          IndianState(id: 'kerala', name: 'Kerala', templeIds: []),
-          IndianState(id: 'karnataka', name: 'Karnataka', templeIds: []),
+          IndianState(id: 'tamil_nadu', name: 'Tamil Nadu', siteIds: []),
+          IndianState(id: 'kerala', name: 'Kerala', siteIds: []),
+          IndianState(id: 'karnataka', name: 'Karnataka', siteIds: []),
           IndianState(
             id: 'andhra_pradesh',
             name: 'Andhra Pradesh',
-            templeIds: [],
+            siteIds: [],
           ),
-          IndianState(id: 'telangana', name: 'Telangana', templeIds: []),
-          IndianState(id: 'goa', name: 'Goa', templeIds: []),
+          IndianState(id: 'telangana', name: 'Telangana', siteIds: []),
+          IndianState(id: 'goa', name: 'Goa', siteIds: []),
         ],
       ),
       Region(
@@ -64,22 +64,22 @@ class Region {
           IndianState(
             id: 'uttar_pradesh',
             name: 'Uttar Pradesh',
-            templeIds: [],
+            siteIds: [],
           ),
-          IndianState(id: 'uttarakhand', name: 'Uttarakhand', templeIds: []),
-          IndianState(id: 'delhi', name: 'Delhi', templeIds: []),
-          IndianState(id: 'haryana', name: 'Haryana', templeIds: []),
+          IndianState(id: 'uttarakhand', name: 'Uttarakhand', siteIds: []),
+          IndianState(id: 'delhi', name: 'Delhi', siteIds: []),
+          IndianState(id: 'haryana', name: 'Haryana', siteIds: []),
           IndianState(
             id: 'jammu_kashmir',
             name: 'Jammu & Kashmir',
-            templeIds: [],
+            siteIds: [],
           ),
           IndianState(
             id: 'himachal_pradesh',
             name: 'Himachal Pradesh',
-            templeIds: [],
+            siteIds: [],
           ),
-          IndianState(id: 'punjab', name: 'Punjab', templeIds: []),
+          IndianState(id: 'punjab', name: 'Punjab', siteIds: []),
         ],
       ),
       Region(
@@ -88,9 +88,9 @@ class Region {
         color: Colors.purple,
         icon: Icons.west,
         states: [
-          IndianState(id: 'gujarat', name: 'Gujarat', templeIds: []),
-          IndianState(id: 'maharashtra', name: 'Maharashtra', templeIds: []),
-          IndianState(id: 'rajasthan', name: 'Rajasthan', templeIds: []),
+          IndianState(id: 'gujarat', name: 'Gujarat', siteIds: []),
+          IndianState(id: 'maharashtra', name: 'Maharashtra', siteIds: []),
+          IndianState(id: 'rajasthan', name: 'Rajasthan', siteIds: []),
         ],
       ),
       Region(
@@ -99,20 +99,20 @@ class Region {
         color: Colors.green,
         icon: Icons.east,
         states: [
-          IndianState(id: 'odisha', name: 'Odisha', templeIds: []),
-          IndianState(id: 'west_bengal', name: 'West Bengal', templeIds: []),
-          IndianState(id: 'bihar', name: 'Bihar', templeIds: []),
-          IndianState(id: 'jharkhand', name: 'Jharkhand', templeIds: []),
-          IndianState(id: 'assam', name: 'Assam', templeIds: []),
+          IndianState(id: 'odisha', name: 'Odisha', siteIds: []),
+          IndianState(id: 'west_bengal', name: 'West Bengal', siteIds: []),
+          IndianState(id: 'bihar', name: 'Bihar', siteIds: []),
+          IndianState(id: 'jharkhand', name: 'Jharkhand', siteIds: []),
+          IndianState(id: 'assam', name: 'Assam', siteIds: []),
           IndianState(
             id: 'arunachal_pradesh',
             name: 'Arunachal Pradesh',
-            templeIds: [],
+            siteIds: [],
           ),
           IndianState(
             id: 'northeast',
             name: 'Other Northeast States',
-            templeIds: [],
+            siteIds: [],
           ),
         ],
       ),
@@ -125,9 +125,9 @@ class Region {
           IndianState(
             id: 'madhya_pradesh',
             name: 'Madhya Pradesh',
-            templeIds: [],
+            siteIds: [],
           ),
-          IndianState(id: 'chhattisgarh', name: 'Chhattisgarh', templeIds: []),
+          IndianState(id: 'chhattisgarh', name: 'Chhattisgarh', siteIds: []),
         ],
       ),
     ];

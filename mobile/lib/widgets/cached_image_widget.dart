@@ -3,9 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../services/cached_image_manager.dart';
+import '../theme/heritage_theme.dart';
 
 class CachedImageWidget extends StatefulWidget {
-  final String templeId;
+  final String siteId;
   final String imageName;
   final double? width;
   final double? height;
@@ -14,7 +15,7 @@ class CachedImageWidget extends StatefulWidget {
 
   const CachedImageWidget({
     Key? key,
-    required this.templeId,
+    required this.siteId,
     required this.imageName,
     this.width,
     this.height,
@@ -41,7 +42,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
   @override
   void didUpdateWidget(CachedImageWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.templeId != widget.templeId ||
+    if (oldWidget.siteId != widget.siteId ||
         oldWidget.imageName != widget.imageName) {
       _loadImage();
     }
@@ -58,7 +59,7 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
 
     try {
       final path = await _imageManager.getImagePath(
-        widget.templeId,
+        widget.siteId,
         widget.imageName,
       );
 
@@ -125,10 +126,12 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
       width: widget.width,
       height: widget.height,
       decoration: BoxDecoration(
-        color: Colors.grey[300],
+        color: HeritageTheme.divider,
         borderRadius: widget.borderRadius,
       ),
-      child: const Center(child: CircularProgressIndicator()),
+      child: const Center(
+        child: CircularProgressIndicator(color: HeritageTheme.primary),
+      ),
     );
   }
 
@@ -137,13 +140,13 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
       width: widget.width,
       height: widget.height,
       decoration: BoxDecoration(
-        color: Colors.grey[300],
+        color: HeritageTheme.divider,
         borderRadius: widget.borderRadius,
       ),
       child: Center(
         child: Icon(
           Icons.image_not_supported,
-          color: Colors.grey[600],
+          color: HeritageTheme.textLight,
           size: 24,
         ),
       ),

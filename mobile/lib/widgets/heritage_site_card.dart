@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
-import '../models/temple.dart';
+import '../models/heritage_site.dart';
 import '../providers/language_provider.dart';
-import '../screens/temple_detail_screen.dart';
+import '../theme/heritage_theme.dart';
 import '../utils/strings.dart';
 import '../widgets/cached_image_widget.dart';
 
-class TempleCard extends StatelessWidget {
-  final Temple temple;
+class HeritageSiteCard extends StatelessWidget {
+  final HeritageSite site;
   final Position? userLocation;
   final bool showDistance;
 
-  const TempleCard({
+  const HeritageSiteCard({
     Key? key,
-    required this.temple,
+    required this.site,
     this.userLocation,
     this.showDistance = false,
   }) : super(key: key);
@@ -26,8 +26,8 @@ class TempleCard extends StatelessWidget {
     final distance = Geolocator.distanceBetween(
       userLocation!.latitude,
       userLocation!.longitude,
-      temple.location.latitude,
-      temple.location.longitude,
+      site.location.latitude,
+      site.location.longitude,
     );
 
     if (distance < 1000) {
@@ -42,38 +42,31 @@ class TempleCard extends StatelessWidget {
     final languageProvider = Provider.of<LanguageProvider>(context);
     final languageCode = languageProvider.currentLanguage?.code ?? 'eng_Latn';
 
+    // Get site-specific color and icon
+    final siteColor = HeritageTheme.getSiteColor(site.type);
+    final siteIcon = HeritageTheme.getSiteIcon(site.type);
+
     return Card(
       elevation: 4,
       shadowColor: Colors.black26,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder:
-                  (context) => TempleDetailScreen(
-                    temple: temple,
-                    initialLanguageCode: languageCode,
-                  ),
-            ),
-          );
-        },
         borderRadius: BorderRadius.circular(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image and Distance Badge
+            // Image and badges
             Stack(
               children: [
+                // Image
                 Hero(
-                  tag: 'temple_image_${temple.id}',
+                  tag: 'site_image_${site.id}',
                   child: ClipRRect(
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(16),
                     ),
                     child: CachedImageWidget(
-                      templeId: temple.id,
+                      siteId: site.id,
                       imageName: 'main.jpg',
                       height: 200,
                       width: double.infinity,
@@ -81,6 +74,7 @@ class TempleCard extends StatelessWidget {
                     ),
                   ),
                 ),
+
                 // Gradient overlay for better text visibility at the bottom
                 Positioned(
                   bottom: 0,
@@ -100,6 +94,7 @@ class TempleCard extends StatelessWidget {
                     ),
                   ),
                 ),
+
                 // Distance badge
                 if (showDistance && userLocation != null)
                   Positioned(
@@ -134,7 +129,7 @@ class TempleCard extends StatelessWidget {
                             _formatDistance(),
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 15, // Increased from 13
+                              fontSize: 15,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -142,7 +137,8 @@ class TempleCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                // Language badge
+
+                // Site type badge
                 Positioned(
                   top: 12,
                   left: 12,
@@ -152,7 +148,7 @@ class TempleCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor.withOpacity(0.9),
+                      color: siteColor.withOpacity(0.9),
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
@@ -165,67 +161,56 @@ class TempleCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.language,
+                        Icon(
+                          siteIcon,
                           size: 14,
                           color: Colors.white,
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          languageProvider.currentLanguage?.nativeName ??
-                              'English',
+                          AppStrings.get(site.type, languageCode).toUpperCase(),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 15, // Increased from 13
-                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                // Deity/Featured item badge
-                if (temple.deities.isNotEmpty)
-                  Positioned(
-                    bottom: 12,
-                    left: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.orange.withOpacity(0.9),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.auto_awesome,
-                            size: 14,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            temple.deities.first.name,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 15, // Increased from 13
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+
+                // Language Badge
+                Positioned(
+                  bottom: 12,
+                  right: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: HeritageTheme.languageColors[languageCode]?.withOpacity(0.9) ??
+                          HeritageTheme.languageColors['eng_Latn']!.withOpacity(0.9),
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 2,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      languageProvider.currentLanguage?.nativeName ?? 'English',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
+                ),
               ],
             ),
 
@@ -235,13 +220,10 @@ class TempleCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Temple Name
+                  // Site Name
                   Text(
-                    temple.name,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 22,
-                    ),
+                    site.name,
+                    style: HeritageTheme.headingSmall,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -249,13 +231,12 @@ class TempleCard extends StatelessWidget {
 
                   // Brief Description
                   Text(
-                    temple.brief,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey[700],
+                    site.brief,
+                    style: HeritageTheme.bodyMedium.copyWith(
+                      color: HeritageTheme.textMedium,
                       height: 1.5,
-                      fontSize: 16, // Increased from default
                     ),
-                    maxLines: 3, // Increased to allow more content
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 12),
@@ -266,15 +247,14 @@ class TempleCard extends StatelessWidget {
                       Icon(
                         Icons.location_on,
                         size: 16,
-                        color: Colors.grey[600],
+                        color: HeritageTheme.textLight,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          temple.location.address,
-                          style: TextStyle(
-                            fontSize: 15, // Increased from 13
-                            color: Colors.grey[700],
+                          site.location.address,
+                          style: HeritageTheme.bodySmall.copyWith(
+                            color: HeritageTheme.textMedium,
                             fontWeight: FontWeight.w500,
                           ),
                           maxLines: 1,
@@ -285,49 +265,50 @@ class TempleCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
 
+                  // Info Pills
                   SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
                         // Opening time pill
-                        if (temple.visitingInfo.timings['morning'] != null)
+                        if (site.visitingInfo.timings['morning'] != null)
                           Padding(
                             padding: const EdgeInsets.only(right: 8.0),
                             child: _buildInfoPill(
                               context,
-                              '${AppStrings.get('opens', languageCode)} ${temple.visitingInfo.timings['morning']!.open}',
-                              Colors.orange,
+                              '${AppStrings.get('opens', languageCode)} ${site.visitingInfo.timings['morning']!.open}',
+                              HeritageTheme.warning,
                               Icons.access_time,
                             ),
                           ),
 
                         // Dress code pill
-                        if (temple.visitingInfo.dressCode.isNotEmpty)
+                        if (site.visitingInfo.dressCode.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(right: 8.0),
                             child: _buildInfoPill(
                               context,
                               AppStrings.get('dress_code', languageCode),
-                              Colors.blue,
+                              HeritageTheme.info,
                               Icons.checkroom,
                             ),
                           ),
 
                         // Special features pills
-                        ...temple.significance.specialFeatures
+                        ...site.significance.specialFeatures
                             .take(2)
                             .map(
                               (feature) => Padding(
-                                padding: const EdgeInsets.only(right: 8.0),
-                                child: _buildInfoPill(
-                                  context,
-                                  feature,
-                                  Colors.green,
-                                  Icons.star,
-                                ),
-                              ),
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: _buildInfoPill(
+                              context,
+                              feature,
+                              siteColor,
+                              Icons.star,
                             ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -341,35 +322,39 @@ class TempleCard extends StatelessWidget {
   }
 
   Widget _buildInfoPill(
-    BuildContext context,
-    String text,
-    Color color,
-    IconData icon,
-  ) {
+      BuildContext context,
+      String text,
+      Color color,
+      IconData icon,
+      ) {
     return Container(
       constraints: BoxConstraints(
-        maxWidth:
-            MediaQuery.of(context).size.width *
-            0.6, // Set a reasonable max width
+        maxWidth: MediaQuery.of(context).size.width * 0.6,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: color,
+        color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: color.withOpacity(0.3),
+          width: 1,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 20),
+          Icon(icon, size: 18, color: color),
           const SizedBox(width: 8),
           Flexible(
-            // Add Flexible to enable text wrapping
             child: Text(
               text,
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.w500,
+                fontSize: 13,
+              ),
               softWrap: true,
-              overflow:
-                  TextOverflow.visible, // Ensure the text is fully visible
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
