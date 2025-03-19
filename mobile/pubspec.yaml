@@ -142,6 +142,10 @@ flutter:
     - assets/data/South_India/kerala/temples/vadakkunnathan_thrissur/
     - assets/data/South_India/kerala/temples/vaikom_mahadeva_temple/
 
+    # Kerala mosques
+    - assets/data/South_India/kerala/mosques/beemapalli_mosque_thiruvananthapuram/
+    - assets/data/South_India/kerala/mosques/malik_deenar_mosque_kasaragod/
+
     # Karnataka temples
     - assets/data/South_India/karnataka/temples/annapoorneshwari_horanadu/
     - assets/data/South_India/karnataka/temples/bhutanatha_badami/
@@ -158,6 +162,9 @@ flutter:
     - assets/data/South_India/karnataka/temples/virupaksha_hampi/
     - assets/data/South_India/karnataka/temples/vittala_hampi/
 
+    # Karnataka mosques
+    - assets/data/South_India/karnataka/mosques/jama_masjid_bijapur/
+
     # Andhra Pradesh temples
     - assets/data/South_India/andhra_pradesh/temples/ahobilam_nandyal/
     - assets/data/South_India/andhra_pradesh/temples/kanakadurga_vijayawada/
@@ -171,6 +178,9 @@ flutter:
     - assets/data/South_India/telangana/temples/rama_bhadrachalam/
     - assets/data/South_India/telangana/temples/ramappa_warangal/
     - assets/data/South_India/telangana/temples/thousand_pillar_warangal/
+
+    # Telangana mosques
+    - assets/data/South_India/telangana/mosques/makkah_masjid_hyderabad/
 
     # Goa temples
     - assets/data/South_India/goa/temples/mahadeva_tambdi_surla/
@@ -204,6 +214,7 @@ flutter:
     # Uttar Pradesh mosques
     - assets/data/North_India/uttar_pradesh/mosques/jama_masjid_fatehpur_sikri/
     - assets/data/North_India/uttar_pradesh/mosques/moti_masjid_agra/
+    - assets/data/North_India/uttar_pradesh/mosques/atala_masjid_jaunpur/
 
     # Uttarakhand temples
     - assets/data/North_India/uttarakhand/temples/badrinath_temple/
@@ -383,6 +394,8 @@ flutter:
     - assets/images/thirunelli_wayanad/
     - assets/images/vadakkunnathan_thrissur/
     - assets/images/vaikom_mahadeva_temple/
+    - assets/images/beemapalli_mosque_thiruvananthapuram/
+    - assets/images/malik_deenar_mosque_kasaragod/
 
     ## Karnataka
     - assets/images/annapoorneshwari_horanadu/
@@ -399,6 +412,7 @@ flutter:
     - assets/images/venkatramana_karkala/
     - assets/images/virupaksha_hampi/
     - assets/images/vittala_hampi/
+    - assets/images/jama_masjid_bijapur/
 
     ## Andhra Pradesh
     - assets/images/ahobilam_nandyal/
@@ -413,6 +427,7 @@ flutter:
     - assets/images/rama_bhadrachalam/
     - assets/images/ramappa_warangal/
     - assets/images/thousand_pillar_warangal/
+    - assets/images/makkah_masjid_hyderabad/
 
     ## Goa
     - assets/images/mahadeva_tambdi_surla/
@@ -427,6 +442,7 @@ flutter:
     - assets/images/vishwanath_bhu_varanasi/
     - assets/images/jama_masjid_fatehpur_sikri/
     - assets/images/moti_masjid_agra/
+    - assets/images/atala_masjid_jaunpur/
 
     ## Uttarakhand
     - assets/images/badrinath_temple/
