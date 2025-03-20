@@ -374,41 +374,39 @@ class HeritageSiteService {
 
             // Construct path based on region/state/site-type structure
             final assetPath =
-                'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/${siteType}s/$id/$lang.json';
+                'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/${_getPluralFormForSiteType(siteType)}/$id/$lang.json';
 
             print("Trying to load from asset path: $assetPath");
 
             try {
-              final String heritageSiteJson = await rootBundle.loadString(
-                assetPath,
-              );
-              final heritageSiteData = json.decode(heritageSiteJson);
-              final heritageSite = HeritageSite.fromJson(heritageSiteData);
+              final jsonData = await _safelyLoadJsonFile(assetPath);
+              if (jsonData != null) {
+                final heritageSite = HeritageSite.fromJson(jsonData);
 
-              // Cache in database for future use
-              await saveSite(heritageSite, lang);
+                // Cache in database for future use
+                await saveSite(heritageSite, lang);
 
-              return heritageSite;
+                return heritageSite;
+              }
             } catch (e) {
               print('Heritage site file not found at $assetPath: $e');
 
               // Try again with default language
               if (lang != DEFAULT_LANGUAGE) {
                 final defaultPath =
-                    'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/${siteType}s/$id/${DEFAULT_LANGUAGE}.json';
+                    'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/${_getPluralFormForSiteType(siteType)}/$id/${DEFAULT_LANGUAGE}.json';
                 print("Trying default language at: $defaultPath");
 
                 try {
-                  final String heritageSiteJson = await rootBundle.loadString(
-                    defaultPath,
-                  );
-                  final heritageSiteData = json.decode(heritageSiteJson);
-                  final heritageSite = HeritageSite.fromJson(heritageSiteData);
+                  final jsonData = await _safelyLoadJsonFile(defaultPath);
+                  if (jsonData != null) {
+                    final heritageSite = HeritageSite.fromJson(jsonData);
 
-                  // Cache in database for future use
-                  await saveSite(heritageSite, DEFAULT_LANGUAGE);
+                    // Cache in database for future use
+                    await saveSite(heritageSite, DEFAULT_LANGUAGE);
 
-                  return heritageSite;
+                    return heritageSite;
+                  }
                 } catch (e) {
                   print(
                     'Heritage site file not found for $id in default language: $e',
@@ -424,6 +422,38 @@ class HeritageSiteService {
     }
 
     return null;
+  }
+
+  // Safely load and process JSON file
+  Future<Map<String, dynamic>?> _safelyLoadJsonFile(String path) async {
+    try {
+      final String jsonContent = await rootBundle.loadString(path);
+      final jsonData = json.decode(jsonContent) as Map<String, dynamic>;
+
+      // Set a default type if missing or null
+      if (jsonData['type'] == null) {
+        String inferredType = 'temple'; // Default type
+
+        // Try to infer type from path
+        if (path.contains('/churches/')) {
+          inferredType = 'church';
+        } else if (path.contains('/mosques/')) {
+          inferredType = 'mosque';
+        } else if (path.contains('/forts/')) {
+          inferredType = 'fort';
+        } else if (path.contains('/palaces/')) {
+          inferredType = 'palace';
+        }
+
+        print('Adding inferred type "$inferredType" to JSON data from path');
+        jsonData['type'] = inferredType;
+      }
+
+      return jsonData;
+    } catch (e) {
+      print('Error loading or parsing JSON from $path: $e');
+      return null;
+    }
   }
 
   // Helper method to convert region ID to proper directory name format
@@ -517,8 +547,10 @@ class HeritageSiteService {
           assetPaths.where((p) => p.contains('/temples/')).toList();
       final mosqueFiles =
           assetPaths.where((p) => p.contains('/mosques/')).toList();
+      final churchFiles =
+          assetPaths.where((p) => p.contains('/churches/')).toList();
       print(
-        'Found ${templeFiles.length} temple files, ${mosqueFiles.length} mosque files',
+        'Found ${templeFiles.length} temple files, ${mosqueFiles.length} mosque files, ${churchFiles.length} church files',
       );
 
       // Check for any JSON files
@@ -575,10 +607,15 @@ class HeritageSiteService {
               );
 
               if (siteTypesPattern.hasMatch(possibleSiteType)) {
-                final siteType = possibleSiteType.substring(
-                  0,
-                  possibleSiteType.length - 1,
-                );
+                // Special handling for "churches"
+                final siteType =
+                    possibleSiteType == 'churches'
+                        ? 'church'
+                        : possibleSiteType.substring(
+                          0,
+                          possibleSiteType.length - 1,
+                        );
+
                 final siteId = pathParts[5];
 
                 // The last part should be {language}.json
@@ -596,25 +633,22 @@ class HeritageSiteService {
                     );
 
                     try {
-                      final String jsonContent = await rootBundle.loadString(
-                        jsonPath,
-                      );
-                      final jsonData = json.decode(jsonContent);
+                      final jsonData = await _safelyLoadJsonFile(jsonPath);
+                      if (jsonData != null) {
+                        // Create heritage site with validated JSON
+                        if (jsonData['type'] == null) {
+                          jsonData['type'] = siteType;
+                        }
 
-                      // Create heritage site and override type if needed
-                      final heritageSite = HeritageSite.fromJson(jsonData);
-                      if (heritageSite.type != siteType) {
+                        final heritageSite = HeritageSite.fromJson(jsonData);
+
+                        // Save to database
+                        await saveSite(heritageSite, languageCode);
+                        loadedCount++;
                         print(
-                          "Note: JSON specifies type ${heritageSite.type} but directory indicates $siteType",
+                          "Saved site ${heritageSite.name} ($siteId) in $languageCode",
                         );
                       }
-
-                      // Save to database
-                      await saveSite(heritageSite, languageCode);
-                      loadedCount++;
-                      print(
-                        "Saved site ${heritageSite.name} ($siteId) in $languageCode",
-                      );
                     } catch (e) {
                       print("Error loading $jsonPath: $e");
                     }
@@ -664,7 +698,7 @@ class HeritageSiteService {
                 // Get all available languages for this heritageSite
                 for (final languageCode in Language.allCodes) {
                   final assetPath =
-                      'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/${possibleSiteType}s/$siteId/$languageCode.json';
+                      'assets/data/${_capitalizeWithUnderscore(region.id)}/${state.id}/${_getPluralFormForSiteType(possibleSiteType)}/$siteId/$languageCode.json';
 
                   fileCount++;
                   try {
@@ -672,7 +706,7 @@ class HeritageSiteService {
                     if (!manifest.containsKey(assetPath)) {
                       // Try alternate path format
                       final alternatePath =
-                          'assets/data/${region.id}/${state.id}/${possibleSiteType}s/$siteId/$languageCode.json';
+                          'assets/data/${region.id}/${state.id}/${_getPluralFormForSiteType(possibleSiteType)}/$siteId/$languageCode.json';
                       if (!manifest.containsKey(alternatePath)) {
                         // Skip if file doesn't exist in either format
                         continue;
@@ -681,31 +715,33 @@ class HeritageSiteService {
                       }
                     }
 
-                    final String heritageSiteJson = await rootBundle.loadString(
-                      assetPath,
-                    );
-                    print(
-                      'Loaded heritageSite data for $siteId in $languageCode',
-                    );
-
-                    final heritageSiteData = json.decode(heritageSiteJson);
-                    final heritageSite = HeritageSite.fromJson(
-                      heritageSiteData,
-                    );
-
-                    // Make sure the site type is set
-                    if (heritageSite.type != possibleSiteType) {
+                    final jsonData = await _safelyLoadJsonFile(assetPath);
+                    if (jsonData != null) {
                       print(
-                        'Warning: Site type mismatch for $siteId. Path says $possibleSiteType but data says ${heritageSite.type}',
+                        'Loaded heritageSite data for $siteId in $languageCode',
                       );
-                    }
 
-                    // Save to database
-                    await saveSite(heritageSite, languageCode);
-                    print(
-                      'Saved heritageSite: ${heritageSite.name} in $languageCode',
-                    );
-                    loadedCount++;
+                      // Ensure type field is set
+                      if (jsonData['type'] == null) {
+                        jsonData['type'] = possibleSiteType;
+                      }
+
+                      final heritageSite = HeritageSite.fromJson(jsonData);
+
+                      // Make sure the site type is set
+                      if (heritageSite.type != possibleSiteType) {
+                        print(
+                          'Warning: Site type mismatch for $siteId. Path says $possibleSiteType but data says ${heritageSite.type}',
+                        );
+                      }
+
+                      // Save to database
+                      await saveSite(heritageSite, languageCode);
+                      print(
+                        'Saved heritageSite: ${heritageSite.name} in $languageCode',
+                      );
+                      loadedCount++;
+                    }
                   } catch (e) {
                     // Skip languages without files
                     print('Error loading $assetPath: $e');
@@ -785,11 +821,14 @@ class HeritageSiteService {
                 possibleSiteType == 'palaces';
 
             if (isSiteTypeDir && pathParts.length >= 7) {
-              // Extract the site type without 's' at the end
-              final siteTypeFromPath = possibleSiteType.substring(
-                0,
-                possibleSiteType.length - 1,
-              );
+              // Extract the site type without 's' at the end, with special handling for 'churches'
+              final siteTypeFromPath =
+                  possibleSiteType == 'churches'
+                      ? 'church'
+                      : possibleSiteType.substring(
+                        0,
+                        possibleSiteType.length - 1,
+                      );
               final siteId = pathParts[5]; // site_id
 
               // Skip if a specific site type was requested and this doesn't match
@@ -975,7 +1014,6 @@ class HeritageSiteService {
     }
   }
 
-  // Determine the site type for a given site ID
   Future<String?> _determineSiteType(String siteId) async {
     try {
       final manifestContent = await rootBundle.loadString('AssetManifest.json');
@@ -996,6 +1034,11 @@ class HeritageSiteService {
       print('Error determining site type: $e');
       return null;
     }
+  }
+
+  String _getPluralFormForSiteType(String siteType) {
+    if (siteType == 'church') return 'churches';
+    return '${siteType}s'; // For temple, mosque, fort, palace
   }
 
   // Get counts of sites by type for a region or state

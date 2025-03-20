@@ -104,6 +104,7 @@ class AppStrings {
       'north_india': 'North India',
       'east_india': 'East India',
       'west_india': 'West India',
+      'northeast_india': 'NorthEast India',
       'central_india': 'Central India',
       'sites_in_region': 'Sites in {region}',
       'sites_in_state': 'Sites in {state}',
@@ -120,6 +121,7 @@ class AppStrings {
       'no_sites_loaded': 'No heritage sites found. Please update the app.',
       'browse_by_type': 'Heritage Site Types',
       'swipe_to_see_more': 'Swipe to see more',
+      'viewing': 'viewing',
 
       // Site type strings
       'heritage_site': 'Heritage Site',
@@ -172,6 +174,8 @@ class AppStrings {
       'state_northeast': 'Other Northeast States',
       'state_madhya_pradesh': 'Madhya Pradesh',
       'state_chhattisgarh': 'Chhattisgarh',
+      'state_meghalaya': 'Meghalaya',
+      'state_nagaland': 'Nagaland',
     },
     'hin_Deva': {
       'app_name': 'HeritageSpot',
@@ -276,6 +280,7 @@ class AppStrings {
       'east_india': 'पूर्वी भारत',
       'west_india': 'पश्चिमी भारत',
       'central_india': 'मध्य भारत',
+      'northeast_india': 'पूर्वोत्तर भारत',
       'sites_in_region': '{region} में स्थल',
       'sites_in_state': '{state} में स्थल',
       'select_state': 'एक राज्य चुनें',
@@ -306,6 +311,7 @@ class AppStrings {
       'legends_and_stories': 'किंवदंतियाँ और कहानियाँ',
       'browse_by_type': 'विरासत स्थल प्रकार',
       'swipe_to_see_more': 'और देखने के लिए स्वाइप करें',
+      'viewing': 'देख रहे हैं',
 
       // Hindi state translations
       'state_tamil_nadu': 'तमिलनाडु',
@@ -333,6 +339,8 @@ class AppStrings {
       'state_northeast': 'अन्य पूर्वोत्तर राज्य',
       'state_madhya_pradesh': 'मध्य प्रदेश',
       'state_chhattisgarh': 'छत्तीसगढ़',
+      'state_meghalaya': 'मेघालय',
+      'state_nagaland': 'नागालैंड',
     },
     'kan_Knda': {
       'app_name': 'HeritageSpot',
@@ -438,6 +446,7 @@ class AppStrings {
       'east_india': 'ಪೂರ್ವ ಭಾರ',
       'west_india': 'ಪಶ್ಚಿಮ ಭಾರತ',
       'central_india': 'ಮಧ್ಯ ಭಾರತ',
+      'northeast_india': 'ಈಶಾನ್ಯ ಭಾರತ',
       'sites_in_region': '{region}ನಲ್ಲಿರುವ ಸ್ಥಳಗಳು',
       'sites_in_state': '{state}ನಲ್ಲಿರುವ ಸ್ಥಳಗಳು',
       'select_state': 'ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
@@ -468,6 +477,7 @@ class AppStrings {
       'legends_and_stories': 'ಕಥೆಗಳು ಮತ್ತು ಪೌರಾಣಿಕ ಕಥೆಗಳು',
       'browse_by_type': 'ಪರಂಪರೆಯ ತಾಣಗಳ ಪ್ರಕಾರಗಳು',
       'swipe_to_see_more': 'ಇನ್ನಷ್ಟು ನೋಡಲು ಸ್ವೈಪ್ ಮಾಡಿ',
+      'viewing': 'ವೀಕ್ಷಿಸುತ್ತಿದೆ',
 
       // Kannada (kan_Knda) state translations
       'state_tamil_nadu': 'ತಮಿಳುನಾಡು',
@@ -495,6 +505,8 @@ class AppStrings {
       'state_northeast': 'ಇತರ ಈಶಾನ್ಯ ರಾಜ್ಯಗಳು',
       'state_madhya_pradesh': 'ಮಧ್ಯ ಪ್ರದೇಶ',
       'state_chhattisgarh': 'ಛತ್ತೀಸ್‌ಗಢ',
+      'state_meghalaya': 'ಮೇಘಾಲಯ',
+      'state_nagaland': 'ನಾಗಾಲ್ಯಾಂಡ್',
     },
     'mal_Mlym': {
       'app_name': 'HeritageSpot',
@@ -600,6 +612,7 @@ class AppStrings {
       'east_india': 'കിഴക്കേ ഇന്ത്യ',
       'west_india': 'പടിഞ്ഞാറൻ ഇന്ത്യ',
       'central_india': 'മധ്യ ഇന്ത്യ',
+      'northeast_india': 'വടക്കുകിഴക്കന്‍ ഇന്ത്യ',
       'sites_in_region': '{region}യിലെ സ്ഥലങ്ങൾ',
       'sites_in_state': '{state}യിലെ സ്ഥലങ്ങൾ',
       'select_state': 'ഒരു സംസ്ഥാനം തിരഞ്ഞെടുക്കുക',
@@ -630,6 +643,7 @@ class AppStrings {
       'legends_and_stories': 'പുരാവൃത്തങ്ങളും കഥകളും',
       'browse_by_type': 'പൈതൃക സ്ഥല തരങ്ങൾ',
       'swipe_to_see_more': 'കൂടുതൽ കാണാൻ സ്വൈപ്പ് ചെയ്യുക',
+      'viewing': 'കാണുന്നു',
 
       // Malayalam (mal_Mlym) state translations
       'state_tamil_nadu': 'തമിഴ്‌നാട്',
@@ -657,6 +671,8 @@ class AppStrings {
       'state_northeast': 'മറ്റ് വടക്കുകിഴക്കൻ സംസ്ഥാനങ്ങൾ',
       'state_madhya_pradesh': 'മധ്യ പ്രദേശ്',
       'state_chhattisgarh': 'ഛത്തീസ്‌ഗഡ്',
+      'state_meghalaya': 'മേഘാലയ',
+      'state_nagaland': 'നാഗാലാന്‍ഡ്',
     },
     'tam_Taml': {
       'app_name': 'HeritageSpot',
@@ -762,6 +778,7 @@ class AppStrings {
       'east_india': 'கிழக்கு இந்தியா',
       'west_india': 'மேற்கு இந்தியா',
       'central_india': 'மத்திய இந்தியா',
+      'northeast_india': 'வடகிழக்கு இந்தியா',
       'sites_in_region': '{region}இல் தளங்கள்',
       'sites_in_state': '{state}இல் தளங்கள்',
       'select_state': 'ஒரு மாநிலத்தைத் தேர்ந்தெடுக்கவும்',
@@ -792,6 +809,7 @@ class AppStrings {
       'legends_and_stories': 'கதைகளும் புராணங்களும்',
       'browse_by_type': 'பாரம்பரிய தள வகைகள்',
       'swipe_to_see_more': 'மேலும் காண ஸ்வைப் செய்யவும்',
+      'viewing': 'காண்கிறது',
 
       // Tamil (tam_Taml) state translations
       'state_tamil_nadu': 'தமிழ்நாடு',
@@ -819,6 +837,8 @@ class AppStrings {
       'state_northeast': 'பிற வடகிழக்கு மாநிலங்கள்',
       'state_madhya_pradesh': 'மத்திய பிரதேஷ்',
       'state_chhattisgarh': 'சத்தீஸ்கர்',
+      'state_meghalaya': 'மேகாலயா',
+      'state_nagaland': 'நாகாலாந்து',
     },
     'tel_Telu': {
       'app_name': 'HeritageSpot',
@@ -923,6 +943,7 @@ class AppStrings {
       'east_india': 'తూర్పు భారతదేశం',
       'west_india': 'పశ్చిమ భారతదేశం',
       'central_india': 'మధ్య భారతదేశం',
+      'northeast_india': 'ఈశాన్య భారతదేశం',
       'sites_in_region': '{region}లో ప్రదేశాలు',
       'sites_in_state': '{state}లో ప్రదేశాలు',
       'select_state': 'రాష్ట్రాన్ని ఎంచుకోండి',
@@ -953,6 +974,7 @@ class AppStrings {
       'legends_and_stories': 'పురాణాలు మరియు కథలు',
       'browse_by_type': 'వారసత్వ ప్రదేశాల రకాలు',
       'swipe_to_see_more': 'మరిన్ని చూడటానికి స్వైప్ చేయండి',
+      'viewing': 'వీక్షిస్తోంది',
 
       // Telugu (tel_Telu) state translations
       'state_tamil_nadu': 'తమిళనాడు',
@@ -980,6 +1002,8 @@ class AppStrings {
       'state_northeast': 'ఇతర ఈశాన్య రాష్ట్రాలు',
       'state_madhya_pradesh': 'మధ్య ప్రదేశ్',
       'state_chhattisgarh': 'ఛత్తీస్‌గఢ్',
+      'state_meghalaya': 'మేఘాలయ',
+      'state_nagaland': 'నాగాలాండ్',
     },
     // Add Marathi strings
     'mar_Deva': {
@@ -1085,6 +1109,7 @@ class AppStrings {
       'east_india': 'पूर्व भारत',
       'west_india': 'पश्चिम भारत',
       'central_india': 'मध्य भारत',
+      'northeast_india': 'ईशान्य भारत',
       'sites_in_region': '{region} मधील स्थळे',
       'sites_in_state': '{state} मधील स्थळे',
       'select_state': 'राज्य निवडा',
@@ -1115,6 +1140,7 @@ class AppStrings {
       'legends_and_stories': 'दंतकथा आणि कहाण्या',
       'browse_by_type': 'वारसा स्थळ प्रकार',
       'swipe_to_see_more': 'अधिक पाहण्यासाठी स्वाइप करा',
+      'viewing': 'पाहत आहे',
 
       // Marathi (mar_Deva) state translations
       'state_tamil_nadu': 'तामिळनाडू',
@@ -1142,6 +1168,8 @@ class AppStrings {
       'state_northeast': 'इतर ईशान्य राज्ये',
       'state_madhya_pradesh': 'मध्य प्रदेश',
       'state_chhattisgarh': 'छत्तीसगड',
+      'state_meghalaya': 'मेघालय',
+      'state_nagaland': 'नागालँड',
     },
 
     // Add Bengali strings
@@ -1249,6 +1277,7 @@ class AppStrings {
       'east_india': 'পূর্ব ভারত',
       'west_india': 'পশ্চিম ভারত',
       'central_india': 'মধ্য ভারত',
+      'northeast_india': 'উত্তর-পূর্ব ভারত',
       'sites_in_region': '{region} এর স্থান',
       'sites_in_state': '{state} এর স্থান',
       'select_state': 'একটি রাজ্য নির্বাচন করুন',
@@ -1279,6 +1308,7 @@ class AppStrings {
       'legends_and_stories': 'কিংবদন্তি এবং গল্প',
       'browse_by_type': 'ঐতিহ্যবাহী স্থান প্রকার',
       'swipe_to_see_more': 'আরও দেখতে সোয়াইপ করুন',
+      'viewing': 'দেখছেন',
 
       // Bengali (ben_Beng) state translations
       'state_tamil_nadu': 'তামিলনাড়ু',
@@ -1306,6 +1336,8 @@ class AppStrings {
       'state_northeast': 'অন্যান্য উত্তর-পূর্ব রাজ্য',
       'state_madhya_pradesh': 'মধ্য প্রদেশ',
       'state_chhattisgarh': 'ছত্তিশগড়',
+      'state_meghalaya': 'মেঘালয়',
+      'state_nagaland': 'নাগাল্যান্ড',
     },
 
     // Add Gujarati strings
@@ -1412,6 +1444,7 @@ class AppStrings {
       'east_india': 'પૂર્વ ભારત',
       'west_india': 'પશ્ચિમ ભારત',
       'central_india': 'મધ્ય ભારત',
+      'northeast_india': 'ઉત્તરપૂર્વ ભારત',
       'sites_in_region': '{region}માં સ્થળો',
       'sites_in_state': '{state}માં સ્થળો',
       'select_state': 'રાજ્ય પસંદ કરો',
@@ -1442,6 +1475,7 @@ class AppStrings {
       'legends_and_stories': 'કિંવદંતીઓ અને વાર્તાઓ',
       'browse_by_type': 'વારસાગત સ્થળના પ્રકારો',
       'swipe_to_see_more': 'વધુ જોવા માટે સ્વાઇપ કરો',
+      'viewing': 'જોઈ રહ્યા છીએ',
 
       // Gujarati (guj_Gujr) state translations
       'state_tamil_nadu': 'તમિલનાડુ',
@@ -1469,6 +1503,8 @@ class AppStrings {
       'state_northeast': 'અન્ય ઉત્તરપૂર્વ રાજ્યો',
       'state_madhya_pradesh': 'મધ્ય પ્રદેશ',
       'state_chhattisgarh': 'છત્તીસગઢ',
+      'state_meghalaya': 'મેઘાલય',
+      'state_nagaland': 'નાગાલેન્ડ',
     },
 
     'urd_Arab': {
@@ -1565,6 +1601,7 @@ class AppStrings {
       'east_india': 'مشرقی بھارت',
       'west_india': 'مغربی بھارت',
       'central_india': 'مرکزی بھارت',
+      'northeast_india': 'شمال مشرقی ہندوستان',
       'sites_in_region': '{region} میں مقامات',
       'sites_in_state': '{state} میں مقامات',
       'select_state': 'ایک ریاست منتخب کریں',
@@ -1595,6 +1632,7 @@ class AppStrings {
       'legends_and_stories': 'کہاویں اور کہانیاں',
       'browse_by_type': 'ثقافتی مقامات کی اقسام',
       'swipe_to_see_more': 'مزید دیکھنے کے لیے سوائپ کریں',
+      'viewing': 'دیکھ رہے ہیں',
 
       // Urdu state translations
       'state_tamil_nadu': 'تامل ناڈو',
@@ -1622,6 +1660,8 @@ class AppStrings {
       'state_northeast': 'دیگر شمال مشرقی ریاستیں',
       'state_madhya_pradesh': 'مدھیہ پردیش',
       'state_chhattisgarh': 'چھتیس گڑھ',
+      'state_meghalaya': 'میگھالیہ',
+      'state_nagaland': 'ناگالینڈ',
     }
   };
 

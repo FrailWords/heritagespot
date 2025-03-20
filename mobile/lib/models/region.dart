@@ -52,7 +52,6 @@ class Region {
             siteIds: [],
           ),
           IndianState(id: 'telangana', name: 'Telangana', siteIds: []),
-          IndianState(id: 'goa', name: 'Goa', siteIds: []),
         ],
       ),
       Region(
@@ -88,6 +87,7 @@ class Region {
         color: Colors.purple,
         icon: Icons.west,
         states: [
+          IndianState(id: 'goa', name: 'Goa', siteIds: []),
           IndianState(id: 'gujarat', name: 'Gujarat', siteIds: []),
           IndianState(id: 'maharashtra', name: 'Maharashtra', siteIds: []),
           IndianState(id: 'rajasthan', name: 'Rajasthan', siteIds: []),
@@ -103,17 +103,6 @@ class Region {
           IndianState(id: 'west_bengal', name: 'West Bengal', siteIds: []),
           IndianState(id: 'bihar', name: 'Bihar', siteIds: []),
           IndianState(id: 'jharkhand', name: 'Jharkhand', siteIds: []),
-          IndianState(id: 'assam', name: 'Assam', siteIds: []),
-          IndianState(
-            id: 'arunachal_pradesh',
-            name: 'Arunachal Pradesh',
-            siteIds: [],
-          ),
-          IndianState(
-            id: 'northeast',
-            name: 'Other Northeast States',
-            siteIds: [],
-          ),
         ],
       ),
       Region(
@@ -128,6 +117,22 @@ class Region {
             siteIds: [],
           ),
           IndianState(id: 'chhattisgarh', name: 'Chhattisgarh', siteIds: []),
+        ],
+      ),
+      Region(
+        id: 'northeast_india',
+        name: 'NorthEast India',
+        color: Colors.deepPurpleAccent,
+        icon: Icons.location_on,
+        states: [
+          IndianState(id: 'assam', name: 'Assam', siteIds: []),
+          IndianState(
+            id: 'arunachal_pradesh',
+            name: 'Arunachal Pradesh',
+            siteIds: [],
+          ),
+          IndianState(id: 'meghalaya', name: 'Meghalaya', siteIds: []),
+          IndianState(id: 'nagaland', name: 'Nagaland', siteIds: []),
         ],
       ),
     ];
@@ -149,6 +154,8 @@ class Region {
         return AppStrings.get('west_india', languageCode);
       case 'central_india':
         return AppStrings.get('central_india', languageCode);
+      case 'northeast_india':
+        return AppStrings.get('northeast_india', languageCode);
       default:
         return name;
     }

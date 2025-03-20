@@ -6,7 +6,8 @@ class HeritageSite {
   final History history;
   final Architecture architecture;
   final List<Deity> deities; // For temples
-  final List<Saint> saints; // For churches and some mosques
+  final List<Saint> saints; // For
+  // churches and some mosques
   final List<HistoricalFigure> historicalFigures; // For forts and palaces
   final VisitingInfo visitingInfo;
   final Significance significance;
@@ -31,12 +32,12 @@ class HeritageSite {
 
   factory HeritageSite.fromJson(Map<String, dynamic> json) {
     return HeritageSite(
-      id: json['id'],
-      name: json['name'],
-      type: json['type'] ?? 'temple', // Default to 'temple' for backward compatibility
-      location: Location.fromJson(json['location']),
-      history: History.fromJson(json['history']),
-      architecture: Architecture.fromJson(json['architecture']),
+      id: json['id'] ?? '',
+      name: json['name'] ?? '',
+      type: json['type'] ?? 'temple',
+      location: Location.fromJson(json['location'] ?? {}),
+      history: History.fromJson(json['history'] ?? {}),
+      architecture: Architecture.fromJson(json['architecture'] ?? {}),
       deities: json['deities'] != null
           ? (json['deities'] as List).map((d) => Deity.fromJson(d)).toList()
           : [],
@@ -46,10 +47,14 @@ class HeritageSite {
       historicalFigures: json['historical_figures'] != null
           ? (json['historical_figures'] as List).map((h) => HistoricalFigure.fromJson(h)).toList()
           : [],
-      visitingInfo: VisitingInfo.fromJson(json['visiting_info']),
-      significance: Significance.fromJson(json['significance']),
-      festivals: (json['festivals'] as List).map((f) => Festival.fromJson(f)).toList(),
-      commonQueries: (json['common_queries'] as List).map((q) => CommonQuery.fromJson(q)).toList(),
+      visitingInfo: VisitingInfo.fromJson(json['visiting_info'] ?? {}),
+      significance: Significance.fromJson(json['significance'] ?? {}),
+      festivals: json['festivals'] != null
+          ? (json['festivals'] as List).map((f) => Festival.fromJson(f)).toList()
+          : [],
+      commonQueries: json['common_queries'] != null
+          ? (json['common_queries'] as List).map((q) => CommonQuery.fromJson(q)).toList()
+          : [],
     );
   }
 
@@ -124,9 +129,13 @@ class History {
 
   factory History.fromJson(Map<String, dynamic> json) {
     return History(
-      origin: json['origin'],
-      keyEvents: (json['key_events'] as List).map((e) => KeyEvent.fromJson(e)).toList(),
-      mythology: List<String>.from(json['mythology']),
+      origin: json['origin'] ?? '',
+      keyEvents: json['key_events'] != null
+          ? (json['key_events'] as List).map((e) => KeyEvent.fromJson(e)).toList()
+          : [],
+      mythology: json['mythology'] != null
+          ? List<String>.from(json['mythology'])
+          : [],
     );
   }
 
@@ -176,9 +185,11 @@ class Architecture {
 
   factory Architecture.fromJson(Map<String, dynamic> json) {
     return Architecture(
-      style: json['style'],
-      mainStructures: (json['main_structures'] as List).map((s) => Structure.fromJson(s)).toList(),
-      conservationStatus: json['conservation_status'],
+      style: json['style'] ?? '',
+      mainStructures: json['main_structures'] != null
+          ? (json['main_structures'] as List).map((s) => Structure.fromJson(s)).toList()
+          : [],
+      conservationStatus: json['conservation_status'] ?? '',
     );
   }
 
@@ -256,25 +267,20 @@ class Deity {
   }
 
   factory Deity.fromJson(Map<String, dynamic> json) {
-    // Check the type of special_days and handle accordingly
-    String specialDaysString;
+    Map<String, String> specialDays = {};
 
     if (json['special_days'] is Map) {
-      // Convert the map to the string format your code expects
-      final Map<String, dynamic> specialDaysMap = json['special_days'];
-      specialDaysString = specialDaysMap.entries
-          .map((entry) => '${entry.key}:${entry.value}')
-          .join('|');
-    } else {
-      specialDaysString = json['special_days'] as String;
+      specialDays = Map<String, String>.from(json['special_days']);
+    } else if (json['special_days'] is String) {
+      specialDays = parseSpecialDays(json['special_days']);
     }
 
     return Deity(
-      name: json['name'],
-      description: json['description'],
-      significance: json['significance'],
-      forms: List<String>.from(json['forms']),
-      specialDays: parseSpecialDays(specialDaysString),
+      name: json['name'] ?? '',
+      description: json['description'] ?? '',
+      significance: json['significance'] ?? '',
+      forms: json['forms'] != null ? List<String>.from(json['forms']) : [],
+      specialDays: specialDays,
     );
   }
 
@@ -304,12 +310,20 @@ class Saint {
   });
 
   factory Saint.fromJson(Map<String, dynamic> json) {
+    Map<String, String> specialDays = {};
+
+    if (json['special_days'] is Map) {
+      specialDays = Map<String, String>.from(json['special_days']);
+    } else if (json['special_days'] is String) {
+      specialDays = Deity.parseSpecialDays(json['special_days']);
+    }
+
     return Saint(
-      name: json['name'],
-      description: json['description'],
-      significance: json['significance'],
-      period: json['period'],
-      specialDays: Map<String, String>.from(json['special_days']),
+      name: json['name'] ?? '',
+      description: json['description'] ?? '',
+      significance: json['significance'] ?? '',
+      period: json['period'] ?? '',
+      specialDays: specialDays,
     );
   }
 
@@ -340,10 +354,10 @@ class HistoricalFigure {
   factory HistoricalFigure.fromJson(Map<String, dynamic> json) {
     return HistoricalFigure(
       name: json['name'],
-      title: json['title'],
+      title: json['title'] ?? json['role'] ?? '',
       period: json['period'],
-      description: json['description'],
-      significance: json['significance'],
+      description: json['description'] ?? json['contribution'] ?? '',
+      significance: json['significance'] ?? json['historical_significance'] ?? '',
     );
   }
 
@@ -371,16 +385,24 @@ class VisitingInfo {
 
   factory VisitingInfo.fromJson(Map<String, dynamic> json) {
     return VisitingInfo(
-      timings: (json['timings'] as Map<String, dynamic>).map(
+      timings: json['timings'] != null
+          ? (json['timings'] as Map<String, dynamic>).map(
             (k, v) => MapEntry(k, Timing.fromJson(v)),
-      ),
-      dressCode: (json['dress_code'] as Map<String, dynamic>).map(
+      )
+          : {},
+      dressCode: json['dress_code'] != null
+          ? (json['dress_code'] as Map<String, dynamic>).map(
             (k, v) => MapEntry(k, List<String>.from(v)),
-      ),
-      guidelines: List<String>.from(json['guidelines']),
-      accessibility: (json['accessibility'] as Map<String, dynamic>).map(
+      )
+          : {},
+      guidelines: json['guidelines'] != null
+          ? List<String>.from(json['guidelines'])
+          : [],
+      accessibility: json['accessibility'] != null
+          ? (json['accessibility'] as Map<String, dynamic>).map(
             (k, v) => MapEntry(k, List<String>.from(v)),
-      ),
+      )
+          : {},
     );
   }
 
@@ -406,9 +428,11 @@ class Timing {
 
   factory Timing.fromJson(Map<String, dynamic> json) {
     return Timing(
-      open: json['open'],
-      close: json['close'],
-      specialRituals: List<String>.from(json['special_rituals']),
+      open: json['open'] ?? '',
+      close: json['close'] ?? '',
+      specialRituals: json['special_rituals'] != null
+          ? List<String>.from(json['special_rituals'])
+          : [],
     );
   }
 
@@ -438,12 +462,14 @@ class Significance {
 
   factory Significance.fromJson(Map<String, dynamic> json) {
     return Significance(
-      religious: json['religious'],
-      architectural: json['architectural'],
-      cultural: json['cultural'],
+      religious: json['religious'] ?? '',
+      architectural: json['architectural'] ?? '',
+      cultural: json['cultural'] ?? '',
       historical: json['historical'],
       archaeological: json['archaeological'],
-      specialFeatures: List<String>.from(json['special_features']),
+      specialFeatures: json['special_features'] != null
+          ? List<String>.from(json['special_features'])
+          : [],
     );
   }
 

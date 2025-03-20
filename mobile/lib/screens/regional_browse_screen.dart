@@ -4,7 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../config/dev_config.dart';
 import '../models/heritage_site.dart';
-import '../models/region.dart' as app_region; // Import with alias to avoid conflict
+import '../models/region.dart'
+    as app_region; // Import with alias to avoid conflict
 import '../providers/language_provider.dart';
 import '../services/heritage_site_service.dart';
 import '../services/location_service.dart';
@@ -17,10 +18,8 @@ import 'heritage_site_detail_screen.dart';
 class RegionalBrowseScreen extends StatefulWidget {
   final String initialSiteType;
 
-  const RegionalBrowseScreen({
-    Key? key,
-    this.initialSiteType = 'all',
-  }) : super(key: key);
+  const RegionalBrowseScreen({Key? key, this.initialSiteType = 'all'})
+    : super(key: key);
 
   @override
   State<RegionalBrowseScreen> createState() => _RegionalBrowseScreenState();
@@ -125,7 +124,10 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     });
 
     try {
-      final languageProvider = Provider.of<LanguageProvider>(context, listen: false);
+      final languageProvider = Provider.of<LanguageProvider>(
+        context,
+        listen: false,
+      );
       final languageCode = languageProvider.currentLanguage?.code;
 
       // Get all sites for this region, filtered by type if needed
@@ -171,7 +173,10 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     });
 
     try {
-      final languageProvider = Provider.of<LanguageProvider>(context, listen: false);
+      final languageProvider = Provider.of<LanguageProvider>(
+        context,
+        listen: false,
+      );
       final languageCode = languageProvider.currentLanguage?.code;
 
       // Get sites for this state, filtered by type if needed
@@ -201,7 +206,10 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     }
   }
 
-  List<HeritageSite> _sortSitesByDistance(List<HeritageSite> sites, Position? fromPosition) {
+  List<HeritageSite> _sortSitesByDistance(
+    List<HeritageSite> sites,
+    Position? fromPosition,
+  ) {
     if (fromPosition == null) return sites;
 
     return List.from(sites)..sort((a, b) {
@@ -246,22 +254,58 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
-          _buildSiteTypeChip('all', 'all_sites', Icons.location_on, _siteTypeCounts['all'] ?? 0),
-          _buildSiteTypeChip('temple', 'temples', Icons.temple_hindu, _siteTypeCounts['temple'] ?? 0),
-          _buildSiteTypeChip('mosque', 'mosques', Icons.mosque, _siteTypeCounts['mosque'] ?? 0),
-          _buildSiteTypeChip('church', 'churches', Icons.church, _siteTypeCounts['church'] ?? 0),
-          _buildSiteTypeChip('fort', 'forts', Icons.domain, _siteTypeCounts['fort'] ?? 0),
-          _buildSiteTypeChip('palace', 'palaces', Icons.account_balance, _siteTypeCounts['palace'] ?? 0),
+          _buildSiteTypeChip(
+            'all',
+            'all_sites',
+            Icons.location_on,
+            _siteTypeCounts['all'] ?? 0,
+          ),
+          _buildSiteTypeChip(
+            'temple',
+            'temples',
+            Icons.temple_hindu,
+            _siteTypeCounts['temple'] ?? 0,
+          ),
+          _buildSiteTypeChip(
+            'mosque',
+            'mosques',
+            Icons.mosque,
+            _siteTypeCounts['mosque'] ?? 0,
+          ),
+          _buildSiteTypeChip(
+            'church',
+            'churches',
+            Icons.church,
+            _siteTypeCounts['church'] ?? 0,
+          ),
+          _buildSiteTypeChip(
+            'fort',
+            'forts',
+            Icons.domain,
+            _siteTypeCounts['fort'] ?? 0,
+          ),
+          _buildSiteTypeChip(
+            'palace',
+            'palaces',
+            Icons.account_balance,
+            _siteTypeCounts['palace'] ?? 0,
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildSiteTypeChip(String type, String labelKey, IconData icon, int count) {
+  Widget _buildSiteTypeChip(
+    String type,
+    String labelKey,
+    IconData icon,
+    int count,
+  ) {
     final isSelected = _selectedSiteType == type;
-    final color = type == 'all'
-        ? HeritageTheme.primary
-        : HeritageTheme.getSiteColor(type);
+    final color =
+        type == 'all'
+            ? HeritageTheme.primary
+            : HeritageTheme.getSiteColor(type);
 
     return Padding(
       padding: const EdgeInsets.only(right: 8.0),
@@ -293,29 +337,31 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
         title: Text(_getLocalizedString('browse_by_region')),
         elevation: 0,
       ),
-      body: _isLoading && _displaySites.isEmpty
-          ? _buildLoadingState()
-          : Column(
-        children: [
-          // Site Type Filter
-          _buildSiteTypeSelector(),
+      body:
+          _isLoading && _displaySites.isEmpty
+              ? _buildLoadingState()
+              : Column(
+                children: [
+                  // Site Type Filter
+                  _buildSiteTypeSelector(),
 
-          // Region filters
-          _buildRegionFilters(),
+                  // Region filters
+                  _buildRegionFilters(),
 
-          // Selected region's states
-          if (_selectedRegionId != null) _buildStateFilters(),
+                  // Selected region's states
+                  if (_selectedRegionId != null) _buildStateFilters(),
 
-          // Results
-          Expanded(
-            child: _selectedRegionId == null
-                ? _buildRegionGrid()
-                : _displaySites.isEmpty && !_isLoading
-                ? _buildEmptyState()
-                : _buildSiteList(),
-          ),
-        ],
-      ),
+                  // Results
+                  Expanded(
+                    child:
+                        _selectedRegionId == null
+                            ? _buildRegionGrid()
+                            : _displaySites.isEmpty && !_isLoading
+                            ? _buildEmptyState()
+                            : _buildSiteList(),
+                  ),
+                ],
+              ),
     );
   }
 
@@ -333,9 +379,10 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   }
 
   Widget _buildEmptyState() {
-    IconData iconData = _selectedSiteType == 'all'
-        ? Icons.location_off
-        : HeritageTheme.getSiteIcon(_selectedSiteType);
+    IconData iconData =
+        _selectedSiteType == 'all'
+            ? Icons.location_off
+            : HeritageTheme.getSiteIcon(_selectedSiteType);
 
     return Center(
       child: Column(
@@ -396,7 +443,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   Widget _buildStateFilters() {
     final languageProvider = Provider.of<LanguageProvider>(context);
     final selectedRegion = _regions.firstWhere(
-          (region) => region.id == _selectedRegionId,
+      (region) => region.id == _selectedRegionId,
       orElse: () => app_region.Region.getAllRegions()[0],
     );
 
@@ -431,7 +478,10 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
                 ),
               ),
               labelStyle: TextStyle(
-                color: isSelected ? selectedRegion.color : HeritageTheme.textMedium,
+                color:
+                    isSelected
+                        ? selectedRegion.color
+                        : HeritageTheme.textMedium,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
@@ -455,10 +505,24 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
       itemCount: _regions.length,
       itemBuilder: (context, index) {
         final region = _regions[index];
-        final totalSites = region.states.fold(
-          0,
-              (sum, state) => sum + state.siteIds.length,
-        );
+
+        // Calculate totalSites based on the current filter
+        int totalSites;
+
+        if (_selectedSiteType == 'all') {
+          // For "all" sites, use the total count from the region data
+          totalSites = region.states.fold(
+            0,
+            (sum, state) => sum + state.siteIds.length,
+          );
+        } else {
+          // For filtered view, show the total from the region
+          // but add an indicator that this represents filtered data
+          totalSites = region.states.fold(
+            0,
+            (sum, state) => sum + state.siteIds.length,
+          );
+        }
 
         return InkWell(
           onTap: () => _loadSitesByRegion(region.id),
@@ -476,37 +540,56 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(region.icon, size: 48, color: region.color),
-                const SizedBox(height: 12),
-                Text(
-                  region.getLocalizedName(context, languageProvider),
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: region.color,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
+                Icon(region.icon, size: 40, color: region.color),
                 const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '$totalSites ${_getLocalizedString('sites')}',
-                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                Flexible(
+                  child: Text(
+                    region.getLocalizedName(context, languageProvider),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: region.color,
                     ),
-                    if (_selectedSiteType != 'all') ...[
-                      Text(
-                        ' • ',
-                        style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Flexible(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child:
+                            _selectedSiteType == 'all'
+                                ? Text(
+                                  '$totalSites ${_getLocalizedString('sites')}',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.grey[700],
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                )
+                                : Text(
+                                  '${_getLocalizedString("viewing")} ${_selectedSiteType}s',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.grey[700],
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                       ),
-                      Icon(
-                        HeritageTheme.getSiteIcon(_selectedSiteType),
-                        size: 14,
-                        color: HeritageTheme.getSiteColor(_selectedSiteType),
-                      ),
+                      if (_selectedSiteType != 'all') ...[
+                        const SizedBox(width: 4),
+                        Icon(
+                          HeritageTheme.getSiteIcon(_selectedSiteType),
+                          size: 13,
+                          color: HeritageTheme.getSiteColor(_selectedSiteType),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -541,7 +624,9 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => HeritageSiteDetailScreen(site: _displaySites[index]),
+                  builder:
+                      (context) =>
+                          HeritageSiteDetailScreen(site: _displaySites[index]),
                 ),
               );
             },
@@ -557,10 +642,12 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   }
 
   String _getLocalizedString(String key) {
-    final languageCode = Provider.of<LanguageProvider>(
-      context,
-      listen: false,
-    ).currentLanguage?.code ?? 'eng_Latn';
+    final languageCode =
+        Provider.of<LanguageProvider>(
+          context,
+          listen: false,
+        ).currentLanguage?.code ??
+        'eng_Latn';
     return AppStrings.get(key, languageCode);
   }
 }

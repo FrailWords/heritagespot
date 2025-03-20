@@ -587,12 +587,12 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
         ),
       ),
       // Add a floating action button to show all sites
-      floatingActionButton: FloatingActionButton(
-        onPressed: _loadAllSites,
-        backgroundColor: HeritageTheme.primary,
-        child: Icon(Icons.list),
-        tooltip: _getLocalizedString('view_all'),
-      ),
+      // floatingActionButton: FloatingActionButton(
+      //   onPressed: _loadAllSites,
+      //   backgroundColor: HeritageTheme.primary,
+      //   child: Icon(Icons.list),
+      //   tooltip: _getLocalizedString('view_all'),
+      // ),
     );
   }
 

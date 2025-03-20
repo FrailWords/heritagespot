@@ -88,26 +88,13 @@ flutter:
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
   assets:
-    # Temple data JSON files
-    - assets/data/
-    - assets/data/heritage_site_list.json
+    # Common assets
+    - assets/images/common/
+    - assets/fonts/
+    - assets/icon/
 
-    # Regional structure - South India
-    - assets/data/South_India/
-    - assets/data/South_India/tamil_nadu/
-    - assets/data/South_India/kerala/
-    - assets/data/South_India/karnataka/
-    - assets/data/South_India/andhra_pradesh/
-    - assets/data/South_India/telangana/
-    - assets/data/South_India/goa/
-    - assets/data/South_India/tamil_nadu/temples/
-    - assets/data/South_India/kerala/temples/
-    - assets/data/South_India/karnataka/temples/
-    - assets/data/South_India/andhra_pradesh/temples/
-    - assets/data/South_India/telangana/temples/
-    - assets/data/South_India/goa/temples/
-
-    # Tamil Nadu temples
+    # South India - Individual site directories
+    # Tamil Nadu Temples
     - assets/data/South_India/tamil_nadu/temples/arunachaleswar_thiruvannamalai/
     - assets/data/South_India/tamil_nadu/temples/brihadisvara_thanjavur/
     - assets/data/South_India/tamil_nadu/temples/ekambareswarar_kanchipuram/
@@ -127,7 +114,11 @@ flutter:
     - assets/data/South_India/tamil_nadu/temples/sarangapani_kumbakonam/
     - assets/data/South_India/tamil_nadu/temples/shore_temple_mahabalipuram/
 
-    # Kerala temples
+    # Tamil Nadu Churches
+    - assets/data/South_India/tamil_nadu/churches/basilica_velankanni/
+    - assets/data/South_India/tamil_nadu/churches/santhome_chennai/
+
+    # Kerala Temples
     - assets/data/South_India/kerala/temples/attukal_bhagavathy_trivandrum/
     - assets/data/South_India/kerala/temples/bhagavathy_chottanikkara/
     - assets/data/South_India/kerala/temples/guruvayur_krishna/
@@ -142,11 +133,16 @@ flutter:
     - assets/data/South_India/kerala/temples/vadakkunnathan_thrissur/
     - assets/data/South_India/kerala/temples/vaikom_mahadeva_temple/
 
-    # Kerala mosques
+    # Kerala Mosques
     - assets/data/South_India/kerala/mosques/beemapalli_mosque_thiruvananthapuram/
     - assets/data/South_India/kerala/mosques/malik_deenar_mosque_kasaragod/
+    - assets/data/South_India/kerala/mosques/cheraman_juma_masjid_kodungallur/
 
-    # Karnataka temples
+    # Kerala Churches
+    - assets/data/South_India/kerala/churches/santacruz_kochi/
+    - assets/data/South_India/kerala/churches/stfrancis_kochi/
+
+    # Karnataka Temples
     - assets/data/South_India/karnataka/temples/annapoorneshwari_horanadu/
     - assets/data/South_India/karnataka/temples/bhutanatha_badami/
     - assets/data/South_India/karnataka/temples/chamundeshwari_mysore/
@@ -162,10 +158,13 @@ flutter:
     - assets/data/South_India/karnataka/temples/virupaksha_hampi/
     - assets/data/South_India/karnataka/temples/vittala_hampi/
 
-    # Karnataka mosques
+    # Karnataka Mosques
     - assets/data/South_India/karnataka/mosques/jama_masjid_bijapur/
 
-    # Andhra Pradesh temples
+    # Karnataka Churches
+    - assets/data/South_India/karnataka/churches/stmarys_bangalore/
+
+    # Andhra Pradesh Temples
     - assets/data/South_India/andhra_pradesh/temples/ahobilam_nandyal/
     - assets/data/South_India/andhra_pradesh/temples/kanakadurga_vijayawada/
     - assets/data/South_India/andhra_pradesh/temples/lepakshi_veerabhadra/
@@ -174,88 +173,76 @@ flutter:
     - assets/data/South_India/andhra_pradesh/temples/tirupati_balaji/
     - assets/data/South_India/andhra_pradesh/temples/yaganti_kurnool/
 
-    # Telangana temples
+    # Telangana Temples
     - assets/data/South_India/telangana/temples/rama_bhadrachalam/
     - assets/data/South_India/telangana/temples/ramappa_warangal/
     - assets/data/South_India/telangana/temples/thousand_pillar_warangal/
 
-    # Telangana mosques
+    # Telangana Mosques
     - assets/data/South_India/telangana/mosques/makkah_masjid_hyderabad/
 
-    # Goa temples
-    - assets/data/South_India/goa/temples/mahadeva_tambdi_surla/
+    # Telangana Churches
+    - assets/data/South_India/telangana/churches/medak_cathedral_telangana/
 
-    # Regional structure - North India
-    - assets/data/North_India/
-    - assets/data/North_India/uttar_pradesh/
-    - assets/data/North_India/uttarakhand/
-    - assets/data/North_India/delhi/
-    - assets/data/North_India/haryana/
-    - assets/data/North_India/jammu_kashmir/
-    - assets/data/North_India/himachal_pradesh/
-    - assets/data/North_India/punjab/
-    - assets/data/North_India/uttar_pradesh/temples/
-    - assets/data/North_India/uttar_pradesh/mosques/
-    - assets/data/North_India/uttarakhand/temples/
-    - assets/data/North_India/delhi/temples/
-    - assets/data/North_India/delhi/mosques/
-    - assets/data/North_India/haryana/temples/
-    - assets/data/North_India/jammu_kashmir/temples/
-    - assets/data/North_India/himachal_pradesh/temples/
-    - assets/data/North_India/punjab/temples/
-
-    # Uttar Pradesh temples
+    # North India - Individual site directories
+    # Uttar Pradesh Temples
     - assets/data/North_India/uttar_pradesh/temples/banke_bihari_vrindavan/
     - assets/data/North_India/uttar_pradesh/temples/iskcon_vrindavan/
     - assets/data/North_India/uttar_pradesh/temples/kashi_vishwanath/
     - assets/data/North_India/uttar_pradesh/temples/krishna_janmabhoomi/
     - assets/data/North_India/uttar_pradesh/temples/vishwanath_bhu_varanasi/
 
-    # Uttar Pradesh mosques
+    # Uttar Pradesh Mosques
     - assets/data/North_India/uttar_pradesh/mosques/jama_masjid_fatehpur_sikri/
     - assets/data/North_India/uttar_pradesh/mosques/moti_masjid_agra/
     - assets/data/North_India/uttar_pradesh/mosques/atala_masjid_jaunpur/
+    - assets/data/North_India/uttar_pradesh/mosques/bara_imambara_lucknow/
 
-    # Uttarakhand temples
+    # Uttar Pradesh Churches
+    - assets/data/North_India/uttar_pradesh/churches/stjohns_meerut/
+
+    # Uttarakhand Temples
     - assets/data/North_India/uttarakhand/temples/badrinath_temple/
     - assets/data/North_India/uttarakhand/temples/gangotri_uttarakhand/
     - assets/data/North_India/uttarakhand/temples/kedarnath/
     - assets/data/North_India/uttarakhand/temples/yamunotri_uttarkashi/
 
-    # Delhi temples
+    # Delhi Temples
     - assets/data/North_India/delhi/temples/akshardham_delhi/
     - assets/data/North_India/delhi/temples/birla_mandir_delhi/
     - assets/data/North_India/delhi/temples/chattarpur_delhi/
     - assets/data/North_India/delhi/temples/iskcon_delhi/
 
-    # Delhi mosques
+    # Delhi Mosques
     - assets/data/North_India/delhi/mosques/jama_masjid_delhi/
 
-    # Haryana temples
+    # Delhi Churches
+    - assets/data/North_India/delhi/churches/sacredheart_delhi/
+    - assets/data/North_India/delhi/churches/stjames_delhi/
+
+    # Haryana Temples
     - assets/data/North_India/haryana/temples/mansa_devi_panchkula/
     - assets/data/North_India/haryana/temples/sheetla_mata_gurgaon/
 
-    # Jammu & Kashmir temples
+    # Jammu & Kashmir Temples
     - assets/data/North_India/jammu_kashmir/temples/martand_kashmir/
     - assets/data/North_India/jammu_kashmir/temples/raghunath_jammu/
     - assets/data/North_India/jammu_kashmir/temples/vaishno_devi/
 
-    # Himachal Pradesh temples
+    # Himachal Pradesh Temples
     - assets/data/North_India/himachal_pradesh/temples/hidimba_manali/
     - assets/data/North_India/himachal_pradesh/temples/jakhoo_shimla/
     - assets/data/North_India/himachal_pradesh/temples/jwala_ji/
     - assets/data/North_India/himachal_pradesh/temples/naina_devi_bilaspur/
 
-    # Regional structure - West India
-    - assets/data/West_India/
-    - assets/data/West_India/gujarat/
-    - assets/data/West_India/maharashtra/
-    - assets/data/West_India/rajasthan/
-    - assets/data/West_India/gujarat/temples/
-    - assets/data/West_India/maharashtra/temples/
-    - assets/data/West_India/rajasthan/temples/
+    # Himachal Pradesh Churches
+    - assets/data/North_India/himachal_pradesh/churches/christchurch_shimla/
 
-    # Gujarat temples
+    # Punjab Temples
+    - assets/data/North_India/punjab/temples/
+
+    # West India - Individual site directories
+    # Gujarat Temples
     - assets/data/West_India/gujarat/temples/akshardham_gandhinagar/
     - assets/data/West_India/gujarat/temples/ambaji_gujarat/
     - assets/data/West_India/gujarat/temples/dwarkadheesh_dwarka/
@@ -265,7 +252,12 @@ flutter:
     - assets/data/West_India/gujarat/temples/somnath_temple/
     - assets/data/West_India/gujarat/temples/swaminarayan_bhuj/
 
-    # Maharashtra temples
+    # Gujarat Mosques
+    - assets/data/West_India/gujarat/mosques/jama_masjid_ahmedabad/
+    - assets/data/West_India/gujarat/mosques/jama_masjid_champaner/
+    - assets/data/West_India/gujarat/mosques/sidi_saiyyed_mosque_ahmedabad/
+
+    # Maharashtra Temples
     - assets/data/West_India/maharashtra/temples/bhimashankar_pune/
     - assets/data/West_India/maharashtra/temples/elephanta_caves_mumbai/
     - assets/data/West_India/maharashtra/temples/jyotiba_kolhapur/
@@ -277,7 +269,11 @@ flutter:
     - assets/data/West_India/maharashtra/temples/trimbakeshwar_nashik/
     - assets/data/West_India/maharashtra/temples/tulja_bhavani_tuljapur/
 
-    # Rajasthan temples
+    # Maharashtra Churches
+    - assets/data/West_India/maharashtra/churches/mountmary_mumbai/
+    - assets/data/West_India/maharashtra/churches/stthomas_mumbai/
+
+    # Rajasthan Temples
     - assets/data/West_India/rajasthan/temples/balaji_mehandipur/
     - assets/data/West_India/rajasthan/temples/brahma_pushkar/
     - assets/data/West_India/rajasthan/temples/dilwara_temples/
@@ -286,60 +282,63 @@ flutter:
     - assets/data/West_India/rajasthan/temples/karni_mata_deshnoke/
     - assets/data/West_India/rajasthan/temples/ranakpur_jain/
 
-    # Regional structure - East India
-    - assets/data/East_India/
-    - assets/data/East_India/odisha/
-    - assets/data/East_India/west_bengal/
-    - assets/data/East_India/bihar/
-    - assets/data/East_India/jharkhand/
-    - assets/data/East_India/assam/
-    - assets/data/East_India/arunachal_pradesh/
-    - assets/data/East_India/odisha/temples/
-    - assets/data/East_India/west_bengal/temples/
-    - assets/data/East_India/bihar/temples/
-    - assets/data/East_India/jharkhand/temples/
-    - assets/data/East_India/assam/temples/
-    - assets/data/East_India/arunachal_pradesh/temples/
+    # Goa Temples
+    - assets/data/West_India/goa/temples/mahadeva_tambdi_surla/
 
-    # Odisha temples
+    # Goa Churches
+    - assets/data/West_India/goa/churches/basilica_bom_jesus_goa/
+    - assets/data/West_India/goa/churches/secathedral_goa/
+    - assets/data/West_India/goa/churches/st_francis_assisi_goa/
+
+    # East India - Individual site directories
+    # Odisha Temples
     - assets/data/East_India/odisha/temples/jagannath_puri/
     - assets/data/East_India/odisha/temples/konark_sun_temple/
     - assets/data/East_India/odisha/temples/lingaraja_bhubaneswar/
     - assets/data/East_India/odisha/temples/mukteshwara_bhubaneswar/
     - assets/data/East_India/odisha/temples/rajarani_bhubaneswar/
 
-    # West Bengal temples
+    # West Bengal Temples
     - assets/data/East_India/west_bengal/temples/belur_math_howrah/
     - assets/data/East_India/west_bengal/temples/dakshineswar_kali_kolkata/
     - assets/data/East_India/west_bengal/temples/iskcon_mayapur/
     - assets/data/East_India/west_bengal/temples/kalighat_kolkata/
     - assets/data/East_India/west_bengal/temples/taraknath_tarakeswar/
 
-    # Bihar temples
+    # West Bengal Mosques
+    - assets/data/East_India/west_bengal/mosques/adina_mosque_pandua/
+
+    # West Bengal Churches
+    - assets/data/East_India/west_bengal/churches/stjohns_kolkata/
+    - assets/data/East_India/west_bengal/churches/stpauls_kolkata/
+
+    # Bihar Temples
     - assets/data/East_India/bihar/temples/grivid_rajgir/
     - assets/data/East_India/bihar/temples/mahabodhi_bodhgaya/
     - assets/data/East_India/bihar/temples/mundeshwari_kaimur/
     - assets/data/East_India/bihar/temples/vishnupad_gaya/
 
-    # Jharkhand temples
+    # Jharkhand Temples
     - assets/data/East_India/jharkhand/temples/baidyanath_deoghar/
 
-    # Assam temples
-    - assets/data/East_India/assam/temples/kamakhya_temple/
-    - assets/data/East_India/assam/temples/navagraha_guwahati/
-    - assets/data/East_India/assam/temples/umananda_guwahati/
+    # Northeast India - Individual site directories
+    # Assam Temples
+    - assets/data/Northeast_India/assam/temples/kamakhya_temple/
+    - assets/data/Northeast_India/assam/temples/navagraha_guwahati/
+    - assets/data/Northeast_India/assam/temples/umananda_guwahati/
 
-    # Arunachal Pradesh temples
-    - assets/data/East_India/arunachal_pradesh/temples/malinithan_arunachal/
+    # Arunachal Pradesh Temples
+    - assets/data/Northeast_India/arunachal_pradesh/temples/malinithan_arunachal/
 
-    # Regional structure - Central India
-    - assets/data/Central_India/
-    - assets/data/Central_India/madhya_pradesh/
-    - assets/data/Central_India/chhattisgarh/
-    - assets/data/Central_India/madhya_pradesh/temples/
-    - assets/data/Central_India/chhattisgarh/temples/
+    # Meghalaya Churches
+    - assets/data/Northeast_India/meghalaya/churches/all_saints_cathedral_shillong/
+    - assets/data/Northeast_India/meghalaya/churches/don_bosco_cathedral_shillong/
 
-    # Madhya Pradesh temples
+    # Nagaland Churches
+    - assets/data/Northeast_India/nagaland/churches/mary_help_christians_cathedral_kohima/
+
+    # Central India - Individual site directories
+    # Madhya Pradesh Temples
     - assets/data/Central_India/madhya_pradesh/temples/bhojeshwar_bhojpur/
     - assets/data/Central_India/madhya_pradesh/temples/chaturbhuj_orchha/
     - assets/data/Central_India/madhya_pradesh/temples/khajuraho_temples/
@@ -349,18 +348,17 @@ flutter:
     - assets/data/Central_India/madhya_pradesh/temples/sasbahu_gwalior/
     - assets/data/Central_India/madhya_pradesh/temples/yogini_jabalpur/
 
-    # Chhattisgarh temples
+    # Madhya Pradesh Mosques
+    - assets/data/Central_India/madhya_pradesh/mosques/jama_masjid_mandu/
+    - assets/data/Central_India/madhya_pradesh/mosques/taj_ul_masajid_bhopal/
+
+    # Chhattisgarh Temples
     - assets/data/Central_India/chhattisgarh/temples/bambleshwari_dongargarh/
     - assets/data/Central_India/chhattisgarh/temples/bhoramdeo/
     - assets/data/Central_India/chhattisgarh/temples/danteshwari_dantewada/
     - assets/data/Central_India/chhattisgarh/temples/mahamaya_ratanpur/
 
-    # Temple images
-    - assets/images/
-    - assets/images/common/
-
-    # South India
-    ## Tamil Nadu
+    # Image directories
     - assets/images/arunachaleswar_thiruvannamalai/
     - assets/images/brihadisvara_thanjavur/
     - assets/images/ekambareswarar_kanchipuram/
@@ -379,8 +377,6 @@ flutter:
     - assets/images/ramanathaswamy_rameshwaram/
     - assets/images/sarangapani_kumbakonam/
     - assets/images/shore_temple_mahabalipuram/
-
-    ## Kerala
     - assets/images/attukal_bhagavathy_trivandrum/
     - assets/images/bhagavathy_chottanikkara/
     - assets/images/guruvayur_krishna/
@@ -396,8 +392,7 @@ flutter:
     - assets/images/vaikom_mahadeva_temple/
     - assets/images/beemapalli_mosque_thiruvananthapuram/
     - assets/images/malik_deenar_mosque_kasaragod/
-
-    ## Karnataka
+    - assets/images/cheraman_juma_masjid_kodungallur/
     - assets/images/annapoorneshwari_horanadu/
     - assets/images/bhutanatha_badami/
     - assets/images/chamundeshwari_mysore/
@@ -413,8 +408,6 @@ flutter:
     - assets/images/virupaksha_hampi/
     - assets/images/vittala_hampi/
     - assets/images/jama_masjid_bijapur/
-
-    ## Andhra Pradesh
     - assets/images/ahobilam_nandyal/
     - assets/images/kanakadurga_vijayawada/
     - assets/images/lepakshi_veerabhadra/
@@ -422,19 +415,10 @@ flutter:
     - assets/images/simhachalam/
     - assets/images/tirupati_balaji/
     - assets/images/yaganti_kurnool/
-
-    ## Telangana
     - assets/images/rama_bhadrachalam/
     - assets/images/ramappa_warangal/
     - assets/images/thousand_pillar_warangal/
     - assets/images/makkah_masjid_hyderabad/
-
-    ## Goa
-    - assets/images/mahadeva_tambdi_surla/
-    - assets/images/mahabaleshwar_gokarna/
-
-    # North India
-    ## Uttar Pradesh
     - assets/images/banke_bihari_vrindavan/
     - assets/images/iskcon_vrindavan/
     - assets/images/kashi_vishwanath/
@@ -443,37 +427,24 @@ flutter:
     - assets/images/jama_masjid_fatehpur_sikri/
     - assets/images/moti_masjid_agra/
     - assets/images/atala_masjid_jaunpur/
-
-    ## Uttarakhand
     - assets/images/badrinath_temple/
     - assets/images/gangotri_uttarakhand/
     - assets/images/kedarnath/
     - assets/images/yamunotri_uttarkashi/
-
-    ## Delhi
     - assets/images/akshardham_delhi/
     - assets/images/birla_mandir_delhi/
     - assets/images/chattarpur_delhi/
     - assets/images/iskcon_delhi/
     - assets/images/jama_masjid_delhi/
-
-    ## Haryana
     - assets/images/mansa_devi_panchkula/
     - assets/images/sheetla_mata_gurgaon/
-
-    ## Jammu & Kashmir
     - assets/images/martand_kashmir/
     - assets/images/raghunath_jammu/
     - assets/images/vaishno_devi/
-
-    ## Himachal Pradesh
     - assets/images/hidimba_manali/
     - assets/images/jakhoo_shimla/
     - assets/images/jwala_ji/
     - assets/images/naina_devi_bilaspur/
-
-    # West India
-    ## Gujarat
     - assets/images/akshardham_gandhinagar/
     - assets/images/ambaji_gujarat/
     - assets/images/dwarkadheesh_dwarka/
@@ -482,8 +453,6 @@ flutter:
     - assets/images/ranchhodrai_dakor/
     - assets/images/somnath_temple/
     - assets/images/swaminarayan_bhuj/
-
-    ## Maharashtra
     - assets/images/bhimashankar_pune/
     - assets/images/elephanta_caves_mumbai/
     - assets/images/jyotiba_kolhapur/
@@ -494,8 +463,6 @@ flutter:
     - assets/images/siddhivinayak_mumbai/
     - assets/images/trimbakeshwar_nashik/
     - assets/images/tulja_bhavani_tuljapur/
-
-    ## Rajasthan
     - assets/images/balaji_mehandipur/
     - assets/images/brahma_pushkar/
     - assets/images/dilwara_temples/
@@ -503,40 +470,25 @@ flutter:
     - assets/images/govind_dev_ji_jaipur/
     - assets/images/karni_mata_deshnoke/
     - assets/images/ranakpur_jain/
-
-    # East India
-    ## Odisha
     - assets/images/jagannath_puri/
     - assets/images/konark_sun_temple/
     - assets/images/lingaraja_bhubaneswar/
     - assets/images/mukteshwara_bhubaneswar/
     - assets/images/rajarani_bhubaneswar/
-
-    ## West Bengal
     - assets/images/belur_math_howrah/
     - assets/images/dakshineswar_kali_kolkata/
     - assets/images/iskcon_mayapur/
     - assets/images/kalighat_kolkata/
     - assets/images/taraknath_tarakeswar/
-
-    ## Bihar
+    - assets/images/adina_mosque_pandua/
     - assets/images/mahabodhi_bodhgaya/
     - assets/images/mundeshwari_kaimur/
     - assets/images/vishnupad_gaya/
-
-    ## Jharkhand
     - assets/images/baidyanath_deoghar/
-
-    ## Assam
     - assets/images/kamakhya_temple/
     - assets/images/navagraha_guwahati/
     - assets/images/umananda_guwahati/
-
-    ## Arunachal Pradesh
     - assets/images/malinithan_arunachal/
-
-    # Central India
-    ## Madhya Pradesh
     - assets/images/bhojeshwar_bhojpur/
     - assets/images/chaturbhuj_orchha/
     - assets/images/khajuraho_temples/
@@ -545,19 +497,39 @@ flutter:
     - assets/images/pashupatinath_mandsaur/
     - assets/images/sasbahu_gwalior/
     - assets/images/yogini_jabalpur/
-
-    ## Chhattisgarh
     - assets/images/bambleshwari_dongargarh/
     - assets/images/bhoramdeo/
     - assets/images/danteshwari_dantewada/
     - assets/images/mahamaya_ratanpur/
 
-
-    # Fonts
-    - assets/fonts/
-
-    # Icon
-    - assets/icon/
+    # Additional image directories
+    - assets/images/all_saints_cathedral_shillong/
+    - assets/images/bara_imambara_lucknow/
+    - assets/images/basilica_bom_jesus_goa/
+    - assets/images/basilica_velankanni/
+    - assets/images/christchurch_shimla/
+    - assets/images/jama_masjid_ahmedabad/
+    - assets/images/jama_masjid_champaner/
+    - assets/images/jama_masjid_mandu/
+    - assets/images/mary_help_christians_cathedral_kohima/
+    - assets/images/medak_cathedral_telangana/
+    - assets/images/mountmary_mumbai/
+    - assets/images/sacredheart_delhi/
+    - assets/images/santacruz_kochi/
+    - assets/images/santhome_chennai/
+    - assets/images/secathedral_goa/
+    - assets/images/sidi_saiyyed_mosque_ahmedabad/
+    - assets/images/stjames_delhi/
+    - assets/images/st_francis_assisi_goa/
+    - assets/images/stfrancis_kochi/
+    - assets/images/stjohns_kolkata/
+    - assets/images/stjohns_meerut/
+    - assets/images/stmarys_bangalore/
+    - assets/images/stpauls_kolkata/
+    - assets/images/stthomas_mumbai/
+    - assets/images/taj_ul_masajid_bhopal/
+    - assets/images/mahadeva_tambdi_surla/
+    - assets/images/mahabaleshwar_gokarna/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
