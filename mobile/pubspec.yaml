@@ -393,7 +393,7 @@ flutter:
 
     # Meghalaya Churches
     - assets/data/Northeast_India/meghalaya/churches/all_saints_cathedral_shillong/
-    - assets/data/Northeast_India/meghalaya/churches/don_bosco_cathedral_shillong/
+    - assets/data/Northeast_India/meghalaya/churches/mary_help_christians_cathedral_shillong/
 
     # Nagaland Churches
     - assets/data/Northeast_India/nagaland/churches/mary_help_christians_cathedral_kohima/
@@ -573,6 +573,7 @@ flutter:
     - assets/images/danteshwari_dantewada/
     - assets/images/mahamaya_ratanpur/
     - assets/images/all_saints_cathedral_shillong/
+    - assets/images/mary_help_christians_cathedral_shillong/
     - assets/images/bara_imambara_lucknow/
     - assets/images/basilica_bom_jesus_goa/
     - assets/images/basilica_velankanni/
