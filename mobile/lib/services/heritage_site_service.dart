@@ -1045,6 +1045,7 @@ class HeritageSiteService {
   Future<Map<String, int>> getSiteTypeCounts({
     String? regionId,
     String? stateId,
+    String? siteType,
   }) async {
     final db = await database;
     final lang = await getCurrentLanguageCode();
@@ -1064,7 +1065,11 @@ class HeritageSiteService {
 
       if (stateId != null) {
         // Get sites for specific state
-        final sites = await getSitesByState(stateId, languageCode: lang);
+        final sites = await getSitesByState(
+          stateId,
+          languageCode: lang,
+          siteType: siteType,
+        );
         // Count by type
         for (final site in sites) {
           counts[site.type] = (counts[site.type] ?? 0) + 1;
@@ -1072,31 +1077,41 @@ class HeritageSiteService {
         }
       } else if (regionId != null) {
         // Get sites for specific region
-        final sites = await getSitesByRegion(regionId, languageCode: lang);
+        final sites = await getSitesByRegion(
+          regionId,
+          languageCode: lang,
+          siteType: siteType,
+        );
         // Count by type
         for (final site in sites) {
           counts[site.type] = (counts[site.type] ?? 0) + 1;
           counts['all'] = counts['all']! + 1;
         }
       } else {
-        // Get all sites
-        // This query gets the count of sites by type
-        results = await db.rawQuery(
-          '''
+        if (siteType != null && siteType != 'all') {
+          // When filtering by site type for all regions
+          final sites = await getSitesByType(siteType, languageCode: lang);
+          counts[siteType] = sites.length;
+          counts['all'] = sites.length;
+        } else {
+          // Get all sites when no type filter
+          results = await db.rawQuery(
+            '''
         SELECT type, COUNT(*) as count
         FROM heritage_sites
         WHERE language_code = ?
         GROUP BY type
-      ''',
-          [lang],
-        );
+        ''',
+            [lang],
+          );
 
-        // Process results
-        for (final row in results) {
-          final type = row['type'] as String;
-          final count = row['count'] as int;
-          counts[type] = count;
-          counts['all'] = (counts['all'] ?? 0) + count;
+          // Process results
+          for (final row in results) {
+            final type = row['type'] as String;
+            final count = row['count'] as int;
+            counts[type] = count;
+            counts['all'] = (counts['all'] ?? 0) + count;
+          }
         }
       }
 

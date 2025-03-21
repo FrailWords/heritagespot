@@ -302,41 +302,6 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
             ),
           ),
 
-        // Type badge in the top-right corner
-        Positioned(
-          top: MediaQuery.of(context).padding.top + 8,
-          right: 16,
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: siteTypeColor.withOpacity(0.8),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(siteTypeIcon, color: Colors.white, size: 16),
-                const SizedBox(width: 8),
-                Text(
-                  site.type.toUpperCase(),
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
         // App bar with back button
         Positioned(
           top: MediaQuery.of(context).padding.top,
@@ -345,16 +310,53 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.black38,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => Navigator.pop(context),
-                  tooltip: _getLocalizedString('back'),
-                ),
+              Row( // Wrap back button and site type in a Row
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.black38,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      onPressed: () => Navigator.pop(context),
+                      tooltip: _getLocalizedString('back'),
+                    ),
+                  ),
+
+                  const SizedBox(width: 8),
+
+                  // Site type badge
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: siteTypeColor.withOpacity(0.8),
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(siteTypeIcon, color: Colors.white, size: 16),
+                        const SizedBox(width: 8),
+                        Text(
+                          site.type.toUpperCase(),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
 
               // Action buttons grouped on right
@@ -802,27 +804,25 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children:
-                  structure.features
-                      .map(
-                        (feature) => Chip(
-                          label: Text(feature),
-                          backgroundColor: HeritageTheme.info.withOpacity(0.1),
-                          labelStyle: TextStyle(color: HeritageTheme.info),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 0,
-                          ),
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          avatar: Icon(
-                            Icons.check_circle,
-                            size: 16,
-                            color: HeritageTheme.info,
-                          ),
-                        ),
-                      )
-                      .toList(),
+              children: structure.features.map((feature) => Chip(
+                label: Text(
+                  feature,
+                  style: TextStyle(color: HeritageTheme.info),
+                  overflow: TextOverflow.visible, // Ensure text doesn't get clipped
+                ),
+                backgroundColor: HeritageTheme.info.withOpacity(0.1),
+                labelStyle: TextStyle(color: HeritageTheme.info),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8, // Increase horizontal padding
+                  vertical: 4,  // Add vertical padding
+                ),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                avatar: Icon(
+                  Icons.check_circle,
+                  size: 16,
+                  color: HeritageTheme.info,
+                ),
+              )).toList(),
             ),
           ],
         ),

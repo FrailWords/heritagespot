@@ -743,7 +743,21 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: ElevatedButton.icon(
+              child: _viewMode == ViewMode.nearby
+                  ? ElevatedButton.icon(
+                onPressed: _loadAllSites, // Reset to all sites
+                icon: const Icon(Icons.clear),
+                label: Text(_getLocalizedString('show_all')),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: HeritageTheme.info,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              )
+                  : ElevatedButton.icon(
                 onPressed: _loadNearbySites,
                 icon: const Icon(Icons.near_me),
                 label: Text(_getLocalizedString('near_me')),

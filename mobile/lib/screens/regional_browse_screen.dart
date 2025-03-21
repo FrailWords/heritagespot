@@ -74,8 +74,8 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
         siteType: _selectedSiteType == 'all' ? null : _selectedSiteType,
       );
 
-      // Calculate counts by site type
-      _updateSiteTypeCounts();
+      // Calculate counts by site type - ensure this is called
+      await _updateSiteTypeCounts();
 
       if (mounted) {
         setState(() {
@@ -97,11 +97,14 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
       final counts = await _heritageSiteService.getSiteTypeCounts(
         regionId: _selectedRegionId,
         stateId: _selectedStateId,
+        siteType: _selectedSiteType == 'all' ? null : _selectedSiteType, // Add this filter
       );
 
-      setState(() {
-        _siteTypeCounts = counts;
-      });
+      if (mounted) {
+        setState(() {
+          _siteTypeCounts = counts;
+        });
+      }
     } catch (e) {
       print('Error getting site type counts: $e');
     }
@@ -114,6 +117,9 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
         _selectedStateId = null;
         _displaySites = [];
       });
+
+      // Important: Update counts after resetting
+      await _updateSiteTypeCounts();
       return;
     }
 
@@ -164,6 +170,8 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
         // Go back to showing all sites in the region
         _loadSitesByRegion(_selectedRegionId!);
       });
+      // Important: Update counts after resetting
+      await _updateSiteTypeCounts();
       return;
     }
 
@@ -234,16 +242,41 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     if (newType != null && newType != _selectedSiteType) {
       setState(() {
         _selectedSiteType = newType;
-
-        // Reload data with the new filter
-        if (_selectedStateId != null) {
-          _loadSitesByState(_selectedStateId!);
-        } else if (_selectedRegionId != null) {
-          _loadSitesByRegion(_selectedRegionId!);
-        } else {
-          _loadRegions();
-        }
+        _isLoading = true; // Show loading state
       });
+
+      // Reload data with the new filter
+      if (_selectedStateId != null) {
+        _loadSitesByState(_selectedStateId!).then((_) {
+          // After loading sites, update the counts
+          _updateSiteTypeCounts().then((_) {
+            if (mounted) {
+              setState(() {
+                _isLoading = false;
+              });
+            }
+          });
+        });
+      } else if (_selectedRegionId != null) {
+        _loadSitesByRegion(_selectedRegionId!).then((_) {
+          // After loading sites, update the counts
+          _updateSiteTypeCounts().then((_) {
+            if (mounted) {
+              setState(() {
+                _isLoading = false;
+              });
+            }
+          });
+        });
+      } else {
+        _loadRegions().then((_) {
+          if (mounted) {
+            setState(() {
+              _isLoading = false;
+            });
+          }
+        });
+      }
     }
   }
 

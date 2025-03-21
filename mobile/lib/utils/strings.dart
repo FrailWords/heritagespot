@@ -122,6 +122,7 @@ class AppStrings {
       'browse_by_type': 'Heritage Site Types',
       'swipe_to_see_more': 'Swipe to see more',
       'viewing': 'viewing',
+      'show_all': 'Show All',
 
       // Site type strings
       'heritage_site': 'Heritage Site',
@@ -312,6 +313,7 @@ class AppStrings {
       'browse_by_type': 'विरासत स्थल प्रकार',
       'swipe_to_see_more': 'और देखने के लिए स्वाइप करें',
       'viewing': 'देख रहे हैं',
+      'show_all': 'सभी दिखाएं',
 
       // Hindi state translations
       'state_tamil_nadu': 'तमिलनाडु',
@@ -478,6 +480,7 @@ class AppStrings {
       'browse_by_type': 'ಪರಂಪರೆಯ ತಾಣಗಳ ಪ್ರಕಾರಗಳು',
       'swipe_to_see_more': 'ಇನ್ನಷ್ಟು ನೋಡಲು ಸ್ವೈಪ್ ಮಾಡಿ',
       'viewing': 'ವೀಕ್ಷಿಸುತ್ತಿದೆ',
+      'show_all': 'ಎಲ್ಲವನ್ನೂ ತೋರಿಸು',
 
       // Kannada (kan_Knda) state translations
       'state_tamil_nadu': 'ತಮಿಳುನಾಡು',
@@ -644,6 +647,7 @@ class AppStrings {
       'browse_by_type': 'പൈതൃക സ്ഥല തരങ്ങൾ',
       'swipe_to_see_more': 'കൂടുതൽ കാണാൻ സ്വൈപ്പ് ചെയ്യുക',
       'viewing': 'കാണുന്നു',
+      'show_all': 'എല്ലാം കാണിക്കുക',
 
       // Malayalam (mal_Mlym) state translations
       'state_tamil_nadu': 'തമിഴ്‌നാട്',
@@ -810,6 +814,7 @@ class AppStrings {
       'browse_by_type': 'பாரம்பரிய தள வகைகள்',
       'swipe_to_see_more': 'மேலும் காண ஸ்வைப் செய்யவும்',
       'viewing': 'காண்கிறது',
+      'show_all': 'அனைத்தையும் காட்டு',
 
       // Tamil (tam_Taml) state translations
       'state_tamil_nadu': 'தமிழ்நாடு',
@@ -975,6 +980,7 @@ class AppStrings {
       'browse_by_type': 'వారసత్వ ప్రదేశాల రకాలు',
       'swipe_to_see_more': 'మరిన్ని చూడటానికి స్వైప్ చేయండి',
       'viewing': 'వీక్షిస్తోంది',
+      'show_all': 'అన్నీ చూపించు',
 
       // Telugu (tel_Telu) state translations
       'state_tamil_nadu': 'తమిళనాడు',
@@ -1141,6 +1147,7 @@ class AppStrings {
       'browse_by_type': 'वारसा स्थळ प्रकार',
       'swipe_to_see_more': 'अधिक पाहण्यासाठी स्वाइप करा',
       'viewing': 'पाहत आहे',
+      'show_all': 'सर्व दाखवा',
 
       // Marathi (mar_Deva) state translations
       'state_tamil_nadu': 'तामिळनाडू',
@@ -1309,6 +1316,7 @@ class AppStrings {
       'browse_by_type': 'ঐতিহ্যবাহী স্থান প্রকার',
       'swipe_to_see_more': 'আরও দেখতে সোয়াইপ করুন',
       'viewing': 'দেখছেন',
+      'show_all': 'সবগুলি দেখান',
 
       // Bengali (ben_Beng) state translations
       'state_tamil_nadu': 'তামিলনাড়ু',
@@ -1476,6 +1484,7 @@ class AppStrings {
       'browse_by_type': 'વારસાગત સ્થળના પ્રકારો',
       'swipe_to_see_more': 'વધુ જોવા માટે સ્વાઇપ કરો',
       'viewing': 'જોઈ રહ્યા છીએ',
+      'show_all': 'બધું બતાવો',
 
       // Gujarati (guj_Gujr) state translations
       'state_tamil_nadu': 'તમિલનાડુ',
@@ -1633,6 +1642,7 @@ class AppStrings {
       'browse_by_type': 'ثقافتی مقامات کی اقسام',
       'swipe_to_see_more': 'مزید دیکھنے کے لیے سوائپ کریں',
       'viewing': 'دیکھ رہے ہیں',
+      'show_all': 'سب دکھائیں',
 
       // Urdu state translations
       'state_tamil_nadu': 'تامل ناڈو',

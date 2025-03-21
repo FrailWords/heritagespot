@@ -10,7 +10,7 @@ class HeritageTheme {
   static const Color accent = Color(0xFFE29837);        // Deep amber - turmeric
   static const Color background = Color(0xFFF9F5F0);    // Cream - parchment
 
-  // NEUTRAL COLORS
+// NEUTRAL COLORS
   static const Color textDark = Color(0xFF2D2A26);      // Almost black
   static const Color textMedium = Color(0xFF5E5B58);    // Medium gray
   static const Color textLight = Color(0xFF9B948E);     // Light gray
@@ -23,18 +23,18 @@ class HeritageTheme {
   static const Color fortColor = Color(0xFF16A085);      // Teal
   static const Color palaceColor = Color(0xFFC0392B);    // Red
 
-  // REGION COLORS - Updated to be more harmonious
-  static const Color southIndiaColor = Color(0xFFD35400);  // Deep orange
-  static const Color northIndiaColor = Color(0xFF2471A3);  // Deep blue
-  static const Color eastIndiaColor = Color(0xFF27AE60);   // Deep green
-  static const Color westIndiaColor = Color(0xFF884EA0);   // Deep purple
-  static const Color centralIndiaColor = Color(0xFFC0392B); // Deep red
-
-  // STATUS COLORS
+// STATUS COLORS
   static const Color success = Color(0xFF2ECC71);      // Green
   static const Color warning = Color(0xFFF39C12);      // Amber
   static const Color error = Color(0xFFE74C3C);        // Red
   static const Color info = Color(0xFF3498DB);         // Blue
+
+// REGION COLORS
+  static const Color southIndiaColor = warning;         // Amber
+  static const Color northIndiaColor = info;            // Blue
+  static const Color eastIndiaColor = success;          // Green
+  static const Color westIndiaColor = churchColor;      // Purple
+  static const Color centralIndiaColor = error;         // Red
 
   // LANGUAGE INDICATOR COLORS
   static Map<String, Color> languageColors = {
