@@ -310,7 +310,8 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row( // Wrap back button and site type in a Row
+              Row(
+                // Wrap back button and site type in a Row
                 children: [
                   Container(
                     decoration: BoxDecoration(
@@ -804,45 +805,49 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: structure.features.map((feature) {
-                // Use a custom container instead of Chip for better text wrapping
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 4, right: 4),
-                  decoration: BoxDecoration(
-                    color: HeritageTheme.info.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: HeritageTheme.info.withOpacity(0.2),
-                      width: 1,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.check_circle,
-                          size: 16,
-                          color: HeritageTheme.info,
+              children:
+                  structure.features.map((feature) {
+                    // Use a custom container instead of Chip for better text wrapping
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 4, right: 4),
+                      decoration: BoxDecoration(
+                        color: HeritageTheme.info.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: HeritageTheme.info.withOpacity(0.2),
+                          width: 1,
                         ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            feature,
-                            style: TextStyle(
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.check_circle,
+                              size: 16,
                               color: HeritageTheme.info,
-                              fontSize: 14,
                             ),
-                            overflow: TextOverflow.visible,
-                          ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                feature,
+                                style: TextStyle(
+                                  color: HeritageTheme.info,
+                                  fontSize: 14,
+                                ),
+                                overflow: TextOverflow.visible,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
+                      ),
+                    );
+                  }).toList(),
             ),
           ],
         ),
@@ -1263,10 +1268,21 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
   }
 
   Widget _buildRitualsSection(HeritageSite site) {
+    // Get the available timing periods from the model
+    final timingPeriods = site.visitingInfo.getAvailablePeriods();
+
+    // If no periods, return empty widget
+    if (timingPeriods.isEmpty) {
+      return SizedBox.shrink();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('rituals', icon: Icons.schedule),
+        _buildSectionHeader(
+            site.isChurch ? 'mass_timings' : 'rituals',
+            icon: site.isChurch ? Icons.church : Icons.schedule
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
@@ -1284,17 +1300,35 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.schedule, color: HeritageTheme.accent),
+                          Icon(
+                              site.isChurch ? Icons.church : Icons.schedule,
+                              color: HeritageTheme.accent
+                          ),
                           const SizedBox(width: 8),
                           Text(
-                            _getLocalizedString('temple_timings'),
+                            _getLocalizedString(site.isChurch ? 'mass_schedule' : 'temple_timings'),
                             style: HeritageTheme.headingSmall,
                           ),
                         ],
                       ),
                       const SizedBox(height: 16),
-                      for (var timing in site.visitingInfo.timings.entries) ...[
-                        _buildTimingCard(timing.key, timing.value),
+
+                      // Display all relevant timing periods
+                      for (var period in timingPeriods) ...[
+                        _buildTimingCard(period, site.visitingInfo.timings[period]),
+                        const SizedBox(height: 12),
+                      ],
+
+                      // Handle daily_masses separately if not already covered
+                      if (site.visitingInfo.timings.containsKey('daily_masses') &&
+                          !timingPeriods.contains('daily')) ...[
+                        _buildDailyMassesCard(site),
+                        const SizedBox(height: 12),
+                      ],
+
+                      // Handle festival_season separately
+                      if (site.visitingInfo.timings.containsKey('festival_season')) ...[
+                        _buildFestivalSeasonCard(site),
                         const SizedBox(height: 12),
                       ],
                     ],
@@ -1308,14 +1342,180 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     );
   }
 
-  Widget _buildTimingCard(String period, Timing timing) {
-    final bgColor =
-        period == 'morning'
-            ? HeritageTheme.warning.withOpacity(0.1)
-            : HeritageTheme.accent.withOpacity(0.1);
-    final textColor =
-        period == 'morning' ? HeritageTheme.warning : HeritageTheme.accent;
-    final icon = period == 'morning' ? Icons.wb_sunny : Icons.nightlight_round;
+  Widget _buildDailyMassesCard(HeritageSite site) {
+    final masses = site.visitingInfo.timings['daily_masses'];
+    if (masses == null || !(masses is List) || masses.isEmpty) {
+      return SizedBox.shrink();
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: HeritageTheme.primary.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: HeritageTheme.primary.withOpacity(0.3), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.church, color: HeritageTheme.primary, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                _getLocalizedString('daily_masses'),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: HeritageTheme.primary,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ...List<String>.from(masses).map(
+                (mass) => Padding(
+              padding: const EdgeInsets.only(left: 16, bottom: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.access_time, size: 14, color: HeritageTheme.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(mass, style: TextStyle(color: HeritageTheme.primary)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFestivalSeasonCard(HeritageSite site) {
+    final festivalSeason = site.visitingInfo.timings['festival_season'];
+    if (festivalSeason == null || !(festivalSeason is Map)) {
+      return SizedBox.shrink();
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: HeritageTheme.error.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: HeritageTheme.error.withOpacity(0.3), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.celebration, color: HeritageTheme.error, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                _getLocalizedString('festival_season'),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: HeritageTheme.error,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // Festival timing
+          if (festivalSeason['timing'] != null) ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 16, bottom: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.date_range, size: 14, color: HeritageTheme.error),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                        '${_getLocalizedString('timing')}: ${festivalSeason['timing']}',
+                        style: TextStyle(color: HeritageTheme.error)
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          // Festival services
+          if (festivalSeason['services'] != null) ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 16, bottom: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.event, size: 14, color: HeritageTheme.error),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                        '${_getLocalizedString('services')}: ${festivalSeason['services']}',
+                        style: TextStyle(color: HeritageTheme.error)
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          // Crowd advisory
+          if (festivalSeason['crowd_advisory'] != null) ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 16, bottom: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.groups, size: 14, color: HeritageTheme.error),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                        festivalSeason['crowd_advisory'],
+                        style: TextStyle(color: HeritageTheme.error)
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimingCard(String period, dynamic timingData) {
+    // Set colors based on period
+    final bgColor = period == 'morning'
+        ? HeritageTheme.warning.withOpacity(0.1)
+        : period == 'sunday'
+        ? HeritageTheme.success.withOpacity(0.1)
+        : HeritageTheme.accent.withOpacity(0.1);
+
+    final textColor = period == 'morning'
+        ? HeritageTheme.warning
+        : period == 'sunday'
+        ? HeritageTheme.success
+        : HeritageTheme.accent;
+
+    // Select appropriate icon
+    final icon = period == 'morning'
+        ? Icons.wb_sunny
+        : period == 'evening'
+        ? Icons.nightlight_round
+        : period == 'sunday'
+        ? Icons.calendar_today
+        : period == 'weekdays'
+        ? Icons.view_week
+        : Icons.access_time;
+
+    // Get opening and closing times
+    final openTime = _currentSite!.visitingInfo.getOpeningTime(period);
+    final closeTime = _currentSite!.visitingInfo.getClosingTime(period);
+
+    // Get all services including masses for churches
+    final allServices = _currentSite!.visitingInfo.getAllServices(period);
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -1332,7 +1532,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
               Icon(icon, color: textColor, size: 20),
               const SizedBox(width: 8),
               Text(
-                '${_getLocalizedString(period.toLowerCase())}: ${timing.open} - ${timing.close}',
+                '${_getLocalizedString(period.toLowerCase())}: $openTime - $closeTime',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: textColor,
@@ -1341,19 +1541,30 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
               ),
             ],
           ),
-          if (timing.specialRituals.isNotEmpty) ...[
+          if (allServices.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(_getLocalizedString('special_rituals')),
+            Text(_currentSite!.isChurch
+                ? _getLocalizedString('services')
+                : _getLocalizedString('special_rituals')),
             const SizedBox(height: 4),
-            ...timing.specialRituals.map(
-              (ritual) => Padding(
+            ...allServices.map(
+                  (service) => Padding(
                 padding: const EdgeInsets.only(left: 16, bottom: 4),
                 child: Row(
                   children: [
-                    Icon(Icons.auto_awesome, size: 14, color: textColor),
+                    // Use different icons based on service type
+                    Icon(
+                        service.toLowerCase().contains(_getLocalizedString('mass').toLowerCase())
+                            ? Icons.church
+                            : service.toLowerCase().contains(_getLocalizedString('novena').toLowerCase())
+                            ? Icons.bookmark
+                            : Icons.auto_awesome,
+                        size: 14,
+                        color: textColor
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(ritual, style: TextStyle(color: textColor)),
+                      child: Text(service, style: TextStyle(color: textColor)),
                     ),
                   ],
                 ),
@@ -1879,74 +2090,88 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
-            children: site.commonQueries.map((query) => Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Theme(
-                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-                child: ExpansionTile(
-                  tilePadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  title: Text(
-                    query.question,
-                    style: HeritageTheme.headingSmall,
-                  ),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _getCategoryColor(query.category)[50],
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            _getLocalizedString(query.category.toLowerCase()),
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: _getCategoryColor(query.category)[800],
-                              fontWeight: FontWeight.w500,
+            children:
+                site.commonQueries
+                    .map(
+                      (query) => Card(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        elevation: 2,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Theme(
+                          data: Theme.of(
+                            context,
+                          ).copyWith(dividerColor: Colors.transparent),
+                          child: ExpansionTile(
+                            tilePadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
                             ),
+                            title: Text(
+                              query.question,
+                              style: HeritageTheme.headingSmall,
+                            ),
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          _getCategoryColor(query.category)[50],
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      _getLocalizedString(
+                                        query.category.toLowerCase(),
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color:
+                                            _getCategoryColor(
+                                              query.category,
+                                            )[800],
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            childrenPadding: const EdgeInsets.only(
+                              left: 16,
+                              right: 16,
+                              bottom: 16,
+                            ),
+                            expandedCrossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[50],
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: _buildFormattedAnswer(query.answer),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  childrenPadding: const EdgeInsets.only(
-                    left: 16,
-                    right: 16,
-                    bottom: 16,
-                  ),
-                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[50],
-                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: _buildFormattedAnswer(query.answer),
-                    ),
-                  ],
-                ),
-              ),
-            )).toList(),
+                    )
+                    .toList(),
           ),
         ),
       ],
     );
   }
 
-// Helper method to format the answer with proper paragraphs
+  // Helper method to format the answer with proper paragraphs
   Widget _buildFormattedAnswer(String answer) {
     // Split the text into paragraphs based on sentences
     List<String> paragraphs = [];
@@ -1970,15 +2195,18 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: paragraphs.map((paragraph) =>
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              paragraph.trim(),
-              style: HeritageTheme.bodyMedium.copyWith(height: 1.5),
-            ),
-          )
-      ).toList(),
+      children:
+          paragraphs
+              .map(
+                (paragraph) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    paragraph.trim(),
+                    style: HeritageTheme.bodyMedium.copyWith(height: 1.5),
+                  ),
+                ),
+              )
+              .toList(),
     );
   }
 

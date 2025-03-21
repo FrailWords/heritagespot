@@ -1,7 +1,10 @@
+import '../utils/strings.dart';
+
 class HeritageSite {
   final String id;
   final String name;
-  final String type; // Added type field: "temple", "mosque", "church", "fort", etc.
+  final String
+  type; // Added type field: "temple", "mosque", "church", "fort", etc.
   final Location location;
   final History history;
   final Architecture architecture;
@@ -38,25 +41,38 @@ class HeritageSite {
       location: Location.fromJson(json['location'] ?? {}),
       history: History.fromJson(json['history'] ?? {}),
       architecture: Architecture.fromJson(json['architecture'] ?? {}),
-      deities: json['deities'] != null
-          ? (json['deities'] as List).map((d) => Deity.fromJson(d)).toList()
-          : [],
-      saints: json['saints'] != null
-          ? (json['saints'] as List).map((s) => Saint.fromJson(s)).toList()
-          : [],
-      historicalFigures: json['historical_figures'] != null
-          ? (json['historical_figures'] as List).map((h) => HistoricalFigure.fromJson(h)).toList()
-          : [],
+      deities:
+          json['deities'] != null
+              ? (json['deities'] as List).map((d) => Deity.fromJson(d)).toList()
+              : [],
+      saints:
+          json['saints'] != null
+              ? (json['saints'] as List).map((s) => Saint.fromJson(s)).toList()
+              : [],
+      historicalFigures:
+          json['historical_figures'] != null
+              ? (json['historical_figures'] as List)
+                  .map((h) => HistoricalFigure.fromJson(h))
+                  .toList()
+              : [],
       visitingInfo: VisitingInfo.fromJson(json['visiting_info'] ?? {}),
       significance: Significance.fromJson(json['significance'] ?? {}),
-      festivals: json['festivals'] != null
-          ? (json['festivals'] as List).map((f) => Festival.fromJson(f)).toList()
-          : [],
-      commonQueries: json['common_queries'] != null
-          ? (json['common_queries'] as List).map((q) => CommonQuery.fromJson(q)).toList()
-          : [],
+      festivals:
+          json['festivals'] != null
+              ? (json['festivals'] as List)
+                  .map((f) => Festival.fromJson(f))
+                  .toList()
+              : [],
+      commonQueries:
+          json['common_queries'] != null
+              ? (json['common_queries'] as List)
+                  .map((q) => CommonQuery.fromJson(q))
+                  .toList()
+              : [],
     );
   }
+
+
 
   // Brief description for site card
   String get brief => significance.religious;
@@ -73,7 +89,7 @@ class HeritageSite {
   // Helper method to check if site is a historical fort
   bool get isFort => type == 'fort';
 
-// Add more helper methods as needed
+  // Add more helper methods as needed
 }
 
 class Location {
@@ -130,12 +146,14 @@ class History {
   factory History.fromJson(Map<String, dynamic> json) {
     return History(
       origin: json['origin'] ?? '',
-      keyEvents: json['key_events'] != null
-          ? (json['key_events'] as List).map((e) => KeyEvent.fromJson(e)).toList()
-          : [],
-      mythology: json['mythology'] != null
-          ? List<String>.from(json['mythology'])
-          : [],
+      keyEvents:
+          json['key_events'] != null
+              ? (json['key_events'] as List)
+                  .map((e) => KeyEvent.fromJson(e))
+                  .toList()
+              : [],
+      mythology:
+          json['mythology'] != null ? List<String>.from(json['mythology']) : [],
     );
   }
 
@@ -186,9 +204,12 @@ class Architecture {
   factory Architecture.fromJson(Map<String, dynamic> json) {
     return Architecture(
       style: json['style'] ?? '',
-      mainStructures: json['main_structures'] != null
-          ? (json['main_structures'] as List).map((s) => Structure.fromJson(s)).toList()
-          : [],
+      mainStructures:
+          json['main_structures'] != null
+              ? (json['main_structures'] as List)
+                  .map((s) => Structure.fromJson(s))
+                  .toList()
+              : [],
       conservationStatus: json['conservation_status'] ?? '',
     );
   }
@@ -293,7 +314,6 @@ class Deity {
   };
 }
 
-
 class Saint {
   final String name;
   final String description;
@@ -357,7 +377,8 @@ class HistoricalFigure {
       title: json['title'] ?? json['role'] ?? '',
       period: json['period'],
       description: json['description'] ?? json['contribution'] ?? '',
-      significance: json['significance'] ?? json['historical_significance'] ?? '',
+      significance:
+          json['significance'] ?? json['historical_significance'] ?? '',
     );
   }
 
@@ -371,7 +392,7 @@ class HistoricalFigure {
 }
 
 class VisitingInfo {
-  final Map<String, Timing> timings;
+  final Map<String, dynamic> timings;
   final Map<String, List<String>> dressCode;
   final List<String> guidelines;
   final Map<String, List<String>> accessibility;
@@ -384,63 +405,266 @@ class VisitingInfo {
   });
 
   factory VisitingInfo.fromJson(Map<String, dynamic> json) {
+    // Create a processed timings map that can handle various structures
+    Map<String, dynamic> processedTimings = {};
+
+    if (json['timings'] != null) {
+      final timingsData = json['timings'];
+
+      // Process each key in the timings object
+      timingsData.forEach((key, value) {
+        // Just store the value as-is, we'll handle it in the accessor methods
+        processedTimings[key] = value;
+      });
+    }
+
     return VisitingInfo(
-      timings: json['timings'] != null
-          ? (json['timings'] as Map<String, dynamic>).map(
-            (k, v) => MapEntry(k, Timing.fromJson(v)),
-      )
-          : {},
-      dressCode: json['dress_code'] != null
-          ? (json['dress_code'] as Map<String, dynamic>).map(
-            (k, v) => MapEntry(k, List<String>.from(v)),
-      )
-          : {},
-      guidelines: json['guidelines'] != null
-          ? List<String>.from(json['guidelines'])
-          : [],
-      accessibility: json['accessibility'] != null
-          ? (json['accessibility'] as Map<String, dynamic>).map(
-            (k, v) => MapEntry(k, List<String>.from(v)),
-      )
-          : {},
+      timings: processedTimings,
+      dressCode:
+          json['dress_code'] != null
+              ? (json['dress_code'] as Map<String, dynamic>).map(
+                (k, v) => MapEntry(k, List<String>.from(v)),
+              )
+              : {},
+      guidelines:
+          json['guidelines'] != null
+              ? List<String>.from(json['guidelines'])
+              : [],
+      accessibility:
+          json['accessibility'] != null
+              ? (json['accessibility'] as Map<String, dynamic>).map(
+                (k, v) => MapEntry(k, List<String>.from(v)),
+              )
+              : {},
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'timings': timings.map((key, value) => MapEntry(key, value.toJson())),
+    'timings': timings,
     'dress_code': dressCode,
     'guidelines': guidelines,
     'accessibility': accessibility,
   };
+
+  // Get opening time for a specific period
+  String getOpeningTime(String period) {
+    // First check if period exists
+    if (!timings.containsKey(period)) {
+      return AppStrings.get('not_specified', 'eng_Latn');
+    }
+
+    final periodData = timings[period];
+    if (periodData is Map) {
+      // Check for 'open' property
+      if (periodData.containsKey('open')) {
+        return periodData['open']?.toString() ??
+            AppStrings.get('not_specified', 'eng_Latn');
+      }
+
+      // Check for 'service' property (for some church formats)
+      if (periodData.containsKey('service')) {
+        final serviceTime = periodData['service']?.toString() ?? '';
+        if (serviceTime.contains('to')) {
+          return serviceTime.split('to')[0].trim();
+        }
+        return serviceTime;
+      }
+    }
+
+    return AppStrings.get('not_specified', 'eng_Latn');
+  }
+
+  // Get closing time for a specific period
+  String getClosingTime(String period) {
+    // First check if period exists
+    if (!timings.containsKey(period)) {
+      return AppStrings.get('not_specified', 'eng_Latn');
+    }
+
+    final periodData = timings[period];
+    if (periodData is Map) {
+      // Check for 'close' property
+      if (periodData.containsKey('close')) {
+        return periodData['close']?.toString() ??
+            AppStrings.get('not_specified', 'eng_Latn');
+      }
+
+      // Check for 'service' property (for some church formats)
+      if (periodData.containsKey('service')) {
+        final serviceTime = periodData['service']?.toString() ?? '';
+        if (serviceTime.contains('to')) {
+          return serviceTime.split('to')[1].trim();
+        }
+        return AppStrings.get('not_specified', 'eng_Latn');
+      }
+    }
+
+    return AppStrings.get('not_specified', 'eng_Latn');
+  }
+
+  // Get all services for a specific period - combines special_rituals, masses, etc.
+  List<String> getAllServices(String period) {
+    List<String> allServices = [];
+
+    // Check if period exists
+    if (!timings.containsKey(period)) {
+      return allServices;
+    }
+
+    // Try to get special rituals/services
+    final periodData = timings[period];
+    if (periodData is Map) {
+      // Check various possible keys for services
+      if (periodData['special_rituals'] is List) {
+        allServices.addAll(List<String>.from(periodData['special_rituals']));
+      }
+      if (periodData['special_services'] is List) {
+        allServices.addAll(List<String>.from(periodData['special_services']));
+      }
+      if (periodData['services'] is List) {
+        allServices.addAll(List<String>.from(periodData['services']));
+      }
+
+      // For church-specific data
+      if (periodData['masses'] is List) {
+        allServices.addAll(List<String>.from(periodData['masses']));
+      }
+      if (periodData['novena_services'] is List) {
+        allServices.addAll(List<String>.from(periodData['novena_services']));
+      }
+
+      // Check for service timing
+      if (periodData.containsKey('service') &&
+          periodData['service'] is String) {
+        allServices.add(
+          '${AppStrings.get('service', 'eng_Latn')}: ${periodData['service']}',
+        );
+      }
+    }
+
+    // For daily_masses in case of morning period
+    if ((period == 'morning' || period == 'weekdays' || period == 'daily') &&
+        timings.containsKey('daily_masses')) {
+      final dailyMasses = timings['daily_masses'];
+      if (dailyMasses is List) {
+        allServices.addAll(List<String>.from(dailyMasses));
+      }
+    }
+
+    return allServices;
+  }
+
+  // Get available timing periods
+  List<String> getAvailablePeriods() {
+    List<String> periods = [];
+
+    // Standard periods for temples/forts
+    if (timings.containsKey('morning')) {
+      periods.add('morning');
+    }
+    if (timings.containsKey('evening')) {
+      periods.add('evening');
+    }
+
+    // Church-specific periods
+    if (timings.containsKey('weekdays')) {
+      periods.add('weekdays');
+    }
+    if (timings.containsKey('sunday')) {
+      periods.add('sunday');
+    }
+
+    // If no standard periods, add 'daily' if daily_masses exists
+    if (periods.isEmpty && timings.containsKey('daily_masses')) {
+      periods.add('daily');
+    }
+
+    return periods;
+  }
+
+  // Helper method for HeritageSiteCard
+  String getFormattedOpeningTime() {
+    // Try common periods in order of preference
+    final periodsToCheck = ['morning', 'weekdays', 'sunday', 'daily'];
+
+    for (final period in periodsToCheck) {
+      if (timings.containsKey(period)) {
+        return getOpeningTime(period);
+      }
+    }
+
+    // If we have daily_masses, extract time from first mass
+    if (timings.containsKey('daily_masses') &&
+        timings['daily_masses'] is List) {
+      final masses = List<String>.from(timings['daily_masses']);
+      if (masses.isNotEmpty) {
+        // Try to extract time using regex
+        final timePattern = RegExp(r'\d{1,2}:\d{2}');
+        final match = timePattern.firstMatch(masses[0]);
+        if (match != null) {
+          return match.group(0) ?? AppStrings.get('not_specified', 'eng_Latn');
+        }
+      }
+    }
+
+    // No standard opening time found
+    return AppStrings.get('not_specified', 'eng_Latn');
+  }
 }
 
-
 class Timing {
-  final String open;
-  final String close;
+  final String? open;
+  final String? close;
   final List<String> specialRituals;
+  final List<String> masses; // Added for church-specific data
+  final List<String> novenaServices; // Added for specific religious services
+  final List<String> specialServices; // Added for special services
 
   Timing({
-    required this.open,
-    required this.close,
-    required this.specialRituals,
+    this.open,
+    this.close,
+    this.specialRituals = const [],
+    this.masses = const [],
+    this.novenaServices = const [],
+    this.specialServices = const [],
   });
 
   factory Timing.fromJson(Map<String, dynamic> json) {
-    return Timing(
-      open: json['open'] ?? '',
-      close: json['close'] ?? '',
-      specialRituals: json['special_rituals'] != null
-          ? List<String>.from(json['special_rituals'])
-          : [],
-    );
+    // Handle case where json is a simple object with open/close
+    if (json is Map && json.containsKey('open') && json.containsKey('close')) {
+      return Timing(
+        open: json['open']?.toString(),
+        close: json['close']?.toString(),
+        specialRituals:
+            json['special_rituals'] != null
+                ? List<String>.from(json['special_rituals'])
+                : [],
+        masses: json['masses'] != null ? List<String>.from(json['masses']) : [],
+        novenaServices:
+            json['novena_services'] != null
+                ? List<String>.from(json['novena_services'])
+                : [],
+        specialServices:
+            json['special_services'] != null
+                ? List<String>.from(json['special_services'])
+                : [],
+      );
+    }
+
+    // Default empty timing if structure doesn't match expected format
+    return Timing();
   }
 
-  Map<String, dynamic> toJson() => {
-    'open': open,
-    'close': close,
-    'special_rituals': specialRituals,
-  };
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    if (open != null) map['open'] = open;
+    if (close != null) map['close'] = close;
+    if (specialRituals.isNotEmpty) map['special_rituals'] = specialRituals;
+    if (masses.isNotEmpty) map['masses'] = masses;
+    if (novenaServices.isNotEmpty) map['novena_services'] = novenaServices;
+    if (specialServices.isNotEmpty) map['special_services'] = specialServices;
+    return map;
+  }
 }
 
 class Significance {
@@ -467,9 +691,10 @@ class Significance {
       cultural: json['cultural'] ?? '',
       historical: json['historical'],
       archaeological: json['archaeological'],
-      specialFeatures: json['special_features'] != null
-          ? List<String>.from(json['special_features'])
-          : [],
+      specialFeatures:
+          json['special_features'] != null
+              ? List<String>.from(json['special_features'])
+              : [],
     );
   }
 
@@ -482,7 +707,8 @@ class Significance {
     };
 
     if (historical != null) map['historical'] = historical as Object;
-    if (archaeological != null) map['archaeological'] = archaeological as Object;
+    if (archaeological != null)
+      map['archaeological'] = archaeological as Object;
 
     return map;
   }
@@ -522,7 +748,6 @@ class Festival {
   };
 }
 
-
 class CommonQuery {
   final String question;
   final String answer;
@@ -548,4 +773,3 @@ class CommonQuery {
     'category': category,
   };
 }
-

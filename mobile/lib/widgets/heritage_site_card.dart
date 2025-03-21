@@ -272,12 +272,12 @@ class HeritageSiteCard extends StatelessWidget {
                     child: Row(
                       children: [
                         // Opening time pill
-                        if (site.visitingInfo.timings['morning'] != null)
+                        if (site.visitingInfo.timings.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(right: 8.0),
                             child: _buildInfoPill(
                               context,
-                              '${AppStrings.get('opens', languageCode)} ${site.visitingInfo.timings['morning']!.open}',
+                              '${AppStrings.get('opens', languageCode)} ${site.visitingInfo.getFormattedOpeningTime()}',
                               HeritageTheme.warning,
                               Icons.access_time,
                             ),
@@ -319,6 +319,21 @@ class HeritageSiteCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _getOpeningTime(dynamic timingData) {
+    // If it's a Map, try to get the 'open' value
+    if (timingData is Map) {
+      return timingData['open']?.toString() ?? 'Not specified';
+    }
+
+    // If it's an object with an 'open' getter (old Timing class)
+    try {
+      return timingData?.open?.toString() ?? 'Not specified';
+    } catch (e) {
+      // Fallback for any other case
+      return 'Not specified';
+    }
   }
 
   Widget _buildInfoPill(
