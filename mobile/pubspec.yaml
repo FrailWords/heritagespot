@@ -118,6 +118,13 @@ flutter:
     - assets/data/South_India/tamil_nadu/churches/basilica_velankanni/
     - assets/data/South_India/tamil_nadu/churches/santhome_chennai/
 
+    # Tamil Nadu Forts
+    - assets/data/South_India/tamil_nadu/forts/vellore_fort_tamil_nadu/
+
+    # Tamil Nadu Palaces
+    - assets/data/South_India/tamil_nadu/palaces/padmanabhapuram_palace_kerala/
+    - assets/data/South_India/tamil_nadu/palaces/thirumalai_nayakkar_madurai/
+
     # Kerala Temples
     - assets/data/South_India/kerala/temples/attukal_bhagavathy_trivandrum/
     - assets/data/South_India/kerala/temples/bhagavathy_chottanikkara/
@@ -142,6 +149,9 @@ flutter:
     - assets/data/South_India/kerala/churches/santacruz_kochi/
     - assets/data/South_India/kerala/churches/stfrancis_kochi/
 
+    # Kerala Forts
+    - assets/data/South_India/kerala/forts/bekal_fort_kerala/
+
     # Karnataka Temples
     - assets/data/South_India/karnataka/temples/annapoorneshwari_horanadu/
     - assets/data/South_India/karnataka/temples/bhutanatha_badami/
@@ -164,6 +174,10 @@ flutter:
     # Karnataka Churches
     - assets/data/South_India/karnataka/churches/stmarys_bangalore/
 
+    # Karnataka Palaces
+    - assets/data/South_India/karnataka/palaces/bangalore_palace_karnataka/
+    - assets/data/South_India/karnataka/palaces/mysore_palace_karnataka/
+
     # Andhra Pradesh Temples
     - assets/data/South_India/andhra_pradesh/temples/ahobilam_nandyal/
     - assets/data/South_India/andhra_pradesh/temples/kanakadurga_vijayawada/
@@ -172,6 +186,9 @@ flutter:
     - assets/data/South_India/andhra_pradesh/temples/simhachalam/
     - assets/data/South_India/andhra_pradesh/temples/tirupati_balaji/
     - assets/data/South_India/andhra_pradesh/temples/yaganti_kurnool/
+
+    # Andhra Pradesh Forts
+    - assets/data/South_India/andhra_pradesh/forts/chandragiri_fort_andhra_pradesh/
 
     # Telangana Temples
     - assets/data/South_India/telangana/temples/rama_bhadrachalam/
@@ -183,6 +200,12 @@ flutter:
 
     # Telangana Churches
     - assets/data/South_India/telangana/churches/medak_cathedral_telangana/
+
+    # Telangana Forts
+    - assets/data/South_India/telangana/forts/golconda_fort_telangana/
+
+    # Telangana Palaces
+    - assets/data/South_India/telangana/palaces/chowmahalla_palace_hyderabad/
 
     # North India - Individual site directories
     # Uttar Pradesh Temples
@@ -200,6 +223,11 @@ flutter:
 
     # Uttar Pradesh Churches
     - assets/data/North_India/uttar_pradesh/churches/stjohns_meerut/
+
+    # Uttar Pradesh Forts
+    - assets/data/North_India/uttar_pradesh/forts/agra_fort_uttar_pradesh/
+    - assets/data/North_India/uttar_pradesh/forts/jhansi_fort_uttar_pradesh/
+    - assets/data/North_India/uttar_pradesh/forts/kalinjar_fort_uttar_pradesh/
 
     # Uttarakhand Temples
     - assets/data/North_India/uttarakhand/temples/badrinath_temple/
@@ -220,6 +248,9 @@ flutter:
     - assets/data/North_India/delhi/churches/sacredheart_delhi/
     - assets/data/North_India/delhi/churches/stjames_delhi/
 
+    # Delhi Palaces
+    - assets/data/North_India/delhi/palaces/red_fort_delhi/
+
     # Haryana Temples
     - assets/data/North_India/haryana/temples/mansa_devi_panchkula/
     - assets/data/North_India/haryana/temples/sheetla_mata_gurgaon/
@@ -238,9 +269,6 @@ flutter:
     # Himachal Pradesh Churches
     - assets/data/North_India/himachal_pradesh/churches/christchurch_shimla/
 
-    # Punjab Temples
-    - assets/data/North_India/punjab/temples/
-
     # West India - Individual site directories
     # Gujarat Temples
     - assets/data/West_India/gujarat/temples/akshardham_gandhinagar/
@@ -256,6 +284,9 @@ flutter:
     - assets/data/West_India/gujarat/mosques/jama_masjid_ahmedabad/
     - assets/data/West_India/gujarat/mosques/jama_masjid_champaner/
     - assets/data/West_India/gujarat/mosques/sidi_saiyyed_mosque_ahmedabad/
+
+    # Gujarat Palaces
+    - assets/data/West_India/gujarat/palaces/laxmi_vilas_palace_vadodara/
 
     # Maharashtra Temples
     - assets/data/West_India/maharashtra/temples/bhimashankar_pune/
@@ -273,6 +304,15 @@ flutter:
     - assets/data/West_India/maharashtra/churches/mountmary_mumbai/
     - assets/data/West_India/maharashtra/churches/stthomas_mumbai/
 
+    # Maharashtra Forts
+    - assets/data/West_India/maharashtra/forts/daulatabad_fort_maharashtra/
+    - assets/data/West_India/maharashtra/forts/gawilghur_fort_maharashtra/
+    - assets/data/West_India/maharashtra/forts/lohagad_fort_maharashtra/
+    - assets/data/West_India/maharashtra/forts/murud_janjira_fort_maharashtra/
+    - assets/data/West_India/maharashtra/forts/pratapgad_fort_maharashtra/
+    - assets/data/West_India/maharashtra/forts/raigad_fort_maharashtra/
+    - assets/data/West_India/maharashtra/forts/sindhudurg_fort_maharashtra/
+
     # Rajasthan Temples
     - assets/data/West_India/rajasthan/temples/balaji_mehandipur/
     - assets/data/West_India/rajasthan/temples/brahma_pushkar/
@@ -281,6 +321,19 @@ flutter:
     - assets/data/West_India/rajasthan/temples/govind_dev_ji_jaipur/
     - assets/data/West_India/rajasthan/temples/karni_mata_deshnoke/
     - assets/data/West_India/rajasthan/temples/ranakpur_jain/
+
+    # Rajasthan Forts
+    - assets/data/West_India/rajasthan/forts/amber_fort_jaipur/
+    - assets/data/West_India/rajasthan/forts/chittorgarh_fort_rajasthan/
+    - assets/data/West_India/rajasthan/forts/jaisalmer_fort_rajasthan/
+    - assets/data/West_India/rajasthan/forts/mehrangarh_fort_jodhpur/
+
+    # Rajasthan Palaces
+    - assets/data/West_India/rajasthan/palaces/amber_palace_jaipur/
+    - assets/data/West_India/rajasthan/palaces/city_palace_jaipur/
+    - assets/data/West_India/rajasthan/palaces/hawa_mahal_jaipur/
+    - assets/data/West_India/rajasthan/palaces/lake_palace_udaipur/
+    - assets/data/West_India/rajasthan/palaces/umaid_bhawan_jodhpur/
 
     # Goa Temples
     - assets/data/West_India/goa/temples/mahadeva_tambdi_surla/
@@ -312,11 +365,19 @@ flutter:
     - assets/data/East_India/west_bengal/churches/stjohns_kolkata/
     - assets/data/East_India/west_bengal/churches/stpauls_kolkata/
 
+    # West Bengal Palaces
+    - assets/data/East_India/west_bengal/palaces/cooch_behar_palace_bengal/
+    - assets/data/East_India/west_bengal/palaces/hazarduari_palace_murshidabad/
+    - assets/data/East_India/west_bengal/palaces/marble_palace_kolkata/
+
     # Bihar Temples
     - assets/data/East_India/bihar/temples/grivid_rajgir/
     - assets/data/East_India/bihar/temples/mahabodhi_bodhgaya/
     - assets/data/East_India/bihar/temples/mundeshwari_kaimur/
     - assets/data/East_India/bihar/temples/vishnupad_gaya/
+
+    # Bihar Forts
+    - assets/data/East_India/bihar/forts/rohtasgarh_fort_bihar/
 
     # Jharkhand Temples
     - assets/data/East_India/jharkhand/temples/baidyanath_deoghar/
@@ -352,13 +413,23 @@ flutter:
     - assets/data/Central_India/madhya_pradesh/mosques/jama_masjid_mandu/
     - assets/data/Central_India/madhya_pradesh/mosques/taj_ul_masajid_bhopal/
 
+    # Madhya Pradesh Forts
+    - assets/data/Central_India/madhya_pradesh/forts/asirgarh_fort_madhya_pradesh/
+    - assets/data/Central_India/madhya_pradesh/forts/gwalior_fort_madhya_pradesh/
+    - assets/data/Central_India/madhya_pradesh/forts/mandu_fort_madhya_pradesh/
+
+    # Madhya Pradesh Palaces
+    - assets/data/Central_India/madhya_pradesh/palaces/jahangir_mahal_orchha/
+    - assets/data/Central_India/madhya_pradesh/palaces/jai_vilas_palace_gwalior/
+
     # Chhattisgarh Temples
     - assets/data/Central_India/chhattisgarh/temples/bambleshwari_dongargarh/
     - assets/data/Central_India/chhattisgarh/temples/bhoramdeo/
     - assets/data/Central_India/chhattisgarh/temples/danteshwari_dantewada/
     - assets/data/Central_India/chhattisgarh/temples/mahamaya_ratanpur/
 
-    # Image directories
+    # Images directories
+    - assets/images/
     - assets/images/arunachaleswar_thiruvannamalai/
     - assets/images/brihadisvara_thanjavur/
     - assets/images/ekambareswarar_kanchipuram/
@@ -501,8 +572,6 @@ flutter:
     - assets/images/bhoramdeo/
     - assets/images/danteshwari_dantewada/
     - assets/images/mahamaya_ratanpur/
-
-    # Additional image directories
     - assets/images/all_saints_cathedral_shillong/
     - assets/images/bara_imambara_lucknow/
     - assets/images/basilica_bom_jesus_goa/
@@ -530,6 +599,45 @@ flutter:
     - assets/images/taj_ul_masajid_bhopal/
     - assets/images/mahadeva_tambdi_surla/
     - assets/images/mahabaleshwar_gokarna/
+    - assets/images/agra_fort_uttar_pradesh/
+    - assets/images/amber_fort_jaipur/
+    - assets/images/amber_palace_jaipur/
+    - assets/images/asirgarh_fort_madhya_pradesh/
+    - assets/images/bangalore_palace_karnataka/
+    - assets/images/bekal_fort_kerala/
+    - assets/images/chandragiri_fort_andhra_pradesh/
+    - assets/images/chittorgarh_fort_rajasthan/
+    - assets/images/chowmahalla_palace_hyderabad/
+    - assets/images/city_palace_jaipur/
+    - assets/images/cooch_behar_palace_bengal/
+    - assets/images/daulatabad_fort_maharashtra/
+    - assets/images/gawilghur_fort_maharashtra/
+    - assets/images/golconda_fort_telangana/
+    - assets/images/gwalior_fort_madhya_pradesh/
+    - assets/images/hawa_mahal_jaipur/
+    - assets/images/hazarduari_palace_murshidabad/
+    - assets/images/jahangir_mahal_orchha/
+    - assets/images/jai_vilas_palace_gwalior/
+    - assets/images/jaisalmer_fort_rajasthan/
+    - assets/images/jhansi_fort_uttar_pradesh/
+    - assets/images/kalinjar_fort_uttar_pradesh/
+    - assets/images/lake_palace_udaipur/
+    - assets/images/laxmi_vilas_palace_vadodara/
+    - assets/images/lohagad_fort_maharashtra/
+    - assets/images/mandu_fort_madhya_pradesh/
+    - assets/images/marble_palace_kolkata/
+    - assets/images/mehrangarh_fort_jodhpur/
+    - assets/images/murud_janjira_fort_maharashtra/
+    - assets/images/mysore_palace_karnataka/
+    - assets/images/padmanabhapuram_palace_kerala/
+    - assets/images/pratapgad_fort_maharashtra/
+    - assets/images/raigad_fort_maharashtra/
+    - assets/images/red_fort_delhi/
+    - assets/images/rohtasgarh_fort_bihar/
+    - assets/images/sindhudurg_fort_maharashtra/
+    - assets/images/thirumalai_nayakkar_madurai/
+    - assets/images/umaid_bhawan_jodhpur/
+    - assets/images/vellore_fort_tamil_nadu/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
