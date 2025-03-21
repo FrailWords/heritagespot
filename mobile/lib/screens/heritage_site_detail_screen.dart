@@ -804,25 +804,45 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: structure.features.map((feature) => Chip(
-                label: Text(
-                  feature,
-                  style: TextStyle(color: HeritageTheme.info),
-                  overflow: TextOverflow.visible, // Ensure text doesn't get clipped
-                ),
-                backgroundColor: HeritageTheme.info.withOpacity(0.1),
-                labelStyle: TextStyle(color: HeritageTheme.info),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8, // Increase horizontal padding
-                  vertical: 4,  // Add vertical padding
-                ),
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                avatar: Icon(
-                  Icons.check_circle,
-                  size: 16,
-                  color: HeritageTheme.info,
-                ),
-              )).toList(),
+              children: structure.features.map((feature) {
+                // Use a custom container instead of Chip for better text wrapping
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 4, right: 4),
+                  decoration: BoxDecoration(
+                    color: HeritageTheme.info.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: HeritageTheme.info.withOpacity(0.2),
+                      width: 1,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.check_circle,
+                          size: 16,
+                          color: HeritageTheme.info,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            feature,
+                            style: TextStyle(
+                              color: HeritageTheme.info,
+                              fontSize: 14,
+                            ),
+                            overflow: TextOverflow.visible,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
             ),
           ],
         ),
