@@ -371,7 +371,6 @@ flutter:
     - assets/data/East_India/west_bengal/palaces/marble_palace_kolkata/
 
     # Bihar Temples
-    - assets/data/East_India/bihar/temples/grivid_rajgir/
     - assets/data/East_India/bihar/temples/mahabodhi_bodhgaya/
     - assets/data/East_India/bihar/temples/mundeshwari_kaimur/
     - assets/data/East_India/bihar/temples/vishnupad_gaya/

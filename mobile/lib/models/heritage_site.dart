@@ -538,7 +538,7 @@ class CommonQuery {
     return CommonQuery(
       question: json['question'],
       answer: json['answer'],
-      category: json['category'],
+      category: json['category'] ?? '',
     );
   }
 
