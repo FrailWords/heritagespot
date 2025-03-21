@@ -1879,89 +1879,106 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Column(
-            children:
-                site.commonQueries
-                    .map(
-                      (query) => Card(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        elevation: 2,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Theme(
-                          data: Theme.of(
-                            context,
-                          ).copyWith(dividerColor: Colors.transparent),
-                          child: ExpansionTile(
-                            tilePadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
+            children: site.commonQueries.map((query) => Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Theme(
+                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  tilePadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  title: Text(
+                    query.question,
+                    style: HeritageTheme.headingSmall,
+                  ),
+                  subtitle: Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _getCategoryColor(query.category)[50],
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _getLocalizedString(query.category.toLowerCase()),
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: _getCategoryColor(query.category)[800],
+                              fontWeight: FontWeight.w500,
                             ),
-                            title: Text(
-                              query.question,
-                              style: HeritageTheme.headingSmall,
-                            ),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          _getCategoryColor(query.category)[50],
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Text(
-                                      _getLocalizedString(
-                                        query.category.toLowerCase(),
-                                      ),
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color:
-                                            _getCategoryColor(
-                                              query.category,
-                                            )[800],
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            childrenPadding: const EdgeInsets.only(
-                              left: 16,
-                              right: 16,
-                              bottom: 16,
-                            ),
-                            expandedCrossAxisAlignment:
-                                CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[50],
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  query.answer,
-                                  style: HeritageTheme.bodyMedium.copyWith(
-                                    height: 1.5,
-                                  ),
-                                ),
-                              ),
-                            ],
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+                  childrenPadding: const EdgeInsets.only(
+                    left: 16,
+                    right: 16,
+                    bottom: 16,
+                  ),
+                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[50],
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    )
-                    .toList(),
+                      child: _buildFormattedAnswer(query.answer),
+                    ),
+                  ],
+                ),
+              ),
+            )).toList(),
           ),
         ),
       ],
+    );
+  }
+
+// Helper method to format the answer with proper paragraphs
+  Widget _buildFormattedAnswer(String answer) {
+    // Split the text into paragraphs based on sentences
+    List<String> paragraphs = [];
+
+    // First try to split by double spaces or multiple periods which often indicate paragraph breaks
+    if (answer.contains('  ') || answer.contains('..')) {
+      paragraphs = answer.split(RegExp(r'(\s{2,}|\.\.)'));
+    } else {
+      // If there are no clear paragraph breaks, try to create them every 2-3 sentences
+      List<String> sentences = answer.split(RegExp(r'(?<=[.!?])\s+'));
+
+      for (int i = 0; i < sentences.length; i += 3) {
+        int end = i + 3;
+        if (end > sentences.length) end = sentences.length;
+        paragraphs.add(sentences.sublist(i, end).join(' '));
+      }
+    }
+
+    // Filter out empty paragraphs
+    paragraphs = paragraphs.where((p) => p.trim().isNotEmpty).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: paragraphs.map((paragraph) =>
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              paragraph.trim(),
+              style: HeritageTheme.bodyMedium.copyWith(height: 1.5),
+            ),
+          )
+      ).toList(),
     );
   }
 
