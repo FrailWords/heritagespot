@@ -48,10 +48,12 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>This app needs access to location to find nearby heritage sites.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>This app needs access to location to find nearby temples.</string>
+	<string>This app needs access to location to find nearby heritage sites.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app needs access to location to find nearby temples.</string>
+	<string>This app needs access to location to find nearby heritage sites.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
@@ -61,13 +63,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-	</array>
-	<key>UISupportedInterfaceOrientations~ipad</key>
-	<array>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 	</array>
 </dict>
 </plist>
