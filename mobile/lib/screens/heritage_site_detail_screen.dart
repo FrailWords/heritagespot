@@ -632,7 +632,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    entry.key.toUpperCase(),
+                    _getLocalizedString(entry.key).toUpperCase(),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: HeritageTheme.info,

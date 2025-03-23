@@ -109,7 +109,7 @@ class Region {
         id: 'central_india',
         name: 'Central India',
         color: Colors.red,
-        icon: Icons.location_on,
+        icon: Icons.share_location,
         states: [
           IndianState(
             id: 'madhya_pradesh',
@@ -123,7 +123,7 @@ class Region {
         id: 'northeast_india',
         name: 'NorthEast India',
         color: Colors.deepPurpleAccent,
-        icon: Icons.location_on,
+        icon: Icons.north_east,
         states: [
           IndianState(id: 'assam', name: 'Assam', siteIds: []),
           IndianState(
