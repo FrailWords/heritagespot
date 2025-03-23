@@ -347,7 +347,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                         Icon(siteTypeIcon, color: Colors.white, size: 16),
                         const SizedBox(width: 8),
                         Text(
-                          site.type.toUpperCase(),
+                          _getLocalizedString(site.type).toUpperCase(),
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
