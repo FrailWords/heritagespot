@@ -597,8 +597,8 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.place, size: 32, color: _currentRegion!.color),
-                const SizedBox(height: 8),
-                Flexible(
+                const SizedBox(height: 4),
+                Expanded(
                   child: Text(
                     state.getLocalizedName(context, languageProvider),
                     style: TextStyle(
@@ -611,12 +611,10 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
                     maxLines: 2,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Flexible(
-                  child: Text(
-                    '$siteCount ${_getLocalizedString('sites')}',
-                    style: TextStyle(fontSize: 13, color: Colors.grey[700]),
-                  ),
+                const SizedBox(height: 2),
+                Text(
+                  '$siteCount ${_getLocalizedString('sites')}',
+                  style: TextStyle(fontSize: 13, color: Colors.grey[700]),
                 ),
               ],
             ),
