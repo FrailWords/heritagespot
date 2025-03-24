@@ -8,10 +8,9 @@ class HeritageSite {
   final Location location;
   final History history;
   final Architecture architecture;
-  final List<Deity> deities; // For temples
-  final List<Saint> saints; // For
-  // churches and some mosques
-  final List<HistoricalFigure> historicalFigures; // For forts and palaces
+  final List<Deity> deities;
+  final List<Saint> saints;
+  final List<HistoricalFigure> historicalFigures;
   final VisitingInfo visitingInfo;
   final Significance significance;
   final List<Festival> festivals;
@@ -24,9 +23,9 @@ class HeritageSite {
     required this.location,
     required this.history,
     required this.architecture,
-    this.deities = const [], // Optional for non-temple sites
-    this.saints = const [], // Optional for non-church sites
-    this.historicalFigures = const [], // Optional for non-historical sites
+    this.deities = const [],
+    this.saints = const [],
+    this.historicalFigures = const [],
     required this.visitingInfo,
     required this.significance,
     required this.festivals,
@@ -89,7 +88,8 @@ class HeritageSite {
   // Helper method to check if site is a historical fort
   bool get isFort => type == 'fort';
 
-  // Add more helper methods as needed
+  // Helper method to check if site is a palace
+  bool get isPalace => type == 'palace';
 }
 
 class Location {

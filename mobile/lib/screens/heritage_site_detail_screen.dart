@@ -185,15 +185,14 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
         color: HeritageTheme.info,
       ),
 
-      // Conditional sections based on site type
-      if (site.isTemple)
+      if (site.deities.isNotEmpty)
         SectionInfo(
           id: 'deities',
           title: _getLocalizedString('deities'),
           icon: Icons.auto_awesome,
           color: HeritageTheme.templeColor,
         ),
-      if (site.isChurch || site.isMosque)
+      if (site.saints.isNotEmpty)
         SectionInfo(
           id: 'religious_figures',
           title: _getLocalizedString(
@@ -202,7 +201,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
           icon: Icons.person,
           color: siteColor,
         ),
-      if (site.isFort || site.type == 'palace')
+      if (site.historicalFigures.isNotEmpty)
         SectionInfo(
           id: 'historical_figures',
           title: _getLocalizedString('historical_figures'),
@@ -439,11 +438,11 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                                   ),
 
                                   // Conditional sections based on site type
-                                  if (site.isTemple)
+                                  if (site.deities.isNotEmpty)
                                     CollapsibleSection(
                                       title: _getLocalizedString('deities'),
                                       icon: Icons.auto_awesome,
-                                      color: HeritageTheme.templeColor,
+                                      color: siteTypeColor,
                                       key:
                                           _sections
                                               .firstWhere(
@@ -461,14 +460,14 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                                               site.deities
                                                   .map(
                                                     (deity) =>
-                                                        _buildDeityCard(deity),
+                                                        _buildDeityCard(deity, siteTypeColor),
                                                   )
                                                   .toList(),
                                         ),
                                       ),
                                     ),
 
-                                  if (site.isChurch || site.isMosque)
+                                  if (site.saints.isNotEmpty)
                                     CollapsibleSection(
                                       title: _getLocalizedString(
                                         site.isChurch
@@ -504,7 +503,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                                       ),
                                     ),
 
-                                  if (site.isFort || site.type == 'palace')
+                                  if (site.historicalFigures.isNotEmpty)
                                     CollapsibleSection(
                                       title: _getLocalizedString(
                                         'historical_figures',
@@ -672,7 +671,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
         icon: const Icon(Icons.directions),
         label: Text(_getLocalizedString('navigate')),
         backgroundColor: siteTypeColor,
-        tooltip: _getLocalizedString('directions') + ' ${site.name}',
+        tooltip: '${_getLocalizedString('directions')} ${site.name}',
       ),
     );
   }
@@ -1356,8 +1355,8 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     );
   }
 
-  // This section is shown for temples
-  Widget _buildDeityCard(Deity deity) {
+  // This section is shown for temples or churches
+  Widget _buildDeityCard(Deity deity, Color siteTypeColor) {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 3,
@@ -1369,7 +1368,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.auto_awesome, color: HeritageTheme.templeColor),
+                Icon(Icons.auto_awesome, color: siteTypeColor),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(deity.name, style: HeritageTheme.headingMedium),
@@ -1385,10 +1384,10 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: HeritageTheme.templeColor.withOpacity(0.1),
+                color: siteTypeColor.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: HeritageTheme.templeColor.withOpacity(0.2),
+                  color: siteTypeColor.withOpacity(0.2),
                   width: 1,
                 ),
               ),
@@ -1397,7 +1396,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                 children: [
                   Icon(
                     Icons.info_outline,
-                    color: HeritageTheme.templeColor,
+                    color: siteTypeColor,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
@@ -1406,7 +1405,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                       '${_getLocalizedString('significance')}: ${deity.significance}',
                       style: TextStyle(
                         fontStyle: FontStyle.italic,
-                        color: HeritageTheme.templeColor,
+                        color: siteTypeColor,
                       ),
                     ),
                   ),
@@ -1414,22 +1413,22 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            _buildDeityForms(deity),
+            _buildDeityForms(deity, siteTypeColor),
             const SizedBox(height: 16),
-            _buildSpecialDays(deity),
+            _buildSpecialDays(deity, siteTypeColor),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildDeityForms(Deity deity) {
+  Widget _buildDeityForms(Deity deity, Color siteTypeColor) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(Icons.style, size: 16, color: HeritageTheme.templeColor),
+            Icon(Icons.style, size: 16, color: siteTypeColor),
             const SizedBox(width: 8),
             Text(
               '${_getLocalizedString('forms')}:',
@@ -1446,10 +1445,10 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                   .map(
                     (form) => Chip(
                       label: Text(form),
-                      backgroundColor: HeritageTheme.templeColor.withOpacity(
+                      backgroundColor: siteTypeColor.withOpacity(
                         0.1,
                       ),
-                      labelStyle: TextStyle(color: HeritageTheme.templeColor),
+                      labelStyle: TextStyle(color: siteTypeColor),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 0,
@@ -1463,13 +1462,13 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     );
   }
 
-  Widget _buildSpecialDays(Deity deity) {
+  Widget _buildSpecialDays(Deity deity, Color siteTypeColor) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(Icons.event, size: 16, color: HeritageTheme.templeColor),
+            Icon(Icons.event, size: 16, color: siteTypeColor),
             const SizedBox(width: 8),
             Text(
               '${_getLocalizedString('special_days')}:',
