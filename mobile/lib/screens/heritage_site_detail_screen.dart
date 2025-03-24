@@ -12,6 +12,109 @@ import '../utils/strings.dart';
 import '../widgets/cached_image_widget.dart';
 import '../widgets/zoomable_scroll_view.dart';
 
+// New widget for collapsible sections
+class CollapsibleSection extends StatefulWidget {
+  final String title;
+  final Widget child;
+  final IconData icon;
+  final Color color;
+  final bool initiallyExpanded;
+
+  const CollapsibleSection({
+    super.key,
+    required this.title,
+    required this.child,
+    required this.icon,
+    required this.color,
+    this.initiallyExpanded = true,
+  });
+
+  @override
+  State<CollapsibleSection> createState() => _CollapsibleSectionState();
+}
+
+class _CollapsibleSectionState extends State<CollapsibleSection> {
+  late bool _isExpanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _isExpanded = widget.initiallyExpanded;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        InkWell(
+          onTap: () {
+            setState(() {
+              _isExpanded = !_isExpanded;
+            });
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+            decoration: BoxDecoration(
+              color: widget.color.withOpacity(0.1),
+              border: Border(
+                bottom: BorderSide(
+                  color:
+                      _isExpanded
+                          ? widget.color.withOpacity(0.3)
+                          : Colors.transparent,
+                  width: 1,
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(widget.icon, color: widget.color),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    widget.title,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: widget.color,
+                    ),
+                  ),
+                ),
+                Icon(
+                  _isExpanded
+                      ? Icons.keyboard_arrow_up
+                      : Icons.keyboard_arrow_down,
+                  color: widget.color,
+                ),
+              ],
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 150), // Faster animation
+          curve: Curves.easeInOut, // Smoother curve
+          child: _isExpanded ? widget.child : const SizedBox(height: 0),
+        ),
+      ],
+    );
+  }
+}
+
+class SectionInfo {
+  final String id;
+  final String title;
+  final IconData icon;
+  final Color color;
+  final GlobalKey key = GlobalKey();
+
+  SectionInfo({
+    required this.id,
+    required this.title,
+    required this.icon,
+    required this.color,
+  });
+}
+
 class HeritageSiteDetailScreen extends StatefulWidget {
   final HeritageSite site;
   final String? initialLanguageCode;
@@ -39,6 +142,9 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
   LanguageProvider? _languageProvider;
   bool _isProviderInitialized = false;
 
+  // Define section keys for quick navigation
+  late List<SectionInfo> _sections;
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +166,81 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
       _languageProvider?.addLanguageChangeListener(_onLanguageChanged);
       _isProviderInitialized = true;
     }
+
+    // Initialize sections after dependencies are available
+    final site = _currentSite ?? widget.site;
+    final siteColor = HeritageTheme.getSiteColor(site.type);
+
+    _sections = [
+      SectionInfo(
+        id: 'overview',
+        title: _getLocalizedString('overview'),
+        icon: Icons.info_outline,
+        color: HeritageTheme.primary,
+      ),
+      SectionInfo(
+        id: 'architecture',
+        title: _getLocalizedString('architecture'),
+        icon: Icons.architecture,
+        color: HeritageTheme.info,
+      ),
+
+      // Conditional sections based on site type
+      if (site.isTemple)
+        SectionInfo(
+          id: 'deities',
+          title: _getLocalizedString('deities'),
+          icon: Icons.auto_awesome,
+          color: HeritageTheme.templeColor,
+        ),
+      if (site.isChurch || site.isMosque)
+        SectionInfo(
+          id: 'religious_figures',
+          title: _getLocalizedString(
+            site.isChurch ? 'saints' : 'religious_figures',
+          ),
+          icon: Icons.person,
+          color: siteColor,
+        ),
+      if (site.isFort || site.type == 'palace')
+        SectionInfo(
+          id: 'historical_figures',
+          title: _getLocalizedString('historical_figures'),
+          icon: Icons.history_edu,
+          color: siteColor,
+        ),
+
+      SectionInfo(
+        id: 'rituals',
+        title: _getLocalizedString(site.isChurch ? 'mass_timings' : 'rituals'),
+        icon: site.isChurch ? Icons.church : Icons.schedule,
+        color: HeritageTheme.warning,
+      ),
+      SectionInfo(
+        id: 'history',
+        title: _getLocalizedString('history'),
+        icon: Icons.history,
+        color: HeritageTheme.warning,
+      ),
+      SectionInfo(
+        id: 'visiting_info',
+        title: _getLocalizedString('visiting_info'),
+        icon: Icons.info,
+        color: HeritageTheme.info,
+      ),
+      SectionInfo(
+        id: 'special_features',
+        title: _getLocalizedString('special_features'),
+        icon: Icons.star,
+        color: HeritageTheme.warning,
+      ),
+      SectionInfo(
+        id: 'faq',
+        title: _getLocalizedString('faq'),
+        icon: Icons.question_answer,
+        color: HeritageTheme.primary,
+      ),
+    ];
   }
 
   Future<void> _loadSiteInLanguage(String languageCode) async {
@@ -133,15 +314,11 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Get current language code
-    final languageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
-
     // Get current site data
     final site = _currentSite ?? widget.site;
 
     // Get the site-specific colors and icons
     final siteTypeColor = HeritageTheme.getSiteColor(site.type);
-    final siteTypeIcon = HeritageTheme.getSiteIcon(site.type);
 
     return Scaffold(
       body:
@@ -182,6 +359,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  // Pill handle at top of container
                                   Center(
                                     child: Container(
                                       margin: const EdgeInsets.only(
@@ -196,22 +374,285 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                                       ),
                                     ),
                                   ),
-                                  _buildOverviewSection(site),
+
+                                  // Overview Section - Always expanded
+                                  CollapsibleSection(
+                                    title: _getLocalizedString('overview'),
+                                    icon: Icons.info_outline,
+                                    color: HeritageTheme.primary,
+                                    key:
+                                        _sections
+                                            .firstWhere(
+                                              (s) => s.id == 'overview',
+                                            )
+                                            .key,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24.0,
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          const SizedBox(height: 16),
+                                          Text(
+                                            site.name,
+                                            style: HeritageTheme.headingLarge,
+                                          ),
+                                          const SizedBox(height: 16),
+                                          Text(
+                                            site.brief,
+                                            style: HeritageTheme.bodyLarge
+                                                .copyWith(height: 1.5),
+                                          ),
+                                          const SizedBox(height: 16),
+                                          _buildLocationInfo(site),
+                                          const SizedBox(height: 16),
+                                          _buildNearbyLandmarks(site),
+                                          const SizedBox(height: 16),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+
                                   _buildDisclaimerSection(),
-                                  _buildArchitectureSection(site),
+
+                                  // Architecture Section
+                                  CollapsibleSection(
+                                    title: _getLocalizedString('architecture'),
+                                    icon: Icons.architecture,
+                                    color: HeritageTheme.info,
+                                    key:
+                                        _sections
+                                            .firstWhere(
+                                              (s) => s.id == 'architecture',
+                                            )
+                                            .key,
+                                    initiallyExpanded: false,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24.0,
+                                        vertical: 16.0,
+                                      ),
+                                      child: _buildArchitectureContent(site),
+                                    ),
+                                  ),
 
                                   // Conditional sections based on site type
-                                  if (site.isTemple) _buildDeitiesSection(site),
-                                  if (site.isChurch || site.isMosque)
-                                    _buildSaintsSection(site),
-                                  if (site.isFort || site.type == 'palace')
-                                    _buildHistoricalFiguresSection(site),
+                                  if (site.isTemple)
+                                    CollapsibleSection(
+                                      title: _getLocalizedString('deities'),
+                                      icon: Icons.auto_awesome,
+                                      color: HeritageTheme.templeColor,
+                                      key:
+                                          _sections
+                                              .firstWhere(
+                                                (s) => s.id == 'deities',
+                                              )
+                                              .key,
+                                      initiallyExpanded: false,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 24.0,
+                                          vertical: 16.0,
+                                        ),
+                                        child: Column(
+                                          children:
+                                              site.deities
+                                                  .map(
+                                                    (deity) =>
+                                                        _buildDeityCard(deity),
+                                                  )
+                                                  .toList(),
+                                        ),
+                                      ),
+                                    ),
 
-                                  _buildRitualsSection(site),
-                                  _buildHistorySection(site),
-                                  _buildVisitingInfoSection(site),
-                                  _buildSpecialFeaturesSection(site),
-                                  _buildCommonQueriesSection(site),
+                                  if (site.isChurch || site.isMosque)
+                                    CollapsibleSection(
+                                      title: _getLocalizedString(
+                                        site.isChurch
+                                            ? 'saints'
+                                            : 'religious_figures',
+                                      ),
+                                      icon: Icons.person,
+                                      color: siteTypeColor,
+                                      key:
+                                          _sections
+                                              .firstWhere(
+                                                (s) =>
+                                                    s.id == 'religious_figures',
+                                              )
+                                              .key,
+                                      initiallyExpanded: false,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 24.0,
+                                          vertical: 16.0,
+                                        ),
+                                        child: Column(
+                                          children:
+                                              site.saints
+                                                  .map(
+                                                    (saint) => _buildSaintCard(
+                                                      saint,
+                                                      site.type,
+                                                    ),
+                                                  )
+                                                  .toList(),
+                                        ),
+                                      ),
+                                    ),
+
+                                  if (site.isFort || site.type == 'palace')
+                                    CollapsibleSection(
+                                      title: _getLocalizedString(
+                                        'historical_figures',
+                                      ),
+                                      icon: Icons.history_edu,
+                                      color: siteTypeColor,
+                                      key:
+                                          _sections
+                                              .firstWhere(
+                                                (s) =>
+                                                    s.id ==
+                                                    'historical_figures',
+                                              )
+                                              .key,
+                                      initiallyExpanded: false,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 24.0,
+                                          vertical: 16.0,
+                                        ),
+                                        child: Column(
+                                          children:
+                                              site.historicalFigures
+                                                  .map(
+                                                    (figure) =>
+                                                        _buildHistoricalFigureCard(
+                                                          figure,
+                                                          site.type,
+                                                        ),
+                                                  )
+                                                  .toList(),
+                                        ),
+                                      ),
+                                    ),
+
+                                  // Rituals Section
+                                  CollapsibleSection(
+                                    title: _getLocalizedString(
+                                      site.isChurch
+                                          ? 'mass_timings'
+                                          : 'rituals',
+                                    ),
+                                    icon:
+                                        site.isChurch
+                                            ? Icons.church
+                                            : Icons.schedule,
+                                    color: HeritageTheme.warning,
+                                    key:
+                                        _sections
+                                            .firstWhere(
+                                              (s) => s.id == 'rituals',
+                                            )
+                                            .key,
+                                    initiallyExpanded: false,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24.0,
+                                        vertical: 16.0,
+                                      ),
+                                      child: _buildRitualsContent(site),
+                                    ),
+                                  ),
+
+                                  // History Section
+                                  CollapsibleSection(
+                                    title: _getLocalizedString('history'),
+                                    icon: Icons.history,
+                                    color: HeritageTheme.warning,
+                                    key:
+                                        _sections
+                                            .firstWhere(
+                                              (s) => s.id == 'history',
+                                            )
+                                            .key,
+                                    initiallyExpanded: false,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24.0,
+                                        vertical: 16.0,
+                                      ),
+                                      child: _buildHistoryContent(site),
+                                    ),
+                                  ),
+
+                                  // Visiting Info Section
+                                  CollapsibleSection(
+                                    title: _getLocalizedString('visiting_info'),
+                                    icon: Icons.info,
+                                    color: HeritageTheme.info,
+                                    key:
+                                        _sections
+                                            .firstWhere(
+                                              (s) => s.id == 'visiting_info',
+                                            )
+                                            .key,
+                                    initiallyExpanded: false,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24.0,
+                                        vertical: 16.0,
+                                      ),
+                                      child: _buildVisitingInfoContent(site),
+                                    ),
+                                  ),
+
+                                  // Special Features Section
+                                  CollapsibleSection(
+                                    title: _getLocalizedString(
+                                      'special_features',
+                                    ),
+                                    icon: Icons.star,
+                                    color: HeritageTheme.warning,
+                                    key:
+                                        _sections
+                                            .firstWhere(
+                                              (s) => s.id == 'special_features',
+                                            )
+                                            .key,
+                                    initiallyExpanded: false,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24.0,
+                                        vertical: 16.0,
+                                      ),
+                                      child: _buildSpecialFeaturesContent(site),
+                                    ),
+                                  ),
+
+                                  // FAQ Section
+                                  if (site.commonQueries.isNotEmpty)
+                                    CollapsibleSection(
+                                      title: _getLocalizedString('faq'),
+                                      icon: Icons.question_answer,
+                                      color: HeritageTheme.primary,
+                                      key:
+                                          _sections
+                                              .firstWhere((s) => s.id == 'faq')
+                                              .key,
+                                      initiallyExpanded: false,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 24.0,
+                                          vertical: 16.0,
+                                        ),
+                                        child: _buildCommonQueriesContent(site),
+                                      ),
+                                    ),
+
                                   const SizedBox(height: 80), // Space for FAB
                                 ],
                               ),
@@ -231,7 +672,6 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
         icon: const Icon(Icons.directions),
         label: Text(_getLocalizedString('navigate')),
         backgroundColor: siteTypeColor,
-        // Use site-specific color
         tooltip: _getLocalizedString('directions') + ' ${site.name}',
       ),
     );
@@ -403,7 +843,6 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     );
   }
 
-  // Add this function to your _HeritageSiteDetailScreenState class
   void _showQRCodeDialog(HeritageSite site, BuildContext context) {
     showDialog(
       context: context,
@@ -501,51 +940,6 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildSectionHeader(String title, {Color? color, IconData? icon}) {
-    final siteTypeColor =
-        color ?? HeritageTheme.getSiteColor(_currentSite?.type ?? 'temple');
-    final headerIcon =
-        icon ?? HeritageTheme.getSiteIcon(_currentSite?.type ?? 'temple');
-
-    return HeritageSectionHeader(
-      title: _getLocalizedString(title),
-      color: siteTypeColor,
-      icon: headerIcon,
-    );
-  }
-
-  Widget _buildOverviewSection(HeritageSite site) {
-    final siteTypeColor = HeritageTheme.getSiteColor(site.type);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Text(site.name, style: HeritageTheme.headingLarge),
-        ),
-        const SizedBox(height: 16),
-        _buildSectionHeader('overview'),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                site.brief,
-                style: HeritageTheme.bodyLarge.copyWith(height: 1.5),
-              ),
-              const SizedBox(height: 16),
-              _buildLocationInfo(site),
-              const SizedBox(height: 16),
-              _buildNearbyLandmarks(site),
-            ],
-          ),
-        ),
-      ],
     );
   }
 
@@ -690,64 +1084,55 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     );
   }
 
-  Widget _buildArchitectureSection(HeritageSite site) {
+  Widget _buildArchitectureContent(HeritageSite site) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('architecture', icon: Icons.architecture),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: HeritageTheme.info.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: HeritageTheme.info.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.architecture, color: HeritageTheme.info),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${_getLocalizedString('style')}: ${site.architecture.style}',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          color: HeritageTheme.info,
-                        ),
-                      ),
-                    ),
-                  ],
+              Icon(Icons.architecture, color: HeritageTheme.info),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${_getLocalizedString('style')}: ${site.architecture.style}',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: HeritageTheme.info,
+                  ),
                 ),
               ),
-              const SizedBox(height: 16),
-              ...site.architecture.mainStructures.map(
-                (structure) => _buildStructureCard(structure),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: HeritageTheme.success.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.verified, color: HeritageTheme.success),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${_getLocalizedString('conservation_status')}: ${site.architecture.conservationStatus}',
-                        style: TextStyle(
-                          color: HeritageTheme.success,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        ...site.architecture.mainStructures.map(
+          (structure) => _buildStructureCard(structure),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: HeritageTheme.success.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.verified, color: HeritageTheme.success),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${_getLocalizedString('conservation_status')}: ${site.architecture.conservationStatus}',
+                  style: TextStyle(
+                    color: HeritageTheme.success,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -855,25 +1240,123 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     );
   }
 
-  // This section is shown for temples
-  Widget _buildDeitiesSection(HeritageSite site) {
-    if (site.deities.isEmpty) return SizedBox.shrink();
+  Widget _buildCommonQueriesContent(HeritageSite site) {
+    if (site.commonQueries.isEmpty) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('deities', icon: Icons.auto_awesome),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            children:
-                site.deities.map((deity) => _buildDeityCard(deity)).toList(),
-          ),
-        ),
+        ...site.commonQueries
+            .map(
+              (query) => Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Theme(
+                  data: Theme.of(
+                    context,
+                  ).copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    tilePadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    title: Text(
+                      query.question,
+                      style: HeritageTheme.headingSmall,
+                    ),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _getCategoryColor(query.category)[50],
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              _getLocalizedString(query.category.toLowerCase()),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: _getCategoryColor(query.category)[800],
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    childrenPadding: const EdgeInsets.only(
+                      left: 16,
+                      right: 16,
+                      bottom: 16,
+                    ),
+                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[50],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: _buildFormattedAnswer(query.answer),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+            .toList(),
       ],
     );
   }
 
+  // Helper method to format the answer with proper paragraphs
+  Widget _buildFormattedAnswer(String answer) {
+    // Split the text into paragraphs based on sentences
+    List<String> paragraphs = [];
+
+    // First try to split by double spaces or multiple periods which often indicate paragraph breaks
+    if (answer.contains('  ') || answer.contains('..')) {
+      paragraphs = answer.split(RegExp(r'(\s{2,}|\.\.)'));
+    } else {
+      // If there are no clear paragraph breaks, try to create them every 2-3 sentences
+      List<String> sentences = answer.split(RegExp(r'(?<=[.!?])\s+'));
+
+      for (int i = 0; i < sentences.length; i += 3) {
+        int end = i + 3;
+        if (end > sentences.length) end = sentences.length;
+        paragraphs.add(sentences.sublist(i, end).join(' '));
+      }
+    }
+
+    // Filter out empty paragraphs
+    paragraphs = paragraphs.where((p) => p.trim().isNotEmpty).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children:
+          paragraphs
+              .map(
+                (paragraph) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    paragraph.trim(),
+                    style: HeritageTheme.bodyMedium.copyWith(height: 1.5),
+                  ),
+                ),
+              )
+              .toList(),
+    );
+  }
+
+  // This section is shown for temples
   Widget _buildDeityCard(Deity deity) {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
@@ -1025,29 +1508,6 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
   }
 
   // This section is shown for churches and mosques
-  Widget _buildSaintsSection(HeritageSite site) {
-    if (site.saints.isEmpty) return SizedBox.shrink();
-
-    final siteColor = HeritageTheme.getSiteColor(site.type);
-    final sectionTitle = site.isChurch ? 'saints' : 'religious_figures';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader(sectionTitle, icon: Icons.person),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            children:
-                site.saints
-                    .map((saint) => _buildSaintCard(saint, site.type))
-                    .toList(),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildSaintCard(Saint saint, String siteType) {
     final siteColor = HeritageTheme.getSiteColor(siteType);
 
@@ -1162,30 +1622,6 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
   }
 
   // This section is shown for forts and palaces
-  Widget _buildHistoricalFiguresSection(HeritageSite site) {
-    if (site.historicalFigures.isEmpty) return SizedBox.shrink();
-
-    final siteColor = HeritageTheme.getSiteColor(site.type);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader('historical_figures', icon: Icons.history_edu),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            children:
-                site.historicalFigures
-                    .map(
-                      (figure) => _buildHistoricalFigureCard(figure, site.type),
-                    )
-                    .toList(),
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildHistoricalFigureCard(HistoricalFigure figure, String siteType) {
     final siteColor = HeritageTheme.getSiteColor(siteType);
 
@@ -1267,7 +1703,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     );
   }
 
-  Widget _buildRitualsSection(HeritageSite site) {
+  Widget _buildRitualsContent(HeritageSite site) {
     // Get the available timing periods from the model
     final timingPeriods = site.visitingInfo.getAvailablePeriods();
 
@@ -1279,63 +1715,55 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader(
-            site.isChurch ? 'mass_timings' : 'rituals',
-            icon: site.isChurch ? Icons.church : Icons.schedule
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                              site.isChurch ? Icons.church : Icons.schedule,
-                              color: HeritageTheme.accent
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            _getLocalizedString(site.isChurch ? 'mass_schedule' : 'temple_timings'),
-                            style: HeritageTheme.headingSmall,
-                          ),
-                        ],
+        Card(
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      site.isChurch ? Icons.church : Icons.schedule,
+                      color: HeritageTheme.accent,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _getLocalizedString(
+                        site.isChurch ? 'mass_schedule' : 'temple_timings',
                       ),
-                      const SizedBox(height: 16),
-
-                      // Display all relevant timing periods
-                      for (var period in timingPeriods) ...[
-                        _buildTimingCard(period, site.visitingInfo.timings[period]),
-                        const SizedBox(height: 12),
-                      ],
-
-                      // Handle daily_masses separately if not already covered
-                      if (site.visitingInfo.timings.containsKey('daily_masses') &&
-                          !timingPeriods.contains('daily')) ...[
-                        _buildDailyMassesCard(site),
-                        const SizedBox(height: 12),
-                      ],
-
-                      // Handle festival_season separately
-                      if (site.visitingInfo.timings.containsKey('festival_season')) ...[
-                        _buildFestivalSeasonCard(site),
-                        const SizedBox(height: 12),
-                      ],
-                    ],
-                  ),
+                      style: HeritageTheme.headingSmall,
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 16),
+
+                // Display all relevant timing periods
+                for (var period in timingPeriods) ...[
+                  _buildTimingCard(period, site.visitingInfo.timings[period]),
+                  const SizedBox(height: 12),
+                ],
+
+                // Handle daily_masses separately if not already covered
+                if (site.visitingInfo.timings.containsKey('daily_masses') &&
+                    !timingPeriods.contains('daily')) ...[
+                  _buildDailyMassesCard(site),
+                  const SizedBox(height: 12),
+                ],
+
+                // Handle festival_season separately
+                if (site.visitingInfo.timings.containsKey(
+                  'festival_season',
+                )) ...[
+                  _buildFestivalSeasonCard(site),
+                  const SizedBox(height: 12),
+                ],
+              ],
+            ),
           ),
         ),
       ],
@@ -1353,7 +1781,10 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
       decoration: BoxDecoration(
         color: HeritageTheme.primary.withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: HeritageTheme.primary.withOpacity(0.3), width: 1),
+        border: Border.all(
+          color: HeritageTheme.primary.withOpacity(0.3),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1374,14 +1805,21 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
           ),
           const SizedBox(height: 8),
           ...List<String>.from(masses).map(
-                (mass) => Padding(
+            (mass) => Padding(
               padding: const EdgeInsets.only(left: 16, bottom: 4),
               child: Row(
                 children: [
-                  Icon(Icons.access_time, size: 14, color: HeritageTheme.primary),
+                  Icon(
+                    Icons.access_time,
+                    size: 14,
+                    color: HeritageTheme.primary,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(mass, style: TextStyle(color: HeritageTheme.primary)),
+                    child: Text(
+                      mass,
+                      style: TextStyle(color: HeritageTheme.primary),
+                    ),
                   ),
                 ],
               ),
@@ -1403,7 +1841,10 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
       decoration: BoxDecoration(
         color: HeritageTheme.error.withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: HeritageTheme.error.withOpacity(0.3), width: 1),
+        border: Border.all(
+          color: HeritageTheme.error.withOpacity(0.3),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1434,8 +1875,8 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                        '${_getLocalizedString('timing')}: ${festivalSeason['timing']}',
-                        style: TextStyle(color: HeritageTheme.error)
+                      '${_getLocalizedString('timing')}: ${festivalSeason['timing']}',
+                      style: TextStyle(color: HeritageTheme.error),
                     ),
                   ),
                 ],
@@ -1453,8 +1894,8 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                        '${_getLocalizedString('services')}: ${festivalSeason['services']}',
-                        style: TextStyle(color: HeritageTheme.error)
+                      '${_getLocalizedString('services')}: ${festivalSeason['services']}',
+                      style: TextStyle(color: HeritageTheme.error),
                     ),
                   ),
                 ],
@@ -1472,8 +1913,8 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                        festivalSeason['crowd_advisory'],
-                        style: TextStyle(color: HeritageTheme.error)
+                      festivalSeason['crowd_advisory'],
+                      style: TextStyle(color: HeritageTheme.error),
                     ),
                   ),
                 ],
@@ -1487,28 +1928,31 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
 
   Widget _buildTimingCard(String period, dynamic timingData) {
     // Set colors based on period
-    final bgColor = period == 'morning'
-        ? HeritageTheme.warning.withOpacity(0.1)
-        : period == 'sunday'
-        ? HeritageTheme.success.withOpacity(0.1)
-        : HeritageTheme.accent.withOpacity(0.1);
+    final bgColor =
+        period == 'morning'
+            ? HeritageTheme.warning.withOpacity(0.1)
+            : period == 'sunday'
+            ? HeritageTheme.success.withOpacity(0.1)
+            : HeritageTheme.accent.withOpacity(0.1);
 
-    final textColor = period == 'morning'
-        ? HeritageTheme.warning
-        : period == 'sunday'
-        ? HeritageTheme.success
-        : HeritageTheme.accent;
+    final textColor =
+        period == 'morning'
+            ? HeritageTheme.warning
+            : period == 'sunday'
+            ? HeritageTheme.success
+            : HeritageTheme.accent;
 
     // Select appropriate icon
-    final icon = period == 'morning'
-        ? Icons.wb_sunny
-        : period == 'evening'
-        ? Icons.nightlight_round
-        : period == 'sunday'
-        ? Icons.calendar_today
-        : period == 'weekdays'
-        ? Icons.view_week
-        : Icons.access_time;
+    final icon =
+        period == 'morning'
+            ? Icons.wb_sunny
+            : period == 'evening'
+            ? Icons.nightlight_round
+            : period == 'sunday'
+            ? Icons.calendar_today
+            : period == 'weekdays'
+            ? Icons.view_week
+            : Icons.access_time;
 
     // Get opening and closing times
     final openTime = _currentSite!.visitingInfo.getOpeningTime(period);
@@ -1543,24 +1987,30 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
           ),
           if (allServices.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(_currentSite!.isChurch
-                ? _getLocalizedString('services')
-                : _getLocalizedString('special_rituals')),
+            Text(
+              _currentSite!.isChurch
+                  ? _getLocalizedString('services')
+                  : _getLocalizedString('special_rituals'),
+            ),
             const SizedBox(height: 4),
             ...allServices.map(
-                  (service) => Padding(
+              (service) => Padding(
                 padding: const EdgeInsets.only(left: 16, bottom: 4),
                 child: Row(
                   children: [
                     // Use different icons based on service type
                     Icon(
-                        service.toLowerCase().contains(_getLocalizedString('mass').toLowerCase())
-                            ? Icons.church
-                            : service.toLowerCase().contains(_getLocalizedString('novena').toLowerCase())
-                            ? Icons.bookmark
-                            : Icons.auto_awesome,
-                        size: 14,
-                        color: textColor
+                      service.toLowerCase().contains(
+                            _getLocalizedString('mass').toLowerCase(),
+                          )
+                          ? Icons.church
+                          : service.toLowerCase().contains(
+                            _getLocalizedString('novena').toLowerCase(),
+                          )
+                          ? Icons.bookmark
+                          : Icons.auto_awesome,
+                      size: 14,
+                      color: textColor,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -1576,89 +2026,239 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     );
   }
 
-  Widget _buildHistorySection(HeritageSite site) {
+  Widget _buildAccessibility(HeritageSite site) {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.accessible, color: HeritageTheme.info),
+                const SizedBox(width: 8),
+                Text(
+                  _getLocalizedString('accessibility'),
+                  style: HeritageTheme.headingSmall,
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            ...site.visitingInfo.accessibility.entries.map(
+              (entry) => Container(
+                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: HeritageTheme.info.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 2,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _getAccessibilityIcon(entry.key),
+                            size: 16,
+                            color: HeritageTheme.info,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            _getLocalizedString(entry.key.toLowerCase()),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: HeritageTheme.info,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ...entry.value.map(
+                      (info) => Padding(
+                        padding: const EdgeInsets.only(left: 8, bottom: 8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 3),
+                              child: Icon(
+                                Icons.check_circle,
+                                size: 14,
+                                color: HeritageTheme.info,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                info,
+                                style: TextStyle(
+                                  color: HeritageTheme.textMedium,
+                                  height: 1.3,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSpecialFeaturesContent(HeritageSite site) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('history', icon: Icons.history),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: HeritageTheme.warning.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: HeritageTheme.warning.withOpacity(0.2),
-                    width: 1,
-                  ),
-                ),
-                child: Text(
-                  site.history.origin,
-                  style: TextStyle(
-                    fontSize: 16,
-                    height: 1.5,
-                    color: HeritageTheme.textDark,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Row(
+        ...site.significance.specialFeatures.map(
+          (feature) => Card(
+            margin: const EdgeInsets.only(bottom: 16),
+            elevation: 3,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.history_edu, color: HeritageTheme.primary),
-                  const SizedBox(width: 8),
-                  Text(
-                    _getLocalizedString('key_events'),
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: HeritageTheme.primary,
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: HeritageTheme.warning.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.star,
+                      color: HeritageTheme.warning,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(feature, style: HeritageTheme.headingSmall),
+                        const SizedBox(height: 4),
+                        Text(
+                          _getLocalizedString('unique_characteristic'),
+                          style: TextStyle(
+                            color: HeritageTheme.textLight,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              ...site.history.keyEvents.map(
-                (event) => Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    title: Text(
-                      event.event,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text('${event.date} - ${event.significance}'),
-                    ),
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: HeritageTheme.primary.withOpacity(0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(Icons.history, color: HeritageTheme.primary),
-                    ),
-                    minLeadingWidth: 0,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              _buildMythology(site),
-            ],
+            ),
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildHistoryContent(HeritageSite site) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: HeritageTheme.warning.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: HeritageTheme.warning.withOpacity(0.2),
+              width: 1,
+            ),
+          ),
+          child: Text(
+            site.history.origin,
+            style: TextStyle(
+              fontSize: 16,
+              height: 1.5,
+              color: HeritageTheme.textDark,
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            Icon(Icons.history_edu, color: HeritageTheme.primary),
+            const SizedBox(width: 8),
+            Text(
+              _getLocalizedString('key_events'),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: HeritageTheme.primary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ...site.history.keyEvents.map(
+          (event) => Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
+              ),
+              title: Text(
+                event.event,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('${event.date} - ${event.significance}'),
+              ),
+              leading: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: HeritageTheme.primary.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.history, color: HeritageTheme.primary),
+              ),
+              minLeadingWidth: 0,
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        _buildMythology(site),
       ],
     );
   }
@@ -1731,24 +2331,15 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     );
   }
 
-  Widget _buildVisitingInfoSection(HeritageSite site) {
+  Widget _buildVisitingInfoContent(HeritageSite site) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('visiting_info', icon: Icons.info),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildDressCode(site),
-              const SizedBox(height: 16),
-              _buildGuidelines(site),
-              const SizedBox(height: 16),
-              _buildAccessibility(site),
-            ],
-          ),
-        ),
+        _buildDressCode(site),
+        const SizedBox(height: 16),
+        _buildGuidelines(site),
+        const SizedBox(height: 16),
+        _buildAccessibility(site),
       ],
     );
   }
@@ -1899,317 +2490,6 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     );
   }
 
-  Widget _buildAccessibility(HeritageSite site) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.accessible, color: HeritageTheme.info),
-                const SizedBox(width: 8),
-                Text(
-                  _getLocalizedString('accessibility'),
-                  style: HeritageTheme.headingSmall,
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            ...site.visitingInfo.accessibility.entries.map(
-              (entry) => Container(
-                margin: const EdgeInsets.only(bottom: 16),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: HeritageTheme.info.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 2,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            _getAccessibilityIcon(entry.key),
-                            size: 16,
-                            color: HeritageTheme.info,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            _getLocalizedString(entry.key.toLowerCase()),
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: HeritageTheme.info,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ...entry.value.map(
-                      (info) => Padding(
-                        padding: const EdgeInsets.only(left: 8, bottom: 8),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(top: 3),
-                              child: Icon(
-                                Icons.check_circle,
-                                size: 14,
-                                color: HeritageTheme.info,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                info,
-                                style: TextStyle(
-                                  color: HeritageTheme.textMedium,
-                                  height: 1.3,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  IconData _getAccessibilityIcon(String key) {
-    switch (key) {
-      case 'senior_citizens':
-        return Icons.elderly;
-      case 'disabled_access':
-        return Icons.accessible;
-      case 'medical_facilities':
-        return Icons.medical_services;
-      default:
-        return Icons.info;
-    }
-  }
-
-  Widget _buildSpecialFeaturesSection(HeritageSite site) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader('special_features', icon: Icons.star),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ...site.significance.specialFeatures.map(
-                (feature) => Card(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  elevation: 3,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: HeritageTheme.warning.withOpacity(0.1),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.star,
-                            color: HeritageTheme.warning,
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(feature, style: HeritageTheme.headingSmall),
-                              const SizedBox(height: 4),
-                              Text(
-                                _getLocalizedString('unique_characteristic'),
-                                style: TextStyle(
-                                  color: HeritageTheme.textLight,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCommonQueriesSection(HeritageSite site) {
-    if (site.commonQueries.isEmpty) return const SizedBox.shrink();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader('faq', icon: Icons.question_answer),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            children:
-                site.commonQueries
-                    .map(
-                      (query) => Card(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        elevation: 2,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Theme(
-                          data: Theme.of(
-                            context,
-                          ).copyWith(dividerColor: Colors.transparent),
-                          child: ExpansionTile(
-                            tilePadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
-                            ),
-                            title: Text(
-                              query.question,
-                              style: HeritageTheme.headingSmall,
-                            ),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          _getCategoryColor(query.category)[50],
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Text(
-                                      _getLocalizedString(
-                                        query.category.toLowerCase(),
-                                      ),
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color:
-                                            _getCategoryColor(
-                                              query.category,
-                                            )[800],
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            childrenPadding: const EdgeInsets.only(
-                              left: 16,
-                              right: 16,
-                              bottom: 16,
-                            ),
-                            expandedCrossAxisAlignment:
-                                CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[50],
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: _buildFormattedAnswer(query.answer),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Helper method to format the answer with proper paragraphs
-  Widget _buildFormattedAnswer(String answer) {
-    // Split the text into paragraphs based on sentences
-    List<String> paragraphs = [];
-
-    // First try to split by double spaces or multiple periods which often indicate paragraph breaks
-    if (answer.contains('  ') || answer.contains('..')) {
-      paragraphs = answer.split(RegExp(r'(\s{2,}|\.\.)'));
-    } else {
-      // If there are no clear paragraph breaks, try to create them every 2-3 sentences
-      List<String> sentences = answer.split(RegExp(r'(?<=[.!?])\s+'));
-
-      for (int i = 0; i < sentences.length; i += 3) {
-        int end = i + 3;
-        if (end > sentences.length) end = sentences.length;
-        paragraphs.add(sentences.sublist(i, end).join(' '));
-      }
-    }
-
-    // Filter out empty paragraphs
-    paragraphs = paragraphs.where((p) => p.trim().isNotEmpty).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children:
-          paragraphs
-              .map(
-                (paragraph) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    paragraph.trim(),
-                    style: HeritageTheme.bodyMedium.copyWith(height: 1.5),
-                  ),
-                ),
-              )
-              .toList(),
-    );
-  }
-
   MaterialColor _getCategoryColor(String category) {
     switch (category.toLowerCase()) {
       case 'architecture':
@@ -2224,6 +2504,19 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
         return Colors.orange;
       default:
         return Colors.grey;
+    }
+  }
+
+  IconData _getAccessibilityIcon(String key) {
+    switch (key) {
+      case 'senior_citizens':
+        return Icons.elderly;
+      case 'disabled_access':
+        return Icons.accessible;
+      case 'medical_facilities':
+        return Icons.medical_services;
+      default:
+        return Icons.info;
     }
   }
 }
