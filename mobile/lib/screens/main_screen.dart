@@ -23,6 +23,7 @@ enum ViewMode { none, nearby, browse, list }
 // Custom exception for storage-related errors
 class StorageException implements Exception {
   final String message;
+
   StorageException(this.message);
 }
 
@@ -31,7 +32,8 @@ class MainScreen extends StatefulWidget {
   _MainScreenState createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateMixin {
+class _MainScreenState extends State<MainScreen>
+    with SingleTickerProviderStateMixin {
   final _heritageSiteService = HeritageSiteService();
   final _locationService = LocationService();
 
@@ -39,7 +41,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
   bool _isLoading = true;
   bool _isFirstLoad = true;
   bool _hasResults = false;
-  bool _showLoadingOverlay = true;  // Show loading overlay initially
+  bool _showLoadingOverlay = true; // Show loading overlay initially
   ViewMode _viewMode = ViewMode.none;
   Position? _userLocation;
   String _selectedSiteType = 'all'; // Default to showing all types
@@ -120,7 +122,8 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
       print("🚀 Starting initial data load");
 
       // Ensure data is loaded if not already done in AppInitializer
-      final currentLanguageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+      final currentLanguageCode =
+          _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
       print("Loading data for language: $currentLanguageCode");
 
       // Check if we need to force load data
@@ -163,7 +166,10 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     }
   }
 
-  List<HeritageSite> _sortSitesByDistance(List<HeritageSite> sites, Position? fromPosition) {
+  List<HeritageSite> _sortSitesByDistance(
+    List<HeritageSite> sites,
+    Position? fromPosition,
+  ) {
     if (fromPosition == null) return sites;
 
     return List.from(sites)..sort((a, b) {
@@ -187,7 +193,8 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     // Hide keyboard when loading nearby sites
     FocusScope.of(context).unfocus();
 
-    final currentLanguageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+    final currentLanguageCode =
+        _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
     print("Loading nearby sites in language: $currentLanguageCode");
 
     setState(() => _isLoading = true);
@@ -196,7 +203,9 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
 
       if (DevConfig.isDevelopmentMode) {
         position = DevConfig.devLocation;
-        print("Using development location: ${position.latitude}, ${position.longitude}");
+        print(
+          "Using development location: ${position.latitude}, ${position.longitude}",
+        );
       } else {
         bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
         if (!serviceEnabled) {
@@ -214,7 +223,9 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
         }
 
         if (permission == LocationPermission.deniedForever) {
-          _showError(_getLocalizedString('location_permission_permanent_denied'));
+          _showError(
+            _getLocalizedString('location_permission_permanent_denied'),
+          );
           return;
         }
 
@@ -235,20 +246,24 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
 
       // Filter by site type if not 'all'
       if (_selectedSiteType != 'all') {
-        allSites = allSites.where((site) => site.type == _selectedSiteType).toList();
-        print("Filtered to ${allSites.length} sites of type $_selectedSiteType");
+        allSites =
+            allSites.where((site) => site.type == _selectedSiteType).toList();
+        print(
+          "Filtered to ${allSites.length} sites of type $_selectedSiteType",
+        );
       }
 
       // Filter by distance
-      final nearbySites = allSites.where((site) {
-        final distance = _locationService.calculateDistance(
-          position.latitude,
-          position.longitude,
-          site.location.latitude,
-          site.location.longitude,
-        );
-        return distance <= 50.0; // 50km radius
-      }).toList();
+      final nearbySites =
+          allSites.where((site) {
+            final distance = _locationService.calculateDistance(
+              position.latitude,
+              position.longitude,
+              site.location.latitude,
+              site.location.longitude,
+            );
+            return distance <= 50.0; // 50km radius
+          }).toList();
 
       print("Found ${nearbySites.length} sites within 50km radius");
 
@@ -281,7 +296,8 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     // Hide keyboard when loading all sites
     FocusScope.of(context).unfocus();
 
-    final currentLanguageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+    final currentLanguageCode =
+        _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
     print("Loading all sites in language: $currentLanguageCode");
 
     if (mounted) {
@@ -315,9 +331,8 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
       }
 
       // Sort sites by distance if position is available
-      final sortedSites = position != null
-          ? _sortSitesByDistance(sites, position)
-          : sites;
+      final sortedSites =
+          position != null ? _sortSitesByDistance(sites, position) : sites;
 
       if (mounted) {
         setState(() {
@@ -347,7 +362,9 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => RegionalBrowseScreen(initialSiteType: _selectedSiteType),
+        builder:
+            (context) =>
+                RegionalBrowseScreen(initialSiteType: _selectedSiteType),
       ),
     );
   }
@@ -399,7 +416,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
               _loadAllSites();
               break;
             case ViewMode.browse:
-            // Do nothing, as browse is handled by RegionalBrowseScreen
+              // Do nothing, as browse is handled by RegionalBrowseScreen
               break;
             case ViewMode.none:
               _loadAllSites(); // Default to showing all sites
@@ -445,11 +462,11 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
                 ? _getLocalizedString('explore_heritage')
                 : _viewMode == ViewMode.nearby
                 ? _getLocalizedString('no_sites_nearby') +
-                '\n' +
-                _getLocalizedString('try_expanding_search')
+                    '\n' +
+                    _getLocalizedString('try_expanding_search')
                 : _getLocalizedString('no_sites_found') +
-                '\n' +
-                _getLocalizedString('try_different_search'),
+                    '\n' +
+                    _getLocalizedString('try_different_search'),
             textAlign: TextAlign.center,
             style: HeritageTheme.bodyLarge.copyWith(color: Colors.grey),
           ),
@@ -540,48 +557,50 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
 
             // Content Area
             Expanded(
-              child: _isLoading
-                  ? ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: 5, // Show 5 skeleton items while loading
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: SiteCardSkeleton(),
-                  );
-                },
-              )
-                  : _sites.isEmpty
-                  ? _buildEmptyState()
-                  : ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: _sites.length,
-                keyboardDismissBehavior:
-                ScrollViewKeyboardDismissBehavior.onDrag,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: GestureDetector(
-                      onTap: () {
-                        // Navigate to detail screen, preserving our state
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => HeritageSiteDetailScreen(
-                              site: _sites[index],
+              child:
+                  _isLoading
+                      ? ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: 5, // Show 5 skeleton items while loading
+                        itemBuilder: (context, index) {
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: SiteCardSkeleton(),
+                          );
+                        },
+                      )
+                      : _sites.isEmpty
+                      ? _buildEmptyState()
+                      : ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: _sites.length,
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        itemBuilder: (context, index) {
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: GestureDetector(
+                              onTap: () {
+                                // Navigate to detail screen, preserving our state
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder:
+                                        (context) => HeritageSiteDetailScreen(
+                                          site: _sites[index],
+                                        ),
+                                  ),
+                                );
+                              },
+                              child: HeritageSiteCard(
+                                site: _sites[index],
+                                userLocation: _userLocation,
+                                showDistance: true,
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                      child: HeritageSiteCard(
-                        site: _sites[index],
-                        userLocation: _userLocation,
-                        showDistance: true,
+                          );
+                        },
                       ),
-                    ),
-                  );
-                },
-              ),
             ),
           ],
         ),
@@ -614,11 +633,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
                 ),
               ),
               SizedBox(width: 8),
-              Icon(
-                Icons.swipe,
-                size: 18,
-                color: HeritageTheme.textMedium,
-              ),
+              Icon(Icons.swipe, size: 18, color: HeritageTheme.textMedium),
               Expanded(
                 child: Text(
                   _getLocalizedString('swipe_to_see_more'),
@@ -648,8 +663,11 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
                   _buildSiteTypeChip('temple', 'temples', Icons.temple_hindu),
                   _buildSiteTypeChip('mosque', 'mosques', Icons.mosque),
                   _buildSiteTypeChip('church', 'churches', Icons.church),
-                  _buildSiteTypeChip('fort', 'forts', Icons.domain),
-                  _buildSiteTypeChip('palace', 'palaces', Icons.account_balance),
+                  _buildSiteTypeChip(
+                    'monument',
+                    'monuments',
+                    Icons.castle,
+                  ),
                 ],
               ),
 
@@ -689,9 +707,10 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
   // Updated site type chip with more visual emphasis
   Widget _buildSiteTypeChip(String type, String labelKey, IconData icon) {
     final isSelected = _selectedSiteType == type;
-    final color = type == 'all'
-        ? HeritageTheme.primary
-        : HeritageTheme.getSiteColor(type);
+    final color =
+        type == 'all'
+            ? HeritageTheme.primary
+            : HeritageTheme.getSiteColor(type);
 
     return Padding(
       padding: const EdgeInsets.only(right: 12.0),
@@ -743,33 +762,34 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _viewMode == ViewMode.nearby
-                  ? ElevatedButton.icon(
-                onPressed: _loadAllSites, // Reset to all sites
-                icon: const Icon(Icons.clear),
-                label: Text(_getLocalizedString('show_all')),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: HeritageTheme.info,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              )
-                  : ElevatedButton.icon(
-                onPressed: _loadNearbySites,
-                icon: const Icon(Icons.near_me),
-                label: Text(_getLocalizedString('near_me')),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: HeritageTheme.success,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
+              child:
+                  _viewMode == ViewMode.nearby
+                      ? ElevatedButton.icon(
+                        onPressed: _loadAllSites, // Reset to all sites
+                        icon: const Icon(Icons.clear),
+                        label: Text(_getLocalizedString('show_all')),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: HeritageTheme.info,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      )
+                      : ElevatedButton.icon(
+                        onPressed: _loadNearbySites,
+                        icon: const Icon(Icons.near_me),
+                        label: Text(_getLocalizedString('near_me')),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: HeritageTheme.success,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
             ),
           ],
         ),

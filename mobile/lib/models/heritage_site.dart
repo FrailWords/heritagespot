@@ -3,8 +3,7 @@ import '../utils/strings.dart';
 class HeritageSite {
   final String id;
   final String name;
-  final String
-  type; // Added type field: "temple", "mosque", "church", "fort", etc.
+  final String type; // "temple", "mosque", "church", "monument", etc.
   final Location location;
   final History history;
   final Architecture architecture;
@@ -41,33 +40,33 @@ class HeritageSite {
       history: History.fromJson(json['history'] ?? {}),
       architecture: Architecture.fromJson(json['architecture'] ?? {}),
       deities:
-          json['deities'] != null
-              ? (json['deities'] as List).map((d) => Deity.fromJson(d)).toList()
-              : [],
+      json['deities'] != null
+          ? (json['deities'] as List).map((d) => Deity.fromJson(d)).toList()
+          : [],
       saints:
-          json['saints'] != null
-              ? (json['saints'] as List).map((s) => Saint.fromJson(s)).toList()
-              : [],
+      json['saints'] != null
+          ? (json['saints'] as List).map((s) => Saint.fromJson(s)).toList()
+          : [],
       historicalFigures:
-          json['historical_figures'] != null
-              ? (json['historical_figures'] as List)
-                  .map((h) => HistoricalFigure.fromJson(h))
-                  .toList()
-              : [],
+      json['historical_figures'] != null
+          ? (json['historical_figures'] as List)
+          .map((h) => HistoricalFigure.fromJson(h))
+          .toList()
+          : [],
       visitingInfo: VisitingInfo.fromJson(json['visiting_info'] ?? {}),
       significance: Significance.fromJson(json['significance'] ?? {}),
       festivals:
-          json['festivals'] != null
-              ? (json['festivals'] as List)
-                  .map((f) => Festival.fromJson(f))
-                  .toList()
-              : [],
+      json['festivals'] != null
+          ? (json['festivals'] as List)
+          .map((f) => Festival.fromJson(f))
+          .toList()
+          : [],
       commonQueries:
-          json['common_queries'] != null
-              ? (json['common_queries'] as List)
-                  .map((q) => CommonQuery.fromJson(q))
-                  .toList()
-              : [],
+      json['common_queries'] != null
+          ? (json['common_queries'] as List)
+          .map((q) => CommonQuery.fromJson(q))
+          .toList()
+          : [],
     );
   }
 
@@ -85,11 +84,8 @@ class HeritageSite {
   // Helper method to check if site is a church
   bool get isChurch => type == 'church';
 
-  // Helper method to check if site is a historical fort
-  bool get isFort => type == 'fort';
-
-  // Helper method to check if site is a palace
-  bool get isPalace => type == 'palace';
+  // Helper method to check if site is a monument (includes forts, palaces, etc.)
+  bool get isMonument => type == 'monument';
 }
 
 class Location {

@@ -106,10 +106,9 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
     }
   }
 
-  // Update the counts of each site type
   Future<void> _updateSiteTypeCounts() async {
     try {
-      // Never pass the site type filter - we want the true counts regardless of filter
+      // Get counts for all site types
       final counts = await _heritageSiteService.getSiteTypeCounts(
         regionId: _selectedRegionId,
         stateId: _selectedStateId,
@@ -337,19 +336,13 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
             _siteTypeCounts['church'] == 0,
           ),
           _buildSiteTypeChip(
-            'fort',
-            'forts',
-            Icons.domain,
-            _siteTypeCounts['fort'] ?? 0,
-            _siteTypeCounts['fort'] == 0,
+            'monument',
+            'monuments',
+            Icons.castle,
+            _siteTypeCounts['monument'] ?? 0,
+            _siteTypeCounts['monument'] == 0,
           ),
-          _buildSiteTypeChip(
-            'palace',
-            'palaces',
-            Icons.account_balance,
-            _siteTypeCounts['palace'] ?? 0,
-            _siteTypeCounts['palace'] == 0,
-          ),
+          // Removed separate fort and palace filters
         ],
       ),
     );

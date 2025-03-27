@@ -16,65 +16,13 @@ class SplashScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // Language characters as decorative elements - now with more languages
-          Positioned(
-            top: 80,
-            left: 40,
-            child: LanguageCharacter('அ', Colors.amber.shade300),
-          ),
-          Positioned(
-            top: 60,
-            right: 60,
-            child: LanguageCharacter('अ', Colors.orange.shade200),
-          ),
-          Positioned(
-            bottom: 100,
-            left: 60,
-            child: LanguageCharacter('ಕ', Colors.brown.shade200),
-          ),
-          Positioned(
-            bottom: 120,
-            right: 40,
-            child: LanguageCharacter('మ', Colors.amber.shade100),
-          ),
-          Positioned(
-            top: MediaQuery.of(context).size.height * 0.4,
-            left: 30,
-            child: LanguageCharacter('A', Colors.orange.shade100),
-          ),
-          Positioned(
-            bottom: 220,
-            right: 50,
-            child: LanguageCharacter('മ', Colors.brown.shade100),
-          ),
-          Positioned(
-            top: MediaQuery.of(context).size.height * 0.3,
-            right: 40,
-            child: LanguageCharacter('म', Colors.purple.shade100),
-          ),
-          Positioned(
-            bottom: 160,
-            left: 120,
-            child: LanguageCharacter('ব', Colors.green.shade100),
-          ),
-          Positioned(
-            top: 140,
-            left: 100,
-            child: LanguageCharacter('ગ', Colors.blue.shade100),
-          ),
-          Positioned(
-            top: 200,
-            left: 200,
-            child: LanguageCharacter('ا', Colors.purple.shade100),
-          ),
-
           // Main content
           Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                // Your app icon
-                Image.asset('assets/icon/icon.png', width: 120, height: 120),
+                // Replacing SVG with PNG Icon
+                Image.asset('assets/icon/icon.png', width: 160, height: 160),
                 SizedBox(height: 24),
                 // App name
                 Text(
@@ -123,7 +71,7 @@ class SplashScreen extends StatelessWidget {
                       ),
                       SizedBox(width: 8),
                       Text(
-                        'Covering all regions of India', // Added this line
+                        'Covering all regions of India',
                         style: TextStyle(
                           fontSize: 14,
                           color: Color(0xFF9b6a4f),
@@ -169,33 +117,6 @@ class SplashScreen extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// Custom widget for language characters
-class LanguageCharacter extends StatelessWidget {
-  final String character;
-  final Color backgroundColor;
-
-  LanguageCharacter(this.character, this.backgroundColor);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 50,
-      height: 50,
-      decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
-      child: Center(
-        child: Text(
-          character,
-          style: TextStyle(
-            fontSize: 24,
-            color: Color(0xFF8f5a3e),
-            fontWeight: FontWeight.bold,
-          ),
-        ),
       ),
     );
   }

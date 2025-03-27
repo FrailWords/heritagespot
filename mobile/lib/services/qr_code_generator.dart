@@ -7,9 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:heritage_spot/models/heritage_site.dart';
 import 'package:heritage_spot/services/deep_link_manager.dart';
+import 'package:heritage_spot/utils/strings.dart'; // Import strings utility
 import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart'; // Import provider
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import '../providers/language_provider.dart'; // Import language provider
 
 class QRCodeGenerator {
   static final QRCodeGenerator _instance = QRCodeGenerator._internal();
@@ -17,6 +20,13 @@ class QRCodeGenerator {
   factory QRCodeGenerator() => _instance;
 
   QRCodeGenerator._internal();
+
+  // Helper method to get localized strings
+  String _getLocalizedString(BuildContext context, String key) {
+    final languageProvider = Provider.of<LanguageProvider>(context, listen: false);
+    final languageCode = languageProvider.currentLanguage?.code ?? 'eng_Latn';
+    return AppStrings.get(key, languageCode);
+  }
 
   // Generate QR code widget for a heritage site
   Widget generateQRCode(HeritageSite heritageSite, {double size = 200.0}) {
@@ -78,13 +88,18 @@ class QRCodeGenerator {
 
   // Save QR code as image and share it
   Future<void> shareQRCode(
-    HeritageSite heritageSite,
-    BuildContext context,
-  ) async {
-    try {
-      // Create a key to capture the QR code
-      final qrKey = GlobalKey();
+      HeritageSite heritageSite,
+      BuildContext context,
+      ) async {
+    // Cache required values from context before async operations
+    final scanText = _getLocalizedString(context, 'scan_qr_details');
+    final errorSharingText = _getLocalizedString(context, 'error_sharing_qr');
 
+    // Create a key to capture the QR code
+    final qrKey = GlobalKey();
+    OverlayEntry? overlayEntry;
+
+    try {
       // Create temporary widget containing the QR code with heritage site information
       final qrCodeWidget = RepaintBoundary(
         key: qrKey,
@@ -103,14 +118,24 @@ class QRCodeGenerator {
                   heritageSite.name,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
+                  // Limit to two lines and add overflow ellipsis
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 SizedBox(height: 16),
                 generateQRCode(heritageSite, size: 200),
                 SizedBox(height: 16),
-                Text(
-                  "Scan to view heritage site details in HeritageSpot app",
-                  style: TextStyle(fontSize: 14, color: Colors.grey[700]),
-                  textAlign: TextAlign.center,
+                Container(
+                  // Fixed height container to prevent overflow
+                  constraints: BoxConstraints(maxHeight: 40),
+                  child: Text(
+                    scanText,
+                    style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                    textAlign: TextAlign.center,
+                    // Limit to two lines and add overflow ellipsis
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -119,15 +144,19 @@ class QRCodeGenerator {
       );
 
       // Render QR code widget to a temporary overlay
-      final overlayEntry = OverlayEntry(
-        builder:
-            (context) => Positioned(
-              bottom: -10000, // Position offscreen
-              left: 0,
-              child: SizedBox(width: 300, child: qrCodeWidget),
-            ),
+      overlayEntry = OverlayEntry(
+        builder: (context) => Positioned(
+          bottom: -10000, // Position offscreen
+          left: 0,
+          child: SizedBox(
+            width: 320, // Increase the width a bit to accommodate more text
+            child: qrCodeWidget,
+          ),
+        ),
       );
 
+      // Check if context is still valid
+      if (!context.mounted) return;
       Overlay.of(context).insert(overlayEntry);
 
       // Add delay to ensure widget is rendered
@@ -135,7 +164,7 @@ class QRCodeGenerator {
 
       // Capture the rendered widget
       RenderRepaintBoundary boundary =
-          qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
       ui.Image image = await boundary.toImage(pixelRatio: 5.0);
       ByteData? byteData = await image.toByteData(
         format: ui.ImageByteFormat.png,
@@ -143,6 +172,7 @@ class QRCodeGenerator {
 
       // Remove temporary overlay
       overlayEntry.remove();
+      overlayEntry = null;
 
       if (byteData != null) {
         // Save image to temporary file
@@ -150,19 +180,27 @@ class QRCodeGenerator {
         final file = File('${tempDir.path}/${heritageSite.id}_qrcode.png');
         await file.writeAsBytes(byteData.buffer.asUint8List());
 
-        // Share the QR code image
+        // Share the QR code image with localized text
         await Share.shareXFiles(
           [XFile(file.path)],
-          text:
-              '${heritageSite.name} - Scan this QR code to view heritage site details in HeritageSpot app',
+          text: '${heritageSite.name} - $scanText',
           subject: heritageSite.name,
         );
       }
     } catch (e) {
       debugPrint("Error sharing QR code: $e");
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Error sharing QR code")));
+
+      // Remove overlay if it exists and an error occurred
+      overlayEntry?.remove();
+
+      // Check if the widget is still mounted before using the context
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorSharingText),
+          ),
+        );
+      }
     }
   }
 }

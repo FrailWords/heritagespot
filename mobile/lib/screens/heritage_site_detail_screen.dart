@@ -845,52 +845,57 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
   void _showQRCodeDialog(HeritageSite site, BuildContext context) {
     showDialog(
       context: context,
-      builder:
-          (context) => Dialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                site.name,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 16),
+              QRCodeGenerator().generateQRCode(site, size: 250),
+              SizedBox(height: 16),
+              Text(
+                _getLocalizedString('scan_to_view'),
+                style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 16),
+              // Fix the overflow by making the Row's children flexible
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Text(
-                    site.name,
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                    textAlign: TextAlign.center,
+                  Expanded( // Add Expanded here
+                    child: TextButton.icon(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Icon(Icons.close),
+                      label: Text(_getLocalizedString('close')),
+                    ),
                   ),
-                  SizedBox(height: 16),
-                  QRCodeGenerator().generateQRCode(site, size: 250),
-                  SizedBox(height: 16),
-                  Text(
-                    _getLocalizedString('scan_to_view'),
-                    style: TextStyle(fontSize: 14, color: Colors.grey[700]),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      TextButton.icon(
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: Icon(Icons.close),
-                        label: Text(_getLocalizedString('close')),
-                      ),
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                          QRCodeGenerator().shareQRCode(site, context);
-                        },
-                        icon: Icon(Icons.share),
-                        label: Text(_getLocalizedString('share_qr_code')),
-                      ),
-                    ],
+                  SizedBox(width: 8), // Add spacing between buttons
+                  Expanded( // Add Expanded here
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        QRCodeGenerator().shareQRCode(site, context);
+                      },
+                      icon: Icon(Icons.share),
+                      label: Text(_getLocalizedString('share_qr_code')),
+                    ),
                   ),
                 ],
               ),
-            ),
+            ],
           ),
+        ),
+      ),
     );
   }
 

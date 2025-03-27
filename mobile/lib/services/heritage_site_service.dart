@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -37,20 +38,45 @@ class HeritageSiteService {
   Future<Database> _initDatabase() async {
     try {
       String path = join(await getDatabasesPath(), 'heritage_guide.db');
+      final prefs = await SharedPreferences.getInstance();
+      final isFirstRun = prefs.getBool('first_app_run') ?? true;
+
+      // Only delete the database on first run (installation)
+      if (isFirstRun) {
+        if (await databaseExists(path)) {
+          await deleteDatabase(path);
+          if (kDebugMode) {
+            print('Existing database deleted for fresh installation');
+          }
+        }
+
+        // Set first run flag to false
+        await prefs.setBool('first_app_run', false);
+
+        if (kDebugMode) {
+          print('First run detected - database initialized');
+        }
+      }
+
+      // Open the database (will create if it doesn't exist)
       return await openDatabase(
         path,
-        version: 3,
+        version: 5,
         onCreate: _createDb,
         onUpgrade: _upgradeDb,
       );
     } catch (e) {
-      print('Database initialization error: $e');
-      // If database is readonly, delete it and try again
+      if (kDebugMode) {
+        print('Database initialization error: $e');
+      }
+      // Error handling remains in case of other issues
       if (e.toString().contains('SQLITE_READONLY_DBMOVED')) {
-        print('Attempting to recover from readonly database...');
+        if (kDebugMode) {
+          print('Attempting to recover from readonly database...');
+        }
         String path = join(await getDatabasesPath(), 'heritage_guide.db');
         await deleteDatabase(path);
-        return await openDatabase(path, version: 2, onCreate: _createDb);
+        return await openDatabase(path, version: 5, onCreate: _createDb);
       }
       rethrow;
     }
@@ -104,8 +130,12 @@ class HeritageSiteService {
   }
 
   Future<void> _upgradeDb(Database db, int oldVersion, int newVersion) async {
+    if (kDebugMode) {
+      print('Upgrading database from version $oldVersion to $newVersion');
+    }
+
     // Handle database migrations
-    if (oldVersion < 3) {
+    if (oldVersion < newVersion) {
       // Drop old table
       await db.execute('DROP TABLE IF EXISTS heritage_sites');
 
@@ -424,7 +454,6 @@ class HeritageSiteService {
     return null;
   }
 
-  // Safely load and process JSON file
   Future<Map<String, dynamic>?> _safelyLoadJsonFile(String path) async {
     try {
       final String jsonContent = await rootBundle.loadString(path);
@@ -439,10 +468,8 @@ class HeritageSiteService {
           inferredType = 'church';
         } else if (path.contains('/mosques/')) {
           inferredType = 'mosque';
-        } else if (path.contains('/forts/')) {
-          inferredType = 'fort';
-        } else if (path.contains('/palaces/')) {
-          inferredType = 'palace';
+        } else if (path.contains('/monuments/')) {
+          inferredType = 'monument';
         }
 
         print('Adding inferred type "$inferredType" to JSON data from path');
@@ -675,7 +702,7 @@ class HeritageSiteService {
             print('Processing state: ${state.name} in ${region.name}');
 
             // Process each site type
-            final siteTypes = ['temple', 'mosque', 'church', 'fort', 'palace'];
+            final siteTypes = ['temple', 'mosque', 'church', 'monument'];
 
             for (final siteType in siteTypes) {
               // For all site IDs in this state
@@ -817,8 +844,7 @@ class HeritageSiteService {
                 possibleSiteType == 'temples' ||
                 possibleSiteType == 'mosques' ||
                 possibleSiteType == 'churches' ||
-                possibleSiteType == 'forts' ||
-                possibleSiteType == 'palaces';
+                possibleSiteType == 'monuments';
 
             if (isSiteTypeDir && pathParts.length >= 7) {
               // Extract the site type without 's' at the end, with special handling for 'churches'
@@ -1002,8 +1028,7 @@ class HeritageSiteService {
         if (assetPath.contains('/temples/') ||
             assetPath.contains('/mosques/') ||
             assetPath.contains('/churches/') ||
-            assetPath.contains('/forts/') ||
-            assetPath.contains('/palaces/')) {
+            assetPath.contains('/monuments/')) {
           return true;
         }
       }
@@ -1025,8 +1050,7 @@ class HeritageSiteService {
           if (assetPath.contains('/temples/')) return 'temple';
           if (assetPath.contains('/mosques/')) return 'mosque';
           if (assetPath.contains('/churches/')) return 'church';
-          if (assetPath.contains('/forts/')) return 'fort';
-          if (assetPath.contains('/palaces/')) return 'palace';
+          if (assetPath.contains('/monuments/')) return 'monument';
         }
       }
       return null; // Can't determine
@@ -1038,7 +1062,7 @@ class HeritageSiteService {
 
   String _getPluralFormForSiteType(String siteType) {
     if (siteType == 'church') return 'churches';
-    return '${siteType}s'; // For temple, mosque, fort, palace
+    return '${siteType}s'; // For temple, mosque, monument
   }
 
   // Get counts of sites by type for a region or state
@@ -1056,8 +1080,7 @@ class HeritageSiteService {
       'temple': 0,
       'mosque': 0,
       'church': 0,
-      'fort': 0,
-      'palace': 0,
+      'monument': 0,
     };
 
     try {

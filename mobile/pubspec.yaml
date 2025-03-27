@@ -93,8 +93,200 @@ flutter:
     - assets/fonts/
     - assets/icon/
 
-    # South India - Individual site directories
-    # Tamil Nadu Temples
+    # Individual site directories
+    - assets/data/Central_India/chhattisgarh/monuments/bastar_tribal_heritage/
+    - assets/data/Central_India/chhattisgarh/monuments/bhoramdeo_temple_complex/
+    - assets/data/Central_India/chhattisgarh/monuments/sirpur_heritage_site/
+    - assets/data/Central_India/chhattisgarh/temples/bambleshwari_dongargarh/
+    - assets/data/Central_India/chhattisgarh/temples/bhoramdeo/
+    - assets/data/Central_India/chhattisgarh/temples/danteshwari_dantewada/
+    - assets/data/Central_India/chhattisgarh/temples/mahamaya_ratanpur/
+    - assets/data/Central_India/madhya_pradesh/monuments/asirgarh_fort_madhya_pradesh/
+    - assets/data/Central_India/madhya_pradesh/monuments/bhimbetka_rock_shelters/
+    - assets/data/Central_India/madhya_pradesh/monuments/gwalior_fort_madhya_pradesh/
+    - assets/data/Central_India/madhya_pradesh/monuments/jahangir_mahal_orchha/
+    - assets/data/Central_India/madhya_pradesh/monuments/jai_vilas_palace_gwalior/
+    - assets/data/Central_India/madhya_pradesh/monuments/khajuraho_monuments/
+    - assets/data/Central_India/madhya_pradesh/monuments/mandu_fort_madhya_pradesh/
+    - assets/data/Central_India/madhya_pradesh/monuments/orchha_monuments/
+    - assets/data/Central_India/madhya_pradesh/monuments/sanchi_stupa/
+    - assets/data/Central_India/madhya_pradesh/monuments/udayagiri_caves_vidisha/
+    - assets/data/Central_India/madhya_pradesh/mosques/jama_masjid_mandu/
+    - assets/data/Central_India/madhya_pradesh/mosques/taj_ul_masajid_bhopal/
+    - assets/data/Central_India/madhya_pradesh/temples/bhojeshwar_bhojpur/
+    - assets/data/Central_India/madhya_pradesh/temples/chaturbhuj_orchha/
+    - assets/data/Central_India/madhya_pradesh/temples/khajuraho_temples/
+    - assets/data/Central_India/madhya_pradesh/temples/mahakaleshwar_ujjain/
+    - assets/data/Central_India/madhya_pradesh/temples/omkareshwar_mandhata/
+    - assets/data/Central_India/madhya_pradesh/temples/pashupatinath_mandsaur/
+    - assets/data/Central_India/madhya_pradesh/temples/sasbahu_gwalior/
+    - assets/data/Central_India/madhya_pradesh/temples/yogini_jabalpur/
+    - assets/data/East_India/bihar/monuments/ashokan_pillar_vaishali_bihar/
+    - assets/data/East_India/bihar/monuments/kesaria_stupa_bihar/
+    - assets/data/East_India/bihar/monuments/nalanda_ruins/
+    - assets/data/East_India/bihar/monuments/rohtasgarh_fort_bihar/
+    - assets/data/East_India/bihar/monuments/vikramshila_ruins_bihar/
+    - assets/data/East_India/bihar/temples/mahabodhi_bodhgaya/
+    - assets/data/East_India/bihar/temples/mundeshwari_kaimur/
+    - assets/data/East_India/bihar/temples/vishnupad_gaya/
+    - assets/data/East_India/jharkhand/temples/baidyanath_deoghar/
+    - assets/data/East_India/odisha/monuments/dhauli_buddhist_complex_odisha/
+    - assets/data/East_India/odisha/monuments/konark_sun_temple/
+    - assets/data/East_India/odisha/monuments/udayagiri_khandagiri_caves_odisha/
+    - assets/data/East_India/odisha/temples/jagannath_puri/
+    - assets/data/East_India/odisha/temples/konark_sun_temple/
+    - assets/data/East_India/odisha/temples/lingaraja_bhubaneswar/
+    - assets/data/East_India/odisha/temples/mukteshwara_bhubaneswar/
+    - assets/data/East_India/odisha/temples/rajarani_bhubaneswar/
+    - assets/data/East_India/west_bengal/churches/stjohns_kolkata/
+    - assets/data/East_India/west_bengal/churches/stpauls_kolkata/
+    - assets/data/East_India/west_bengal/monuments/bishnupur_terracotta_temples/
+    - assets/data/East_India/west_bengal/monuments/cooch_behar_palace_bengal/
+    - assets/data/East_India/west_bengal/monuments/hazarduari_palace_murshidabad/
+    - assets/data/East_India/west_bengal/monuments/khana_mihirer_dhipi_west_bengal/
+    - assets/data/East_India/west_bengal/monuments/marble_palace_kolkata/
+    - assets/data/East_India/west_bengal/monuments/shantiniketan_heritage_west_bengal/
+    - assets/data/East_India/west_bengal/monuments/victoria_memorial_kolkata/
+    - assets/data/East_India/west_bengal/mosques/adina_mosque_pandua/
+    - assets/data/East_India/west_bengal/temples/belur_math_howrah/
+    - assets/data/East_India/west_bengal/temples/dakshineswar_kali_kolkata/
+    - assets/data/East_India/west_bengal/temples/iskcon_mayapur/
+    - assets/data/East_India/west_bengal/temples/kalighat_kolkata/
+    - assets/data/East_India/west_bengal/temples/taraknath_tarakeswar/
+    - assets/data/North_India/delhi/churches/sacredheart_delhi/
+    - assets/data/North_India/delhi/churches/stjames_delhi/
+    - assets/data/North_India/delhi/monuments/humayuns_tomb_delhi/
+    - assets/data/North_India/delhi/monuments/india_gate_delhi/
+    - assets/data/North_India/delhi/monuments/jantar_mantar_delhi/
+    - assets/data/North_India/delhi/monuments/lotus_temple_delhi/
+    - assets/data/North_India/delhi/monuments/qutub_minar_delhi/
+    - assets/data/North_India/delhi/monuments/red_fort_delhi/
+    - assets/data/North_India/delhi/mosques/jama_masjid_delhi/
+    - assets/data/North_India/delhi/temples/akshardham_delhi/
+    - assets/data/North_India/delhi/temples/birla_mandir_delhi/
+    - assets/data/North_India/delhi/temples/chattarpur_delhi/
+    - assets/data/North_India/delhi/temples/iskcon_delhi/
+    - assets/data/North_India/haryana/monuments/kalesar_heritage_site/
+    - assets/data/North_India/haryana/monuments/kurukshetra_brahma_sarovar/
+    - assets/data/North_India/haryana/temples/mansa_devi_panchkula/
+    - assets/data/North_India/haryana/temples/sheetla_mata_gurgaon/
+    - assets/data/North_India/himachal_pradesh/churches/christchurch_shimla/
+    - assets/data/North_India/himachal_pradesh/monuments/kangra_fort_himachal/
+    - assets/data/North_India/himachal_pradesh/monuments/kullu_manali_heritage_himachal/
+    - assets/data/North_India/himachal_pradesh/monuments/masroor_rock_temples_himachal/
+    - assets/data/North_India/himachal_pradesh/temples/hidimba_manali/
+    - assets/data/North_India/himachal_pradesh/temples/jakhoo_shimla/
+    - assets/data/North_India/himachal_pradesh/temples/jwala_ji/
+    - assets/data/North_India/himachal_pradesh/temples/naina_devi_bilaspur/
+    - assets/data/North_India/jammu_kashmir/temples/martand_kashmir/
+    - assets/data/North_India/jammu_kashmir/temples/raghunath_jammu/
+    - assets/data/North_India/jammu_kashmir/temples/vaishno_devi/
+    - assets/data/North_India/punjab/monuments/jallianwala_bagh_amritsar/
+    - assets/data/North_India/punjab/monuments/virasat_e_khalsa_anandpur_sahib/
+    - assets/data/North_India/punjab/temples/golden_temple_amritsar/
+    - assets/data/North_India/uttar_pradesh/churches/stjohns_meerut/
+    - assets/data/North_India/uttar_pradesh/monuments/agra_fort_uttar_pradesh/
+    - assets/data/North_India/uttar_pradesh/monuments/allahabad_fort/
+    - assets/data/North_India/uttar_pradesh/monuments/fatehpur_sikri/
+    - assets/data/North_India/uttar_pradesh/monuments/jhansi_fort_uttar_pradesh/
+    - assets/data/North_India/uttar_pradesh/monuments/kalinjar_fort_uttar_pradesh/
+    - assets/data/North_India/uttar_pradesh/monuments/sarnath_buddhist_complex/
+    - assets/data/North_India/uttar_pradesh/monuments/taj_mahal_agra/
+    - assets/data/North_India/uttar_pradesh/mosques/atala_masjid_jaunpur/
+    - assets/data/North_India/uttar_pradesh/mosques/bara_imambara_lucknow/
+    - assets/data/North_India/uttar_pradesh/mosques/jama_masjid_fatehpur_sikri/
+    - assets/data/North_India/uttar_pradesh/mosques/moti_masjid_agra/
+    - assets/data/North_India/uttar_pradesh/temples/banke_bihari_vrindavan/
+    - assets/data/North_India/uttar_pradesh/temples/iskcon_vrindavan/
+    - assets/data/North_India/uttar_pradesh/temples/kashi_vishwanath/
+    - assets/data/North_India/uttar_pradesh/temples/krishna_janmabhoomi/
+    - assets/data/North_India/uttar_pradesh/temples/vishwanath_bhu_varanasi/
+    - assets/data/North_India/uttarakhand/temples/badrinath_temple/
+    - assets/data/North_India/uttarakhand/temples/gangotri_uttarakhand/
+    - assets/data/North_India/uttarakhand/temples/kedarnath/
+    - assets/data/North_India/uttarakhand/temples/yamunotri_uttarkashi/
+    - assets/data/Northeast_India/arunachal_pradesh/monuments/ita_fort_itanagar/
+    - assets/data/Northeast_India/arunachal_pradesh/monuments/tawang_monastery/
+    - assets/data/Northeast_India/arunachal_pradesh/temples/malinithan_arunachal/
+    - assets/data/Northeast_India/assam/monuments/ahom_royal_monuments/
+    - assets/data/Northeast_India/assam/monuments/kareng_ghar_sivasagar/
+    - assets/data/Northeast_India/assam/monuments/madan_kamdev_temple_ruins/
+    - assets/data/Northeast_India/assam/monuments/sibsagar_monuments/
+    - assets/data/Northeast_India/assam/temples/kamakhya_temple/
+    - assets/data/Northeast_India/assam/temples/navagraha_guwahati/
+    - assets/data/Northeast_India/assam/temples/umananda_guwahati/
+    - assets/data/Northeast_India/meghalaya/churches/all_saints_cathedral_shillong/
+    - assets/data/Northeast_India/meghalaya/churches/mary_help_christians_cathedral_shillong/
+    - assets/data/Northeast_India/meghalaya/monuments/double_decker_living_root_bridge/
+    - assets/data/Northeast_India/meghalaya/monuments/nartiang_monoliths/
+    - assets/data/Northeast_India/nagaland/churches/mary_help_christians_cathedral_kohima/
+    - assets/data/Northeast_India/sikkim/monuments/pemayangtse_monastery/
+    - assets/data/Northeast_India/sikkim/monuments/rumtek_monastery/
+    - assets/data/Northeast_India/tripura/neermahal_water_palace/
+    - assets/data/Northeast_India/tripura/unakoti_rock_carvings/
+    - assets/data/South_India/andhra_pradesh/monuments/amaravati_stupa_andhra/
+    - assets/data/South_India/andhra_pradesh/monuments/chandragiri_fort_andhra_pradesh/
+    - assets/data/South_India/andhra_pradesh/temples/ahobilam_nandyal/
+    - assets/data/South_India/andhra_pradesh/temples/kanakadurga_vijayawada/
+    - assets/data/South_India/andhra_pradesh/temples/lepakshi_veerabhadra/
+    - assets/data/South_India/andhra_pradesh/temples/mallikarjuna_srisailam/
+    - assets/data/South_India/andhra_pradesh/temples/simhachalam/
+    - assets/data/South_India/andhra_pradesh/temples/tirupati_balaji/
+    - assets/data/South_India/andhra_pradesh/temples/yaganti_kurnool/
+    - assets/data/South_India/karnataka/churches/stmarys_bangalore/
+    - assets/data/South_India/karnataka/monuments/aihole_temple_complex/
+    - assets/data/South_India/karnataka/monuments/badami_caves/
+    - assets/data/South_India/karnataka/monuments/bangalore_palace_karnataka/
+    - assets/data/South_India/karnataka/monuments/belur_halebidu_temples_karnataka/
+    - assets/data/South_India/karnataka/monuments/gol_gumbaz_bijapur/
+    - assets/data/South_India/karnataka/monuments/hampi_ruins/
+    - assets/data/South_India/karnataka/monuments/mysore_palace_karnataka/
+    - assets/data/South_India/karnataka/monuments/pattadakal_monuments/
+    - assets/data/South_India/karnataka/mosques/jama_masjid_bijapur/
+    - assets/data/South_India/karnataka/temples/annapoorneshwari_horanadu/
+    - assets/data/South_India/karnataka/temples/bhutanatha_badami/
+    - assets/data/South_India/karnataka/temples/chamundeshwari_mysore/
+    - assets/data/South_India/karnataka/temples/chennakeshava_belur/
+    - assets/data/South_India/karnataka/temples/durga_temple_aihole/
+    - assets/data/South_India/karnataka/temples/gomateshwara_shravanabelagola/
+    - assets/data/South_India/karnataka/temples/mahabaleshwar_gokarna/
+    - assets/data/South_India/karnataka/temples/manjunatha_dharmasthala/
+    - assets/data/South_India/karnataka/temples/murudeshwara_murdeshwar/
+    - assets/data/South_India/karnataka/temples/sharadamba_sringeri/
+    - assets/data/South_India/karnataka/temples/sri_krishna_udupi/
+    - assets/data/South_India/karnataka/temples/veera_narayana_belavadi/
+    - assets/data/South_India/karnataka/temples/venkatramana_karkala/
+    - assets/data/South_India/karnataka/temples/virupaksha_hampi/
+    - assets/data/South_India/karnataka/temples/vittala_hampi/
+    - assets/data/South_India/kerala/churches/santacruz_kochi/
+    - assets/data/South_India/kerala/churches/stfrancis_kochi/
+    - assets/data/South_India/kerala/monuments/bekal_fort_kerala/
+    - assets/data/South_India/kerala/monuments/edakkal_caves_wayanad/
+    - assets/data/South_India/kerala/monuments/thalassery_fort_kerala/
+    - assets/data/South_India/kerala/mosques/beemapalli_mosque_thiruvananthapuram/
+    - assets/data/South_India/kerala/mosques/cheraman_juma_masjid_kodungallur/
+    - assets/data/South_India/kerala/mosques/malik_deenar_mosque_kasaragod/
+    - assets/data/South_India/kerala/temples/attukal_bhagavathy_trivandrum/
+    - assets/data/South_India/kerala/temples/bhagavathy_chottanikkara/
+    - assets/data/South_India/kerala/temples/guruvayur_krishna/
+    - assets/data/South_India/kerala/temples/mahadeva_ettumanoor/
+    - assets/data/South_India/kerala/temples/mookambika_kollur/
+    - assets/data/South_India/kerala/temples/padmanabhaswamy_trivandrum/
+    - assets/data/South_India/kerala/temples/parthasarathy_aranmula/
+    - assets/data/South_India/kerala/temples/sabarimala_ayyappa/
+    - assets/data/South_India/kerala/temples/sivagiri_varkala/
+    - assets/data/South_India/kerala/temples/thirunelli_wayanad/
+    - assets/data/South_India/kerala/temples/thiruvalla_temple/
+    - assets/data/South_India/kerala/temples/vadakkunnathan_thrissur/
+    - assets/data/South_India/kerala/temples/vaikom_mahadeva_temple/
+    - assets/data/South_India/tamil_nadu/churches/basilica_velankanni/
+    - assets/data/South_India/tamil_nadu/churches/santhome_chennai/
+    - assets/data/South_India/tamil_nadu/monuments/darasuram_temple_tamil_nadu/
+    - assets/data/South_India/tamil_nadu/monuments/great_living_chola_temples_tamil_nadu/
+    - assets/data/South_India/tamil_nadu/monuments/padmanabhapuram_palace_kerala/
+    - assets/data/South_India/tamil_nadu/monuments/thirumalai_nayakkar_madurai/
+    - assets/data/South_India/tamil_nadu/monuments/thiruvalluvar_statue_kanyakumari/
+    - assets/data/South_India/tamil_nadu/monuments/vellore_fort_tamil_nadu/
     - assets/data/South_India/tamil_nadu/temples/arunachaleswar_thiruvannamalai/
     - assets/data/South_India/tamil_nadu/temples/brihadisvara_thanjavur/
     - assets/data/South_India/tamil_nadu/temples/ekambareswarar_kanchipuram/
@@ -109,168 +301,32 @@ flutter:
     - assets/data/South_India/tamil_nadu/temples/melatur_shiva/
     - assets/data/South_India/tamil_nadu/temples/murugan_tiruchendur/
     - assets/data/South_India/tamil_nadu/temples/nataraja_chidambaram/
-    - assets/data/South_India/tamil_nadu/temples/ranganathaswamy_trichy/
     - assets/data/South_India/tamil_nadu/temples/ramanathaswamy_rameshwaram/
+    - assets/data/South_India/tamil_nadu/temples/ranganathaswamy_trichy/
     - assets/data/South_India/tamil_nadu/temples/sarangapani_kumbakonam/
     - assets/data/South_India/tamil_nadu/temples/shore_temple_mahabalipuram/
-
-    # Tamil Nadu Churches
-    - assets/data/South_India/tamil_nadu/churches/basilica_velankanni/
-    - assets/data/South_India/tamil_nadu/churches/santhome_chennai/
-
-    # Tamil Nadu Forts
-    - assets/data/South_India/tamil_nadu/forts/vellore_fort_tamil_nadu/
-
-    # Tamil Nadu Palaces
-    - assets/data/South_India/tamil_nadu/palaces/padmanabhapuram_palace_kerala/
-    - assets/data/South_India/tamil_nadu/palaces/thirumalai_nayakkar_madurai/
-
-    # Kerala Temples
-    - assets/data/South_India/kerala/temples/attukal_bhagavathy_trivandrum/
-    - assets/data/South_India/kerala/temples/bhagavathy_chottanikkara/
-    - assets/data/South_India/kerala/temples/guruvayur_krishna/
-    - assets/data/South_India/kerala/temples/mahadeva_ettumanoor/
-    - assets/data/South_India/kerala/temples/mookambika_kollur/
-    - assets/data/South_India/kerala/temples/padmanabhaswamy_trivandrum/
-    - assets/data/South_India/kerala/temples/parthasarathy_aranmula/
-    - assets/data/South_India/kerala/temples/sabarimala_ayyappa/
-    - assets/data/South_India/kerala/temples/sivagiri_varkala/
-    - assets/data/South_India/kerala/temples/thiruvalla_temple/
-    - assets/data/South_India/kerala/temples/thirunelli_wayanad/
-    - assets/data/South_India/kerala/temples/vadakkunnathan_thrissur/
-    - assets/data/South_India/kerala/temples/vaikom_mahadeva_temple/
-
-    # Kerala Mosques
-    - assets/data/South_India/kerala/mosques/beemapalli_mosque_thiruvananthapuram/
-    - assets/data/South_India/kerala/mosques/malik_deenar_mosque_kasaragod/
-    - assets/data/South_India/kerala/mosques/cheraman_juma_masjid_kodungallur/
-
-    # Kerala Churches
-    - assets/data/South_India/kerala/churches/santacruz_kochi/
-    - assets/data/South_India/kerala/churches/stfrancis_kochi/
-
-    # Kerala Forts
-    - assets/data/South_India/kerala/forts/bekal_fort_kerala/
-
-    # Karnataka Temples
-    - assets/data/South_India/karnataka/temples/annapoorneshwari_horanadu/
-    - assets/data/South_India/karnataka/temples/bhutanatha_badami/
-    - assets/data/South_India/karnataka/temples/chamundeshwari_mysore/
-    - assets/data/South_India/karnataka/temples/chennakeshava_belur/
-    - assets/data/South_India/karnataka/temples/durga_temple_aihole/
-    - assets/data/South_India/karnataka/temples/gomateshwara_shravanabelagola/
-    - assets/data/South_India/karnataka/temples/manjunatha_dharmasthala/
-    - assets/data/South_India/karnataka/temples/murudeshwara_murdeshwar/
-    - assets/data/South_India/karnataka/temples/sharadamba_sringeri/
-    - assets/data/South_India/karnataka/temples/sri_krishna_udupi/
-    - assets/data/South_India/karnataka/temples/veera_narayana_belavadi/
-    - assets/data/South_India/karnataka/temples/venkatramana_karkala/
-    - assets/data/South_India/karnataka/temples/virupaksha_hampi/
-    - assets/data/South_India/karnataka/temples/vittala_hampi/
-
-    # Karnataka Mosques
-    - assets/data/South_India/karnataka/mosques/jama_masjid_bijapur/
-
-    # Karnataka Churches
-    - assets/data/South_India/karnataka/churches/stmarys_bangalore/
-
-    # Karnataka Palaces
-    - assets/data/South_India/karnataka/palaces/bangalore_palace_karnataka/
-    - assets/data/South_India/karnataka/palaces/mysore_palace_karnataka/
-
-    # Andhra Pradesh Temples
-    - assets/data/South_India/andhra_pradesh/temples/ahobilam_nandyal/
-    - assets/data/South_India/andhra_pradesh/temples/kanakadurga_vijayawada/
-    - assets/data/South_India/andhra_pradesh/temples/lepakshi_veerabhadra/
-    - assets/data/South_India/andhra_pradesh/temples/mallikarjuna_srisailam/
-    - assets/data/South_India/andhra_pradesh/temples/simhachalam/
-    - assets/data/South_India/andhra_pradesh/temples/tirupati_balaji/
-    - assets/data/South_India/andhra_pradesh/temples/yaganti_kurnool/
-
-    # Andhra Pradesh Forts
-    - assets/data/South_India/andhra_pradesh/forts/chandragiri_fort_andhra_pradesh/
-
-    # Telangana Temples
+    - assets/data/South_India/telangana/churches/medak_cathedral_telangana/
+    - assets/data/South_India/telangana/monuments/charminar_hyderabad/
+    - assets/data/South_India/telangana/monuments/chowmahalla_palace_hyderabad/
+    - assets/data/South_India/telangana/monuments/golconda_fort_telangana/
+    - assets/data/South_India/telangana/monuments/warangal_fort_telangana/
+    - assets/data/South_India/telangana/mosques/makkah_masjid_hyderabad/
     - assets/data/South_India/telangana/temples/rama_bhadrachalam/
     - assets/data/South_India/telangana/temples/ramappa_warangal/
     - assets/data/South_India/telangana/temples/thousand_pillar_warangal/
-
-    # Telangana Mosques
-    - assets/data/South_India/telangana/mosques/makkah_masjid_hyderabad/
-
-    # Telangana Churches
-    - assets/data/South_India/telangana/churches/medak_cathedral_telangana/
-
-    # Telangana Forts
-    - assets/data/South_India/telangana/forts/golconda_fort_telangana/
-
-    # Telangana Palaces
-    - assets/data/South_India/telangana/palaces/chowmahalla_palace_hyderabad/
-
-    # North India - Individual site directories
-    # Uttar Pradesh Temples
-    - assets/data/North_India/uttar_pradesh/temples/banke_bihari_vrindavan/
-    - assets/data/North_India/uttar_pradesh/temples/iskcon_vrindavan/
-    - assets/data/North_India/uttar_pradesh/temples/kashi_vishwanath/
-    - assets/data/North_India/uttar_pradesh/temples/krishna_janmabhoomi/
-    - assets/data/North_India/uttar_pradesh/temples/vishwanath_bhu_varanasi/
-
-    # Uttar Pradesh Mosques
-    - assets/data/North_India/uttar_pradesh/mosques/jama_masjid_fatehpur_sikri/
-    - assets/data/North_India/uttar_pradesh/mosques/moti_masjid_agra/
-    - assets/data/North_India/uttar_pradesh/mosques/atala_masjid_jaunpur/
-    - assets/data/North_India/uttar_pradesh/mosques/bara_imambara_lucknow/
-
-    # Uttar Pradesh Churches
-    - assets/data/North_India/uttar_pradesh/churches/stjohns_meerut/
-
-    # Uttar Pradesh Forts
-    - assets/data/North_India/uttar_pradesh/forts/agra_fort_uttar_pradesh/
-    - assets/data/North_India/uttar_pradesh/forts/jhansi_fort_uttar_pradesh/
-    - assets/data/North_India/uttar_pradesh/forts/kalinjar_fort_uttar_pradesh/
-
-    # Uttarakhand Temples
-    - assets/data/North_India/uttarakhand/temples/badrinath_temple/
-    - assets/data/North_India/uttarakhand/temples/gangotri_uttarakhand/
-    - assets/data/North_India/uttarakhand/temples/kedarnath/
-    - assets/data/North_India/uttarakhand/temples/yamunotri_uttarkashi/
-
-    # Delhi Temples
-    - assets/data/North_India/delhi/temples/akshardham_delhi/
-    - assets/data/North_India/delhi/temples/birla_mandir_delhi/
-    - assets/data/North_India/delhi/temples/chattarpur_delhi/
-    - assets/data/North_India/delhi/temples/iskcon_delhi/
-
-    # Delhi Mosques
-    - assets/data/North_India/delhi/mosques/jama_masjid_delhi/
-
-    # Delhi Churches
-    - assets/data/North_India/delhi/churches/sacredheart_delhi/
-    - assets/data/North_India/delhi/churches/stjames_delhi/
-
-    # Delhi Palaces
-    - assets/data/North_India/delhi/palaces/red_fort_delhi/
-
-    # Haryana Temples
-    - assets/data/North_India/haryana/temples/mansa_devi_panchkula/
-    - assets/data/North_India/haryana/temples/sheetla_mata_gurgaon/
-
-    # Jammu & Kashmir Temples
-    - assets/data/North_India/jammu_kashmir/temples/martand_kashmir/
-    - assets/data/North_India/jammu_kashmir/temples/raghunath_jammu/
-    - assets/data/North_India/jammu_kashmir/temples/vaishno_devi/
-
-    # Himachal Pradesh Temples
-    - assets/data/North_India/himachal_pradesh/temples/hidimba_manali/
-    - assets/data/North_India/himachal_pradesh/temples/jakhoo_shimla/
-    - assets/data/North_India/himachal_pradesh/temples/jwala_ji/
-    - assets/data/North_India/himachal_pradesh/temples/naina_devi_bilaspur/
-
-    # Himachal Pradesh Churches
-    - assets/data/North_India/himachal_pradesh/churches/christchurch_shimla/
-
-    # West India - Individual site directories
-    # Gujarat Temples
+    - assets/data/West_India/goa/churches/basilica_bom_jesus_goa/
+    - assets/data/West_India/goa/churches/secathedral_goa/
+    - assets/data/West_India/goa/churches/st_francis_assisi_goa/
+    - assets/data/West_India/goa/temples/mahadeva_tambdi_surla/
+    - assets/data/West_India/gujarat/monuments/champaner_pavagadh_gujarat/
+    - assets/data/West_India/gujarat/monuments/dholavira_harappan_gujarat/
+    - assets/data/West_India/gujarat/monuments/laxmi_vilas_palace_vadodara/
+    - assets/data/West_India/gujarat/monuments/lothal_harappan_gujarat/
+    - assets/data/West_India/gujarat/monuments/modhera_sun_temple/
+    - assets/data/West_India/gujarat/monuments/rani_ki_vav_patan/
+    - assets/data/West_India/gujarat/mosques/jama_masjid_ahmedabad/
+    - assets/data/West_India/gujarat/mosques/jama_masjid_champaner/
+    - assets/data/West_India/gujarat/mosques/sidi_saiyyed_mosque_ahmedabad/
     - assets/data/West_India/gujarat/temples/akshardham_gandhinagar/
     - assets/data/West_India/gujarat/temples/ambaji_gujarat/
     - assets/data/West_India/gujarat/temples/dwarkadheesh_dwarka/
@@ -279,16 +335,19 @@ flutter:
     - assets/data/West_India/gujarat/temples/ranchhodrai_dakor/
     - assets/data/West_India/gujarat/temples/somnath_temple/
     - assets/data/West_India/gujarat/temples/swaminarayan_bhuj/
-
-    # Gujarat Mosques
-    - assets/data/West_India/gujarat/mosques/jama_masjid_ahmedabad/
-    - assets/data/West_India/gujarat/mosques/jama_masjid_champaner/
-    - assets/data/West_India/gujarat/mosques/sidi_saiyyed_mosque_ahmedabad/
-
-    # Gujarat Palaces
-    - assets/data/West_India/gujarat/palaces/laxmi_vilas_palace_vadodara/
-
-    # Maharashtra Temples
+    - assets/data/West_India/maharashtra/churches/mountmary_mumbai/
+    - assets/data/West_India/maharashtra/churches/stthomas_mumbai/
+    - assets/data/West_India/maharashtra/monuments/ajanta_caves/
+    - assets/data/West_India/maharashtra/monuments/bibi_ka_maqbara_aurangabad/
+    - assets/data/West_India/maharashtra/monuments/daulatabad_fort_maharashtra/
+    - assets/data/West_India/maharashtra/monuments/ellora_caves/
+    - assets/data/West_India/maharashtra/monuments/gateway_of_india_mumbai/
+    - assets/data/West_India/maharashtra/monuments/gawilghur_fort_maharashtra/
+    - assets/data/West_India/maharashtra/monuments/lohagad_fort_maharashtra/
+    - assets/data/West_India/maharashtra/monuments/murud_janjira_fort_maharashtra/
+    - assets/data/West_India/maharashtra/monuments/pratapgad_fort_maharashtra/
+    - assets/data/West_India/maharashtra/monuments/raigad_fort_maharashtra/
+    - assets/data/West_India/maharashtra/monuments/sindhudurg_fort_maharashtra/
     - assets/data/West_India/maharashtra/temples/bhimashankar_pune/
     - assets/data/West_India/maharashtra/temples/elephanta_caves_mumbai/
     - assets/data/West_India/maharashtra/temples/jyotiba_kolhapur/
@@ -299,21 +358,19 @@ flutter:
     - assets/data/West_India/maharashtra/temples/siddhivinayak_mumbai/
     - assets/data/West_India/maharashtra/temples/trimbakeshwar_nashik/
     - assets/data/West_India/maharashtra/temples/tulja_bhavani_tuljapur/
-
-    # Maharashtra Churches
-    - assets/data/West_India/maharashtra/churches/mountmary_mumbai/
-    - assets/data/West_India/maharashtra/churches/stthomas_mumbai/
-
-    # Maharashtra Forts
-    - assets/data/West_India/maharashtra/forts/daulatabad_fort_maharashtra/
-    - assets/data/West_India/maharashtra/forts/gawilghur_fort_maharashtra/
-    - assets/data/West_India/maharashtra/forts/lohagad_fort_maharashtra/
-    - assets/data/West_India/maharashtra/forts/murud_janjira_fort_maharashtra/
-    - assets/data/West_India/maharashtra/forts/pratapgad_fort_maharashtra/
-    - assets/data/West_India/maharashtra/forts/raigad_fort_maharashtra/
-    - assets/data/West_India/maharashtra/forts/sindhudurg_fort_maharashtra/
-
-    # Rajasthan Temples
+    - assets/data/West_India/rajasthan/monuments/amber_fort_jaipur/
+    - assets/data/West_India/rajasthan/monuments/amber_palace_jaipur/
+    - assets/data/West_India/rajasthan/monuments/chand_baori_stepwell_rajasthan/
+    - assets/data/West_India/rajasthan/monuments/chittorgarh_fort_rajasthan/
+    - assets/data/West_India/rajasthan/monuments/city_palace_jaipur/
+    - assets/data/West_India/rajasthan/monuments/hawa_mahal_jaipur/
+    - assets/data/West_India/rajasthan/monuments/jaisalmer_fort_rajasthan/
+    - assets/data/West_India/rajasthan/monuments/jantar_mantar_jaipur/
+    - assets/data/West_India/rajasthan/monuments/kumbhalgarh_fort_rajasthan/
+    - assets/data/West_India/rajasthan/monuments/lake_palace_udaipur/
+    - assets/data/West_India/rajasthan/monuments/mehrangarh_fort_jodhpur/
+    - assets/data/West_India/rajasthan/monuments/ranthambore_fort/
+    - assets/data/West_India/rajasthan/monuments/umaid_bhawan_jodhpur/
     - assets/data/West_India/rajasthan/temples/balaji_mehandipur/
     - assets/data/West_India/rajasthan/temples/brahma_pushkar/
     - assets/data/West_India/rajasthan/temples/dilwara_temples/
@@ -322,113 +379,201 @@ flutter:
     - assets/data/West_India/rajasthan/temples/karni_mata_deshnoke/
     - assets/data/West_India/rajasthan/temples/ranakpur_jain/
 
-    # Rajasthan Forts
-    - assets/data/West_India/rajasthan/forts/amber_fort_jaipur/
-    - assets/data/West_India/rajasthan/forts/chittorgarh_fort_rajasthan/
-    - assets/data/West_India/rajasthan/forts/jaisalmer_fort_rajasthan/
-    - assets/data/West_India/rajasthan/forts/mehrangarh_fort_jodhpur/
-
-    # Rajasthan Palaces
-    - assets/data/West_India/rajasthan/palaces/amber_palace_jaipur/
-    - assets/data/West_India/rajasthan/palaces/city_palace_jaipur/
-    - assets/data/West_India/rajasthan/palaces/hawa_mahal_jaipur/
-    - assets/data/West_India/rajasthan/palaces/lake_palace_udaipur/
-    - assets/data/West_India/rajasthan/palaces/umaid_bhawan_jodhpur/
-
-    # Goa Temples
-    - assets/data/West_India/goa/temples/mahadeva_tambdi_surla/
-
-    # Goa Churches
-    - assets/data/West_India/goa/churches/basilica_bom_jesus_goa/
-    - assets/data/West_India/goa/churches/secathedral_goa/
-    - assets/data/West_India/goa/churches/st_francis_assisi_goa/
-
-    # East India - Individual site directories
-    # Odisha Temples
-    - assets/data/East_India/odisha/temples/jagannath_puri/
-    - assets/data/East_India/odisha/temples/konark_sun_temple/
-    - assets/data/East_India/odisha/temples/lingaraja_bhubaneswar/
-    - assets/data/East_India/odisha/temples/mukteshwara_bhubaneswar/
-    - assets/data/East_India/odisha/temples/rajarani_bhubaneswar/
-
-    # West Bengal Temples
-    - assets/data/East_India/west_bengal/temples/belur_math_howrah/
-    - assets/data/East_India/west_bengal/temples/dakshineswar_kali_kolkata/
-    - assets/data/East_India/west_bengal/temples/iskcon_mayapur/
-    - assets/data/East_India/west_bengal/temples/kalighat_kolkata/
-    - assets/data/East_India/west_bengal/temples/taraknath_tarakeswar/
-
-    # West Bengal Mosques
-    - assets/data/East_India/west_bengal/mosques/adina_mosque_pandua/
-
-    # West Bengal Churches
-    - assets/data/East_India/west_bengal/churches/stjohns_kolkata/
-    - assets/data/East_India/west_bengal/churches/stpauls_kolkata/
-
-    # West Bengal Palaces
-    - assets/data/East_India/west_bengal/palaces/cooch_behar_palace_bengal/
-    - assets/data/East_India/west_bengal/palaces/hazarduari_palace_murshidabad/
-    - assets/data/East_India/west_bengal/palaces/marble_palace_kolkata/
-
-    # Bihar Temples
-    - assets/data/East_India/bihar/temples/mahabodhi_bodhgaya/
-    - assets/data/East_India/bihar/temples/mundeshwari_kaimur/
-    - assets/data/East_India/bihar/temples/vishnupad_gaya/
-
-    # Bihar Forts
-    - assets/data/East_India/bihar/forts/rohtasgarh_fort_bihar/
-
-    # Jharkhand Temples
-    - assets/data/East_India/jharkhand/temples/baidyanath_deoghar/
-
-    # Northeast India - Individual site directories
-    # Assam Temples
-    - assets/data/Northeast_India/assam/temples/kamakhya_temple/
-    - assets/data/Northeast_India/assam/temples/navagraha_guwahati/
-    - assets/data/Northeast_India/assam/temples/umananda_guwahati/
-
-    # Arunachal Pradesh Temples
-    - assets/data/Northeast_India/arunachal_pradesh/temples/malinithan_arunachal/
-
-    # Meghalaya Churches
-    - assets/data/Northeast_India/meghalaya/churches/all_saints_cathedral_shillong/
-    - assets/data/Northeast_India/meghalaya/churches/mary_help_christians_cathedral_shillong/
-
-    # Nagaland Churches
-    - assets/data/Northeast_India/nagaland/churches/mary_help_christians_cathedral_kohima/
-
-    # Central India - Individual site directories
-    # Madhya Pradesh Temples
-    - assets/data/Central_India/madhya_pradesh/temples/bhojeshwar_bhojpur/
-    - assets/data/Central_India/madhya_pradesh/temples/chaturbhuj_orchha/
-    - assets/data/Central_India/madhya_pradesh/temples/khajuraho_temples/
-    - assets/data/Central_India/madhya_pradesh/temples/mahakaleshwar_ujjain/
-    - assets/data/Central_India/madhya_pradesh/temples/omkareshwar_mandhata/
-    - assets/data/Central_India/madhya_pradesh/temples/pashupatinath_mandsaur/
-    - assets/data/Central_India/madhya_pradesh/temples/sasbahu_gwalior/
-    - assets/data/Central_India/madhya_pradesh/temples/yogini_jabalpur/
-
-    # Madhya Pradesh Mosques
-    - assets/data/Central_India/madhya_pradesh/mosques/jama_masjid_mandu/
-    - assets/data/Central_India/madhya_pradesh/mosques/taj_ul_masajid_bhopal/
-
-    # Madhya Pradesh Forts
-    - assets/data/Central_India/madhya_pradesh/forts/asirgarh_fort_madhya_pradesh/
-    - assets/data/Central_India/madhya_pradesh/forts/gwalior_fort_madhya_pradesh/
-    - assets/data/Central_India/madhya_pradesh/forts/mandu_fort_madhya_pradesh/
-
-    # Madhya Pradesh Palaces
-    - assets/data/Central_India/madhya_pradesh/palaces/jahangir_mahal_orchha/
-    - assets/data/Central_India/madhya_pradesh/palaces/jai_vilas_palace_gwalior/
-
-    # Chhattisgarh Temples
-    - assets/data/Central_India/chhattisgarh/temples/bambleshwari_dongargarh/
-    - assets/data/Central_India/chhattisgarh/temples/bhoramdeo/
-    - assets/data/Central_India/chhattisgarh/temples/danteshwari_dantewada/
-    - assets/data/Central_India/chhattisgarh/temples/mahamaya_ratanpur/
-
     # Images directories
     - assets/images/
+    - assets/images/bastar_tribal_heritage/
+    - assets/images/bhoramdeo_temple_complex/
+    - assets/images/sirpur_heritage_site/
+    - assets/images/bambleshwari_dongargarh/
+    - assets/images/bhoramdeo/
+    - assets/images/danteshwari_dantewada/
+    - assets/images/mahamaya_ratanpur/
+    - assets/images/asirgarh_fort_madhya_pradesh/
+    - assets/images/bhimbetka_rock_shelters/
+    - assets/images/gwalior_fort_madhya_pradesh/
+    - assets/images/jahangir_mahal_orchha/
+    - assets/images/jai_vilas_palace_gwalior/
+    - assets/images/khajuraho_monuments/
+    - assets/images/mandu_fort_madhya_pradesh/
+    - assets/images/orchha_monuments/
+    - assets/images/sanchi_stupa/
+    - assets/images/udayagiri_caves_vidisha/
+    - assets/images/jama_masjid_mandu/
+    - assets/images/taj_ul_masajid_bhopal/
+    - assets/images/bhojeshwar_bhojpur/
+    - assets/images/chaturbhuj_orchha/
+    - assets/images/khajuraho_temples/
+    - assets/images/mahakaleshwar_ujjain/
+    - assets/images/omkareshwar_mandhata/
+    - assets/images/pashupatinath_mandsaur/
+    - assets/images/sasbahu_gwalior/
+    - assets/images/yogini_jabalpur/
+    - assets/images/ashokan_pillar_vaishali_bihar/
+    - assets/images/kesaria_stupa_bihar/
+    - assets/images/nalanda_ruins/
+    - assets/images/rohtasgarh_fort_bihar/
+    - assets/images/vikramshila_ruins_bihar/
+    - assets/images/mahabodhi_bodhgaya/
+    - assets/images/mundeshwari_kaimur/
+    - assets/images/vishnupad_gaya/
+    - assets/images/baidyanath_deoghar/
+    - assets/images/dhauli_buddhist_complex_odisha/
+    - assets/images/konark_sun_temple/
+    - assets/images/udayagiri_khandagiri_caves_odisha/
+    - assets/images/jagannath_puri/
+    - assets/images/konark_sun_temple/
+    - assets/images/lingaraja_bhubaneswar/
+    - assets/images/mukteshwara_bhubaneswar/
+    - assets/images/rajarani_bhubaneswar/
+    - assets/images/stjohns_kolkata/
+    - assets/images/stpauls_kolkata/
+    - assets/images/bishnupur_terracotta_temples/
+    - assets/images/cooch_behar_palace_bengal/
+    - assets/images/hazarduari_palace_murshidabad/
+    - assets/images/khana_mihirer_dhipi_west_bengal/
+    - assets/images/marble_palace_kolkata/
+    - assets/images/shantiniketan_heritage_west_bengal/
+    - assets/images/victoria_memorial_kolkata/
+    - assets/images/adina_mosque_pandua/
+    - assets/images/belur_math_howrah/
+    - assets/images/dakshineswar_kali_kolkata/
+    - assets/images/iskcon_mayapur/
+    - assets/images/kalighat_kolkata/
+    - assets/images/taraknath_tarakeswar/
+    - assets/images/sacredheart_delhi/
+    - assets/images/stjames_delhi/
+    - assets/images/humayuns_tomb_delhi/
+    - assets/images/india_gate_delhi/
+    - assets/images/jantar_mantar_delhi/
+    - assets/images/lotus_temple_delhi/
+    - assets/images/qutub_minar_delhi/
+    - assets/images/red_fort_delhi/
+    - assets/images/jama_masjid_delhi/
+    - assets/images/akshardham_delhi/
+    - assets/images/birla_mandir_delhi/
+    - assets/images/chattarpur_delhi/
+    - assets/images/iskcon_delhi/
+    - assets/images/kalesar_heritage_site/
+    - assets/images/kurukshetra_brahma_sarovar/
+    - assets/images/mansa_devi_panchkula/
+    - assets/images/sheetla_mata_gurgaon/
+    - assets/images/christchurch_shimla/
+    - assets/images/kangra_fort_himachal/
+    - assets/images/kullu_manali_heritage_himachal/
+    - assets/images/masroor_rock_temples_himachal/
+    - assets/images/hidimba_manali/
+    - assets/images/jakhoo_shimla/
+    - assets/images/jwala_ji/
+    - assets/images/naina_devi_bilaspur/
+    - assets/images/martand_kashmir/
+    - assets/images/raghunath_jammu/
+    - assets/images/vaishno_devi/
+    - assets/images/jallianwala_bagh_amritsar/
+    - assets/images/virasat_e_khalsa_anandpur_sahib/
+    - assets/images/golden_temple_amritsar/
+    - assets/images/stjohns_meerut/
+    - assets/images/agra_fort_uttar_pradesh/
+    - assets/images/allahabad_fort/
+    - assets/images/fatehpur_sikri/
+    - assets/images/jhansi_fort_uttar_pradesh/
+    - assets/images/kalinjar_fort_uttar_pradesh/
+    - assets/images/sarnath_buddhist_complex/
+    - assets/images/taj_mahal_agra/
+    - assets/images/atala_masjid_jaunpur/
+    - assets/images/bara_imambara_lucknow/
+    - assets/images/jama_masjid_fatehpur_sikri/
+    - assets/images/moti_masjid_agra/
+    - assets/images/banke_bihari_vrindavan/
+    - assets/images/iskcon_vrindavan/
+    - assets/images/kashi_vishwanath/
+    - assets/images/krishna_janmabhoomi/
+    - assets/images/vishwanath_bhu_varanasi/
+    - assets/images/badrinath_temple/
+    - assets/images/gangotri_uttarakhand/
+    - assets/images/kedarnath/
+    - assets/images/yamunotri_uttarkashi/
+    - assets/images/ita_fort_itanagar/
+    - assets/images/tawang_monastery/
+    - assets/images/malinithan_arunachal/
+    - assets/images/ahom_royal_monuments/
+    - assets/images/kareng_ghar_sivasagar/
+    - assets/images/madan_kamdev_temple_ruins/
+    - assets/images/sibsagar_monuments/
+    - assets/images/kamakhya_temple/
+    - assets/images/navagraha_guwahati/
+    - assets/images/umananda_guwahati/
+    - assets/images/all_saints_cathedral_shillong/
+    - assets/images/mary_help_christians_cathedral_shillong/
+    - assets/images/double_decker_living_root_bridge/
+    - assets/images/nartiang_monoliths/
+    - assets/images/mary_help_christians_cathedral_kohima/
+    - assets/images/pemayangtse_monastery/
+    - assets/images/rumtek_monastery/
+    - assets/images/neermahal_water_palace/
+    - assets/images/unakoti_rock_carvings/
+    - assets/images/amaravati_stupa_andhra/
+    - assets/images/chandragiri_fort_andhra_pradesh/
+    - assets/images/ahobilam_nandyal/
+    - assets/images/kanakadurga_vijayawada/
+    - assets/images/lepakshi_veerabhadra/
+    - assets/images/mallikarjuna_srisailam/
+    - assets/images/simhachalam/
+    - assets/images/tirupati_balaji/
+    - assets/images/yaganti_kurnool/
+    - assets/images/stmarys_bangalore/
+    - assets/images/aihole_temple_complex/
+    - assets/images/badami_caves/
+    - assets/images/bangalore_palace_karnataka/
+    - assets/images/belur_halebidu_temples_karnataka/
+    - assets/images/gol_gumbaz_bijapur/
+    - assets/images/hampi_ruins/
+    - assets/images/mysore_palace_karnataka/
+    - assets/images/pattadakal_monuments/
+    - assets/images/jama_masjid_bijapur/
+    - assets/images/annapoorneshwari_horanadu/
+    - assets/images/bhutanatha_badami/
+    - assets/images/chamundeshwari_mysore/
+    - assets/images/chennakeshava_belur/
+    - assets/images/durga_temple_aihole/
+    - assets/images/gomateshwara_shravanabelagola/
+    - assets/images/mahabaleshwar_gokarna/
+    - assets/images/manjunatha_dharmasthala/
+    - assets/images/murudeshwara_murdeshwar/
+    - assets/images/sharadamba_sringeri/
+    - assets/images/sri_krishna_udupi/
+    - assets/images/veera_narayana_belavadi/
+    - assets/images/venkatramana_karkala/
+    - assets/images/virupaksha_hampi/
+    - assets/images/vittala_hampi/
+    - assets/images/santacruz_kochi/
+    - assets/images/stfrancis_kochi/
+    - assets/images/bekal_fort_kerala/
+    - assets/images/edakkal_caves_wayanad/
+    - assets/images/thalassery_fort_kerala/
+    - assets/images/beemapalli_mosque_thiruvananthapuram/
+    - assets/images/cheraman_juma_masjid_kodungallur/
+    - assets/images/malik_deenar_mosque_kasaragod/
+    - assets/images/attukal_bhagavathy_trivandrum/
+    - assets/images/bhagavathy_chottanikkara/
+    - assets/images/guruvayur_krishna/
+    - assets/images/mahadeva_ettumanoor/
+    - assets/images/mookambika_kollur/
+    - assets/images/padmanabhaswamy_trivandrum/
+    - assets/images/parthasarathy_aranmula/
+    - assets/images/sabarimala_ayyappa/
+    - assets/images/sivagiri_varkala/
+    - assets/images/thirunelli_wayanad/
+    - assets/images/thiruvalla_temple/
+    - assets/images/vadakkunnathan_thrissur/
+    - assets/images/vaikom_mahadeva_temple/
+    - assets/images/basilica_velankanni/
+    - assets/images/santhome_chennai/
+    - assets/images/darasuram_temple_tamil_nadu/
+    - assets/images/great_living_chola_temples_tamil_nadu/
+    - assets/images/padmanabhapuram_palace_kerala/
+    - assets/images/thirumalai_nayakkar_madurai/
+    - assets/images/thiruvalluvar_statue_kanyakumari/
+    - assets/images/vellore_fort_tamil_nadu/
     - assets/images/arunachaleswar_thiruvannamalai/
     - assets/images/brihadisvara_thanjavur/
     - assets/images/ekambareswarar_kanchipuram/
@@ -443,78 +588,32 @@ flutter:
     - assets/images/melatur_shiva/
     - assets/images/murugan_tiruchendur/
     - assets/images/nataraja_chidambaram/
-    - assets/images/ranganathaswamy_trichy/
     - assets/images/ramanathaswamy_rameshwaram/
+    - assets/images/ranganathaswamy_trichy/
     - assets/images/sarangapani_kumbakonam/
     - assets/images/shore_temple_mahabalipuram/
-    - assets/images/attukal_bhagavathy_trivandrum/
-    - assets/images/bhagavathy_chottanikkara/
-    - assets/images/guruvayur_krishna/
-    - assets/images/mahadeva_ettumanoor/
-    - assets/images/mookambika_kollur/
-    - assets/images/padmanabhaswamy_trivandrum/
-    - assets/images/parthasarathy_aranmula/
-    - assets/images/sabarimala_ayyappa/
-    - assets/images/sivagiri_varkala/
-    - assets/images/thiruvalla_temple/
-    - assets/images/thirunelli_wayanad/
-    - assets/images/vadakkunnathan_thrissur/
-    - assets/images/vaikom_mahadeva_temple/
-    - assets/images/beemapalli_mosque_thiruvananthapuram/
-    - assets/images/malik_deenar_mosque_kasaragod/
-    - assets/images/cheraman_juma_masjid_kodungallur/
-    - assets/images/annapoorneshwari_horanadu/
-    - assets/images/bhutanatha_badami/
-    - assets/images/chamundeshwari_mysore/
-    - assets/images/chennakeshava_belur/
-    - assets/images/durga_temple_aihole/
-    - assets/images/gomateshwara_shravanabelagola/
-    - assets/images/manjunatha_dharmasthala/
-    - assets/images/murudeshwara_murdeshwar/
-    - assets/images/sharadamba_sringeri/
-    - assets/images/sri_krishna_udupi/
-    - assets/images/veera_narayana_belavadi/
-    - assets/images/venkatramana_karkala/
-    - assets/images/virupaksha_hampi/
-    - assets/images/vittala_hampi/
-    - assets/images/jama_masjid_bijapur/
-    - assets/images/ahobilam_nandyal/
-    - assets/images/kanakadurga_vijayawada/
-    - assets/images/lepakshi_veerabhadra/
-    - assets/images/mallikarjuna_srisailam/
-    - assets/images/simhachalam/
-    - assets/images/tirupati_balaji/
-    - assets/images/yaganti_kurnool/
+    - assets/images/medak_cathedral_telangana/
+    - assets/images/charminar_hyderabad/
+    - assets/images/chowmahalla_palace_hyderabad/
+    - assets/images/golconda_fort_telangana/
+    - assets/images/warangal_fort_telangana/
+    - assets/images/makkah_masjid_hyderabad/
     - assets/images/rama_bhadrachalam/
     - assets/images/ramappa_warangal/
     - assets/images/thousand_pillar_warangal/
-    - assets/images/makkah_masjid_hyderabad/
-    - assets/images/banke_bihari_vrindavan/
-    - assets/images/iskcon_vrindavan/
-    - assets/images/kashi_vishwanath/
-    - assets/images/krishna_janmabhoomi/
-    - assets/images/vishwanath_bhu_varanasi/
-    - assets/images/jama_masjid_fatehpur_sikri/
-    - assets/images/moti_masjid_agra/
-    - assets/images/atala_masjid_jaunpur/
-    - assets/images/badrinath_temple/
-    - assets/images/gangotri_uttarakhand/
-    - assets/images/kedarnath/
-    - assets/images/yamunotri_uttarkashi/
-    - assets/images/akshardham_delhi/
-    - assets/images/birla_mandir_delhi/
-    - assets/images/chattarpur_delhi/
-    - assets/images/iskcon_delhi/
-    - assets/images/jama_masjid_delhi/
-    - assets/images/mansa_devi_panchkula/
-    - assets/images/sheetla_mata_gurgaon/
-    - assets/images/martand_kashmir/
-    - assets/images/raghunath_jammu/
-    - assets/images/vaishno_devi/
-    - assets/images/hidimba_manali/
-    - assets/images/jakhoo_shimla/
-    - assets/images/jwala_ji/
-    - assets/images/naina_devi_bilaspur/
+    - assets/images/basilica_bom_jesus_goa/
+    - assets/images/secathedral_goa/
+    - assets/images/st_francis_assisi_goa/
+    - assets/images/mahadeva_tambdi_surla/
+    - assets/images/champaner_pavagadh_gujarat/
+    - assets/images/dholavira_harappan_gujarat/
+    - assets/images/laxmi_vilas_palace_vadodara/
+    - assets/images/lothal_harappan_gujarat/
+    - assets/images/modhera_sun_temple/
+    - assets/images/rani_ki_vav_patan/
+    - assets/images/jama_masjid_ahmedabad/
+    - assets/images/jama_masjid_champaner/
+    - assets/images/sidi_saiyyed_mosque_ahmedabad/
     - assets/images/akshardham_gandhinagar/
     - assets/images/ambaji_gujarat/
     - assets/images/dwarkadheesh_dwarka/
@@ -523,6 +622,19 @@ flutter:
     - assets/images/ranchhodrai_dakor/
     - assets/images/somnath_temple/
     - assets/images/swaminarayan_bhuj/
+    - assets/images/mountmary_mumbai/
+    - assets/images/stthomas_mumbai/
+    - assets/images/ajanta_caves/
+    - assets/images/bibi_ka_maqbara_aurangabad/
+    - assets/images/daulatabad_fort_maharashtra/
+    - assets/images/ellora_caves/
+    - assets/images/gateway_of_india_mumbai/
+    - assets/images/gawilghur_fort_maharashtra/
+    - assets/images/lohagad_fort_maharashtra/
+    - assets/images/murud_janjira_fort_maharashtra/
+    - assets/images/pratapgad_fort_maharashtra/
+    - assets/images/raigad_fort_maharashtra/
+    - assets/images/sindhudurg_fort_maharashtra/
     - assets/images/bhimashankar_pune/
     - assets/images/elephanta_caves_mumbai/
     - assets/images/jyotiba_kolhapur/
@@ -533,6 +645,19 @@ flutter:
     - assets/images/siddhivinayak_mumbai/
     - assets/images/trimbakeshwar_nashik/
     - assets/images/tulja_bhavani_tuljapur/
+    - assets/images/amber_fort_jaipur/
+    - assets/images/amber_palace_jaipur/
+    - assets/images/chand_baori_stepwell_rajasthan/
+    - assets/images/chittorgarh_fort_rajasthan/
+    - assets/images/city_palace_jaipur/
+    - assets/images/hawa_mahal_jaipur/
+    - assets/images/jaisalmer_fort_rajasthan/
+    - assets/images/jantar_mantar_jaipur/
+    - assets/images/kumbhalgarh_fort_rajasthan/
+    - assets/images/lake_palace_udaipur/
+    - assets/images/mehrangarh_fort_jodhpur/
+    - assets/images/ranthambore_fort/
+    - assets/images/umaid_bhawan_jodhpur/
     - assets/images/balaji_mehandipur/
     - assets/images/brahma_pushkar/
     - assets/images/dilwara_temples/
@@ -540,104 +665,7 @@ flutter:
     - assets/images/govind_dev_ji_jaipur/
     - assets/images/karni_mata_deshnoke/
     - assets/images/ranakpur_jain/
-    - assets/images/jagannath_puri/
-    - assets/images/konark_sun_temple/
-    - assets/images/lingaraja_bhubaneswar/
-    - assets/images/mukteshwara_bhubaneswar/
-    - assets/images/rajarani_bhubaneswar/
-    - assets/images/belur_math_howrah/
-    - assets/images/dakshineswar_kali_kolkata/
-    - assets/images/iskcon_mayapur/
-    - assets/images/kalighat_kolkata/
-    - assets/images/taraknath_tarakeswar/
-    - assets/images/adina_mosque_pandua/
-    - assets/images/mahabodhi_bodhgaya/
-    - assets/images/mundeshwari_kaimur/
-    - assets/images/vishnupad_gaya/
-    - assets/images/baidyanath_deoghar/
-    - assets/images/kamakhya_temple/
-    - assets/images/navagraha_guwahati/
-    - assets/images/umananda_guwahati/
-    - assets/images/malinithan_arunachal/
-    - assets/images/bhojeshwar_bhojpur/
-    - assets/images/chaturbhuj_orchha/
-    - assets/images/khajuraho_temples/
-    - assets/images/mahakaleshwar_ujjain/
-    - assets/images/omkareshwar_mandhata/
-    - assets/images/pashupatinath_mandsaur/
-    - assets/images/sasbahu_gwalior/
-    - assets/images/yogini_jabalpur/
-    - assets/images/bambleshwari_dongargarh/
-    - assets/images/bhoramdeo/
-    - assets/images/danteshwari_dantewada/
-    - assets/images/mahamaya_ratanpur/
-    - assets/images/all_saints_cathedral_shillong/
-    - assets/images/mary_help_christians_cathedral_shillong/
-    - assets/images/bara_imambara_lucknow/
-    - assets/images/basilica_bom_jesus_goa/
-    - assets/images/basilica_velankanni/
-    - assets/images/christchurch_shimla/
-    - assets/images/jama_masjid_ahmedabad/
-    - assets/images/jama_masjid_champaner/
-    - assets/images/jama_masjid_mandu/
-    - assets/images/mary_help_christians_cathedral_kohima/
-    - assets/images/medak_cathedral_telangana/
-    - assets/images/mountmary_mumbai/
-    - assets/images/sacredheart_delhi/
-    - assets/images/santacruz_kochi/
-    - assets/images/santhome_chennai/
-    - assets/images/secathedral_goa/
-    - assets/images/sidi_saiyyed_mosque_ahmedabad/
-    - assets/images/stjames_delhi/
-    - assets/images/st_francis_assisi_goa/
-    - assets/images/stfrancis_kochi/
-    - assets/images/stjohns_kolkata/
-    - assets/images/stjohns_meerut/
-    - assets/images/stmarys_bangalore/
-    - assets/images/stpauls_kolkata/
-    - assets/images/stthomas_mumbai/
-    - assets/images/taj_ul_masajid_bhopal/
-    - assets/images/mahadeva_tambdi_surla/
-    - assets/images/mahabaleshwar_gokarna/
-    - assets/images/agra_fort_uttar_pradesh/
-    - assets/images/amber_fort_jaipur/
-    - assets/images/amber_palace_jaipur/
-    - assets/images/asirgarh_fort_madhya_pradesh/
-    - assets/images/bangalore_palace_karnataka/
-    - assets/images/bekal_fort_kerala/
-    - assets/images/chandragiri_fort_andhra_pradesh/
-    - assets/images/chittorgarh_fort_rajasthan/
-    - assets/images/chowmahalla_palace_hyderabad/
-    - assets/images/city_palace_jaipur/
-    - assets/images/cooch_behar_palace_bengal/
-    - assets/images/daulatabad_fort_maharashtra/
-    - assets/images/gawilghur_fort_maharashtra/
-    - assets/images/golconda_fort_telangana/
-    - assets/images/gwalior_fort_madhya_pradesh/
-    - assets/images/hawa_mahal_jaipur/
-    - assets/images/hazarduari_palace_murshidabad/
-    - assets/images/jahangir_mahal_orchha/
-    - assets/images/jai_vilas_palace_gwalior/
-    - assets/images/jaisalmer_fort_rajasthan/
-    - assets/images/jhansi_fort_uttar_pradesh/
-    - assets/images/kalinjar_fort_uttar_pradesh/
-    - assets/images/lake_palace_udaipur/
-    - assets/images/laxmi_vilas_palace_vadodara/
-    - assets/images/lohagad_fort_maharashtra/
-    - assets/images/mandu_fort_madhya_pradesh/
-    - assets/images/marble_palace_kolkata/
-    - assets/images/mehrangarh_fort_jodhpur/
-    - assets/images/murud_janjira_fort_maharashtra/
-    - assets/images/mysore_palace_karnataka/
-    - assets/images/padmanabhapuram_palace_kerala/
-    - assets/images/pratapgad_fort_maharashtra/
-    - assets/images/raigad_fort_maharashtra/
-    - assets/images/red_fort_delhi/
-    - assets/images/rohtasgarh_fort_bihar/
-    - assets/images/sindhudurg_fort_maharashtra/
-    - assets/images/thirumalai_nayakkar_madurai/
-    - assets/images/umaid_bhawan_jodhpur/
-    - assets/images/vellore_fort_tamil_nadu/
+
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

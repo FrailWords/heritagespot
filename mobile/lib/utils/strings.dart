@@ -135,6 +135,8 @@ class AppStrings {
       'novena': 'Novena',
       'not_specified': 'Not specified',
       'festival_season': 'Festival Season',
+      'scan_qr_details': 'Scan to view heritage site details in HeritageSpot app',
+      'error_sharing_qr': 'Error sharing QR code',
 
       // Site type strings
       'heritage_site': 'Heritage Site',
@@ -152,6 +154,8 @@ class AppStrings {
       'filter_by_type': 'Filter by Type',
       'try_different_filter': 'Try a different filter',
       'all': 'All',
+      'monument': 'Monument',
+      'monuments': 'Monuments',
 
       // For church/mosque specific content
       'saints': 'Saints',
@@ -339,6 +343,10 @@ class AppStrings {
       'novena': 'नोवेना',
       'not_specified': 'निर्दिष्ट नहीं',
       'festival_season': 'त्योहार का मौसम',
+      'monument': 'स्मारक',
+      'monuments': 'स्मारक',
+      'scan_qr_details': 'HeritageSpot ऐप में विरासत स्थल विवरण देखने के लिए स्कैन करें',
+      'error_sharing_qr': 'क्यूआर कोड साझा करने में त्रुटि',
 
       // Hindi state translations
       'state_tamil_nadu': 'तमिलनाडु',
@@ -519,6 +527,10 @@ class AppStrings {
       'novena': 'ನೊವೇನ',
       'not_specified': 'ನಿರ್ದಿಷ್ಟಪಡಿಸಲಾಗಿಲ್ಲ',
       'festival_season': 'ಹಬ್ಬದ ಋತು',
+      'monument': 'ಸ್ಮಾರಕ',
+      'monuments': 'ಸ್ಮಾರಕಗಳು',
+      'scan_qr_details': 'HeritageSpot ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ಪರಂಪರೆಯ ತಾಣದ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
+      'error_sharing_qr': 'QR ಕೋಡ್ ಹಂಚಿಕೊಳ್ಳುವಲ್ಲಿ ದೋಷ',
 
       // Kannada (kan_Knda) state translations
       'state_tamil_nadu': 'ತಮಿಳುನಾಡು',
@@ -699,6 +711,10 @@ class AppStrings {
       'novena': 'നൊവേന',
       'not_specified': 'വ്യക്തമാക്കിയിട്ടില്ല',
       'festival_season': 'ഉത്സവ സീസൺ',
+      'monument': 'സ്മാരകം',
+      'monuments': 'സ്മാരകങ്ങൾ',
+      'scan_qr_details': 'HeritageSpot ആപ്പിൽ പൈതൃക സ്ഥല വിശദാംശങ്ങൾ കാണാൻ സ്കാൻ ചെയ്യുക',
+      'error_sharing_qr': 'QR കോഡ് പങ്കിടുന്നതിൽ പിശക്',
 
       // Malayalam (mal_Mlym) state translations
       'state_tamil_nadu': 'തമിഴ്‌നാട്',
@@ -879,6 +895,10 @@ class AppStrings {
       'novena': 'நவநாள்',
       'not_specified': 'குறிப்பிடப்படவில்லை',
       'festival_season': 'திருவிழா காலம்',
+      'monument': 'நினைவுச்சின்னம்',
+      'monuments': 'நினைவுச்சின்னங்கள்',
+      'scan_qr_details': 'HeritageSpot செயலியில் பாரம்பரிய தள விவரங்களைக் காண ஸ்கேன் செய்யவும்',
+      'error_sharing_qr': 'QR குறியீட்டைப் பகிர்வதில் பிழை',
 
       // Tamil (tam_Taml) state translations
       'state_tamil_nadu': 'தமிழ்நாடு',
@@ -1058,6 +1078,10 @@ class AppStrings {
       'novena': 'నవేనా',
       'not_specified': 'పేర్కొనబడలేదు',
       'festival_season': 'పండుగ సీజన్',
+      'monument': 'స్మారక చిహ్నం',
+      'monuments': 'స్మారక చిహ్నాలు',
+      'scan_qr_details': 'HeritageSpot అప్లికేషన్‌లో వారసత్వ ప్రదేశం వివరాలను చూడటానికి స్కాన్ చేయండి',
+      'error_sharing_qr': 'QR కోడ్‌ని షేర్ చేయడంలో లోపం',
 
       // Telugu (tel_Telu) state translations
       'state_tamil_nadu': 'తమిళనాడు',
@@ -1238,6 +1262,10 @@ class AppStrings {
       'novena': 'नोवेना',
       'not_specified': 'निर्दिष्ट नाही',
       'festival_season': 'उत्सव हंगाम',
+      'monument': 'स्मारक',
+      'monuments': 'स्मारके',
+      'scan_qr_details': 'HeritageSpot अॅपमध्ये वारसा स्थळ तपशील पाहण्यासाठी स्कॅन करा',
+      'error_sharing_qr': 'QR कोड शेअर करताना त्रुटी',
 
       // Marathi (mar_Deva) state translations
       'state_tamil_nadu': 'तामिळनाडू',
@@ -1420,6 +1448,10 @@ class AppStrings {
       'novena': 'নবেনা',
       'not_specified': 'উল্লেখ করা হয়নি',
       'festival_season': 'উৎসব মৌসুম',
+      'monument': 'স্মৃতিসৌধ',
+      'monuments': 'স্মৃতিসৌধসমূহ',
+      'scan_qr_details': 'HeritageSpot অ্যাপে ঐতিহ্যবাহী স্থানের বিবরণ দেখতে স্ক্যান করুন',
+      'error_sharing_qr': 'QR কোড শেয়ার করতে সমস্যা',
 
       // Bengali (ben_Beng) state translations
       'state_tamil_nadu': 'তামিলনাড়ু',
@@ -1601,6 +1633,10 @@ class AppStrings {
       'novena': 'નોવેના',
       'not_specified': 'નિર્દિષ્ટ નથી',
       'festival_season': 'ઉત્સવ ઋતુ',
+      'monument': 'સ્મારક',
+      'monuments': 'સ્મારકો',
+      'scan_qr_details': 'HeritageSpot એપ્લિકેશનમાં વારસાગત સ્થળની વિગતો જોવા માટે સ્કેન કરો',
+      'error_sharing_qr': 'QR કોડ શેર કરવામાં ભૂલ',
 
       // Gujarati (guj_Gujr) state translations
       'state_tamil_nadu': 'તમિલનાડુ',
@@ -1772,6 +1808,10 @@ class AppStrings {
       'novena': 'نوینا',
       'not_specified': 'مخصوص نہیں',
       'festival_season': 'تہوار کا موسم',
+      'monument': 'یادگار',
+      'monuments': 'یادگاریں',
+      'scan_qr_details': 'HeritageSpot ایپ میں ورثے کی جگہ کی تفصیلات دیکھنے کے لیے اسکین کریں',
+      'error_sharing_qr': 'QR کوڈ شیئر کرنے میں خرابی',
 
       // Urdu state translations
       'state_tamil_nadu': 'تامل ناڈو',
