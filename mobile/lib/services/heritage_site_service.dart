@@ -35,6 +35,7 @@ class HeritageSiteService {
     return _database!;
   }
 
+  // Optimize the _initDatabase method to avoid unnecessary operations
   Future<Database> _initDatabase() async {
     try {
       String path = join(await getDatabasesPath(), 'heritage_guide.db');
@@ -69,7 +70,7 @@ class HeritageSiteService {
       if (kDebugMode) {
         print('Database initialization error: $e');
       }
-      // Error handling remains in case of other issues
+      // Error handling for database issues
       if (e.toString().contains('SQLITE_READONLY_DBMOVED')) {
         if (kDebugMode) {
           print('Attempting to recover from readonly database...');
@@ -516,44 +517,54 @@ class HeritageSiteService {
   }
 
   // Load heritage site data from JSON assets and save to database
+  // Load heritage site data from JSON assets and save to database
   Future<void> loadHeritageSiteDataFromAssets() async {
     try {
       final db = await database;
+      final prefs = await SharedPreferences.getInstance();
 
-      print("Checking if data is already loaded");
-      final count = Sqflite.firstIntValue(
-        await db.rawQuery('SELECT COUNT(*) FROM languages'),
-      );
-
-      if (count != null && count > 0) {
-        print('Languages already in database: $count');
-      } else {
-        print('Languages table empty, adding default languages');
-        for (final languageCode in Language.allCodes) {
-          try {
-            final language = Language(
-              code: languageCode,
-              name: Language.getName(languageCode),
-              nativeName: Language.getNativeName(languageCode),
-            );
-            await db.insert('languages', language.toMap());
-            print('Added language: ${language.code}');
-          } catch (e) {
-            print('Error adding language ${languageCode}: $e');
-          }
-        }
-      }
-
+      // Check if we've already loaded the data in this version
+      final dataVersion = 2; // Increment this when you update your data structure
+      final loadedVersion = prefs.getInt('heritage_data_version') ?? 0;
       final heritageSiteCount = Sqflite.firstIntValue(
         await db.rawQuery('SELECT COUNT(*) FROM heritage_sites'),
       );
 
-      if (heritageSiteCount != null && heritageSiteCount > 0) {
-        print('Heritage site data already loaded: $heritageSiteCount records');
+      // If we have sites and the version matches, don't reload
+      if (heritageSiteCount != null &&
+          heritageSiteCount > 0 &&
+          loadedVersion == dataVersion) {
+        print(
+          'Heritage site data already loaded: $heritageSiteCount records (version $loadedVersion)',
+        );
         return;
       }
 
-      print('Loading heritageSite data from organized structure');
+      print(
+        'Loading heritage site data from assets (current version: $loadedVersion, target: $dataVersion)',
+      );
+
+      // Ensure languages are loaded
+      final langCount = Sqflite.firstIntValue(
+        await db.rawQuery('SELECT COUNT(*) FROM languages'),
+      );
+
+      if (langCount == null || langCount == 0) {
+        print('Languages table empty, adding default languages');
+        await _insertDefaultLanguages(db);
+      } else {
+        print('Languages already in database: $langCount');
+      }
+
+      // Clear existing heritage sites if we're upgrading versions
+      if (loadedVersion < dataVersion &&
+          heritageSiteCount != null &&
+          heritageSiteCount > 0) {
+        print(
+          'Clearing old heritage site data (upgrading from version $loadedVersion to $dataVersion)',
+        );
+        await db.delete('heritage_sites');
+      }
 
       // Get the asset manifest
       final manifestContent = await rootBundle.loadString('AssetManifest.json');
@@ -576,8 +587,10 @@ class HeritageSiteService {
           assetPaths.where((p) => p.contains('/mosques/')).toList();
       final churchFiles =
           assetPaths.where((p) => p.contains('/churches/')).toList();
+      final monumentFiles =
+          assetPaths.where((p) => p.contains('/monuments/')).toList();
       print(
-        'Found ${templeFiles.length} temple files, ${mosqueFiles.length} mosque files, ${churchFiles.length} church files',
+        'Found ${templeFiles.length} temple files, ${mosqueFiles.length} mosque files, ${churchFiles.length} church files, ${monumentFiles.length} monument files',
       );
 
       // Check for any JSON files
@@ -800,6 +813,10 @@ class HeritageSiteService {
         );
         print('Sites in $languageCode: ${langCount ?? 0}');
       }
+
+      // Save the current data version after successful loading
+      await prefs.setInt('heritage_data_version', dataVersion);
+      print('Heritage data loading complete, version set to $dataVersion');
     } catch (e) {
       print('Top-level error in loadHeritageSiteDataFromAssets: $e');
     }
@@ -904,6 +921,21 @@ class HeritageSiteService {
       print('Error loading regional heritage site data: $e');
       return regions; // Return empty regions on error
     }
+  }
+
+  // Add this method to check if we need to reload data
+  Future<bool> needsDataReload() async {
+    final db = await database;
+    final prefs = await SharedPreferences.getInstance();
+
+    // Check if we've already loaded the data in this version
+    final dataVersion = 2; // Same as in loadHeritageSiteDataFromAssets
+    final loadedVersion = prefs.getInt('heritage_data_version') ?? 0;
+    final siteCount = Sqflite.firstIntValue(
+      await db.rawQuery('SELECT COUNT(*) FROM heritage_sites'),
+    );
+
+    return siteCount == null || siteCount == 0 || loadedVersion < dataVersion;
   }
 
   // Get all heritage sites for a specific region
@@ -1289,5 +1321,33 @@ class HeritageSiteService {
 
   void clearSearchCache() {
     _cachedSearchResults = [];
+  }
+
+  // Add this method to HeritageSiteService class
+  Future<bool> isDataAlreadyLoaded() async {
+    try {
+      final db = await database;
+      final prefs = await SharedPreferences.getInstance();
+
+      // Define the current data version (must match loadHeritageSiteDataFromAssets)
+      final dataVersion = 2;
+      final loadedVersion = prefs.getInt('heritage_data_version') ?? 0;
+
+      // Check for site data
+      final siteCount = Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM heritage_sites')
+      );
+
+      // Data is considered loaded if we have sites and versions match
+      final isLoaded = (siteCount != null && siteCount > 0 && loadedVersion == dataVersion);
+
+      print('Heritage data check: ${isLoaded ? "LOADED" : "NOT LOADED"} '
+          '(count: ${siteCount ?? 0}, version: $loadedVersion/$dataVersion)');
+
+      return isLoaded;
+    } catch (e) {
+      print('Error checking if data is loaded: $e');
+      return false; // On error, assume data is not loaded
+    }
   }
 }

@@ -1737,9 +1737,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      _getLocalizedString(
-                        site.isChurch ? 'mass_schedule' : 'temple_timings',
-                      ),
+                      _getLocalizedString('site_timings'),
                       style: HeritageTheme.headingSmall,
                     ),
                   ],

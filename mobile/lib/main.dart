@@ -66,6 +66,7 @@ class _AppInitializerState extends State<AppInitializer> {
     });
   }
 
+  // In _initializeApp method of _AppInitializerState class
   Future<void> _initializeApp() async {
     try {
       // Pre-load basic data with status updates
@@ -112,14 +113,39 @@ class _AppInitializerState extends State<AppInitializer> {
         print("Database timeout: $e");
       }
 
-      setState(() {
-        _initializationStatus = "Preparing heritage site data...";
-      });
+      // Check if we need to load site data
+      bool dataLoaded = await service.isDataAlreadyLoaded();
 
-      // Let the progress animation continue during this process
-      await Future.delayed(Duration(milliseconds: 300));
+      if (!dataLoaded) {
+        setState(() {
+          _initializationStatus = "Loading heritage site data...";
+        });
 
-      print("Database initialized");
+        // Load data with timeout protection
+        try {
+          await Future.delayed(Duration.zero, () async {
+            await service.loadHeritageSiteDataFromAssets();
+          }).timeout(
+            const Duration(seconds: 30),
+            onTimeout: () {
+              print("Heritage site data loading timed out!");
+              setState(() {
+                _initializationStatus = "Data loading taking longer than expected...";
+              });
+            },
+          );
+          print("Heritage site data loaded");
+        } catch (e) {
+          print("Data loading error: $e");
+        }
+      } else {
+        setState(() {
+          _initializationStatus = "Using cached heritage site data...";
+        });
+        print("Heritage site data already loaded, skipping data load");
+      }
+
+      print("Database initialization complete");
     } catch (e) {
       print("Error initializing database: $e");
       setState(() {
