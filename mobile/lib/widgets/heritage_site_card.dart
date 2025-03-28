@@ -161,11 +161,7 @@ class HeritageSiteCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          siteIcon,
-                          size: 14,
-                          color: Colors.white,
-                        ),
+                        Icon(siteIcon, size: 14, color: Colors.white),
                         const SizedBox(width: 4),
                         Text(
                           AppStrings.get(site.type, languageCode).toUpperCase(),
@@ -190,8 +186,12 @@ class HeritageSiteCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: HeritageTheme.languageColors[languageCode]?.withOpacity(0.9) ??
-                          HeritageTheme.languageColors['eng_Latn']!.withOpacity(0.9),
+                      color:
+                          HeritageTheme.languageColors[languageCode]
+                              ?.withOpacity(0.9) ??
+                          HeritageTheme.languageColors['eng_Latn']!.withOpacity(
+                            0.9,
+                          ),
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
@@ -230,14 +230,19 @@ class HeritageSiteCard extends StatelessWidget {
                   const SizedBox(height: 8),
 
                   // Brief Description
-                  Text(
-                    site.brief,
-                    style: HeritageTheme.bodyMedium.copyWith(
-                      color: HeritageTheme.textMedium,
-                      height: 1.5,
-                    ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        site.brief,
+                        style: HeritageTheme.bodyMedium.copyWith(
+                          color: HeritageTheme.textMedium,
+                          height: 1.5,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
 
@@ -300,15 +305,15 @@ class HeritageSiteCard extends StatelessWidget {
                             .take(2)
                             .map(
                               (feature) => Padding(
-                            padding: const EdgeInsets.only(right: 8.0),
-                            child: _buildInfoPill(
-                              context,
-                              feature,
-                              siteColor,
-                              Icons.star,
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: _buildInfoPill(
+                                  context,
+                                  feature,
+                                  siteColor,
+                                  Icons.star,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -321,27 +326,33 @@ class HeritageSiteCard extends StatelessWidget {
     );
   }
 
-  String _getOpeningTime(dynamic timingData) {
-    // If it's a Map, try to get the 'open' value
-    if (timingData is Map) {
-      return timingData['open']?.toString() ?? 'Not specified';
-    }
+  String _getSignificanceTypeLabel(HeritageSite site, BuildContext context) {
+    // Find which type of significance is shown as brief
+    for (var entry in site.allSignificanceFields.entries) {
+      if (entry.value == site.brief) {
+        // Use the languageProvider to get localized string
+        final languageProvider = Provider.of<LanguageProvider>(context);
+        final languageCode = languageProvider.currentLanguage?.code ?? 'eng_Latn';
 
-    // If it's an object with an 'open' getter (old Timing class)
-    try {
-      return timingData?.open?.toString() ?? 'Not specified';
-    } catch (e) {
-      // Fallback for any other case
-      return 'Not specified';
+        // Get the significance type and capitalize first letter
+        String significanceType = AppStrings.get(entry.key, languageCode);
+        if (significanceType.isNotEmpty) {
+          significanceType = significanceType[0].toUpperCase() + significanceType.substring(1);
+        }
+
+        // Just return the type (without adding "Significance" again)
+        return significanceType;
+      }
     }
+    return '';
   }
 
   Widget _buildInfoPill(
-      BuildContext context,
-      String text,
-      Color color,
-      IconData icon,
-      ) {
+    BuildContext context,
+    String text,
+    Color color,
+    IconData icon,
+  ) {
     return Container(
       constraints: BoxConstraints(
         maxWidth: MediaQuery.of(context).size.width * 0.6,
@@ -350,10 +361,7 @@ class HeritageSiteCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: color.withOpacity(0.3),
-          width: 1,
-        ),
+        border: Border.all(color: color.withOpacity(0.3), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

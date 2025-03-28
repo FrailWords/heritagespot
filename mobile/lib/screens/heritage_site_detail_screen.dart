@@ -234,6 +234,12 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
         color: HeritageTheme.warning,
       ),
       SectionInfo(
+        id: 'significance',
+        title: _getLocalizedString('significance'),
+        icon: Icons.star_rate,
+        color: HeritageTheme.primary,
+      ),
+      SectionInfo(
         id: 'faq',
         title: _getLocalizedString('faq'),
         icon: Icons.question_answer,
@@ -399,10 +405,232 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                                             style: HeritageTheme.headingLarge,
                                           ),
                                           const SizedBox(height: 16),
-                                          Text(
-                                            site.brief,
-                                            style: HeritageTheme.bodyLarge
-                                                .copyWith(height: 1.5),
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                site.brief,
+                                                style: HeritageTheme.bodyLarge
+                                                    .copyWith(height: 1.5),
+                                              ),
+                                              const SizedBox(height: 16),
+                                              // Show additional significance if available
+                                              if (site
+                                                      .allSignificanceFields
+                                                      .entries
+                                                      .length >
+                                                  1)
+                                                Container(
+                                                  padding: const EdgeInsets.all(
+                                                    12,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: HeritageTheme.info
+                                                        .withOpacity(0.1),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          12,
+                                                        ),
+                                                    border: Border.all(
+                                                      color: HeritageTheme.info
+                                                          .withOpacity(0.3),
+                                                      width: 1,
+                                                    ),
+                                                  ),
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Row(
+                                                        children: [
+                                                          Icon(
+                                                            Icons.info_outline,
+                                                            color:
+                                                                HeritageTheme
+                                                                    .info,
+                                                            size: 18,
+                                                          ),
+                                                          const SizedBox(
+                                                            width: 8,
+                                                          ),
+                                                          Text(
+                                                            _getLocalizedString(
+                                                              'also_known_for',
+                                                            ),
+                                                            style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                              color:
+                                                                  HeritageTheme
+                                                                      .info,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      const SizedBox(height: 8),
+                                                      ...site
+                                                          .allSignificanceFields
+                                                          .entries
+                                                          .where(
+                                                            (entry) =>
+                                                                entry.value !=
+                                                                    site.brief &&
+                                                                entry
+                                                                    .value
+                                                                    .isNotEmpty,
+                                                          )
+                                                          .take(
+                                                            2,
+                                                          ) // Show at most 2 additional significance descriptions
+                                                          .map(
+                                                            (entry) => Padding(
+                                                              padding:
+                                                                  const EdgeInsets.only(
+                                                                    bottom: 8,
+                                                                  ),
+                                                              child: Row(
+                                                                crossAxisAlignment:
+                                                                    CrossAxisAlignment
+                                                                        .start,
+                                                                children: [
+                                                                  Padding(
+                                                                    padding:
+                                                                        const EdgeInsets.only(
+                                                                          top:
+                                                                              4,
+                                                                        ),
+                                                                    child: Icon(
+                                                                      _getSignificanceIcon(
+                                                                        entry
+                                                                            .key,
+                                                                      ),
+                                                                      size: 14,
+                                                                      color: _getSignificanceColor(
+                                                                        entry
+                                                                            .key,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  const SizedBox(
+                                                                    width: 8,
+                                                                  ),
+                                                                  Expanded(
+                                                                    child: RichText(
+                                                                      text: TextSpan(
+                                                                        children: [
+                                                                          TextSpan(
+                                                                            text: () {
+                                                                              String label = _getLocalizedString(entry.key);
+                                                                              if (label.isNotEmpty) {
+                                                                                label = label[0].toUpperCase() + label.substring(1);
+                                                                              }
+                                                                              return "$label: ";
+                                                                            }(),
+                                                                            style: TextStyle(
+                                                                              fontWeight: FontWeight.bold,
+                                                                              color: HeritageTheme.textDark,
+                                                                            ),
+                                                                          ),
+                                                                          TextSpan(
+                                                                            text:
+                                                                                entry.value.length >
+                                                                                        150
+                                                                                    ? '${entry.value.substring(0, 150)}...'
+                                                                                    : entry.value,
+                                                                            style: TextStyle(
+                                                                              color:
+                                                                                  HeritageTheme.textMedium,
+                                                                            ),
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                          )
+                                                          .toList(),
+                                                      if (site
+                                                              .allSignificanceFields
+                                                              .entries
+                                                              .where(
+                                                                (entry) =>
+                                                                    entry.value !=
+                                                                        site.brief &&
+                                                                    entry
+                                                                        .value
+                                                                        .isNotEmpty,
+                                                              )
+                                                              .length >
+                                                          2)
+                                                        GestureDetector(
+                                                          onTap: () {
+                                                            // Scroll to significance section
+                                                            Scrollable.ensureVisible(
+                                                              _sections
+                                                                  .firstWhere(
+                                                                    (s) =>
+                                                                        s.id ==
+                                                                        'significance',
+                                                                  )
+                                                                  .key
+                                                                  .currentContext!,
+                                                              duration:
+                                                                  const Duration(
+                                                                    milliseconds:
+                                                                        500,
+                                                                  ),
+                                                              curve:
+                                                                  Curves
+                                                                      .easeInOut,
+                                                            );
+                                                          },
+                                                          child: Padding(
+                                                            padding:
+                                                                const EdgeInsets.only(
+                                                                  top: 8,
+                                                                ),
+                                                            child: Row(
+                                                              mainAxisAlignment:
+                                                                  MainAxisAlignment
+                                                                      .end,
+                                                              children: [
+                                                                Text(
+                                                                  _getLocalizedString(
+                                                                    'see_more',
+                                                                  ),
+                                                                  style: TextStyle(
+                                                                    color:
+                                                                        HeritageTheme
+                                                                            .primary,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w500,
+                                                                  ),
+                                                                ),
+                                                                const SizedBox(
+                                                                  width: 4,
+                                                                ),
+                                                                Icon(
+                                                                  Icons
+                                                                      .arrow_forward,
+                                                                  size: 16,
+                                                                  color:
+                                                                      HeritageTheme
+                                                                          .primary,
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                        ),
+                                                    ],
+                                                  ),
+                                                ),
+                                            ],
                                           ),
                                           const SizedBox(height: 16),
                                           _buildLocationInfo(site),
@@ -459,8 +687,10 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                                           children:
                                               site.deities
                                                   .map(
-                                                    (deity) =>
-                                                        _buildDeityCard(deity, siteTypeColor),
+                                                    (deity) => _buildDeityCard(
+                                                      deity,
+                                                      siteTypeColor,
+                                                    ),
                                                   )
                                                   .toList(),
                                         ),
@@ -629,6 +859,25 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                                         vertical: 16.0,
                                       ),
                                       child: _buildSpecialFeaturesContent(site),
+                                    ),
+                                  ),
+
+                                  CollapsibleSection(
+                                    title: _getLocalizedString('significance'),
+                                    icon: Icons.wb_sunny,
+                                    color: HeritageTheme.primary,
+                                    key: _sections
+                                        .firstWhere(
+                                          (s) => s.id == 'significance',
+                                    )
+                                        .key,
+                                    initiallyExpanded: false,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24.0,
+                                        vertical: 16.0,
+                                      ),
+                                      child: _buildSignificanceContent(site),
                                     ),
                                   ),
 
@@ -845,57 +1094,60 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
   void _showQRCodeDialog(HeritageSite site, BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                site.name,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 16),
-              QRCodeGenerator().generateQRCode(site, size: 250),
-              SizedBox(height: 16),
-              Text(
-                _getLocalizedString('scan_to_view'),
-                style: TextStyle(fontSize: 14, color: Colors.grey[700]),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 16),
-              // Fix the overflow by making the Row's children flexible
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      builder:
+          (context) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded( // Add Expanded here
-                    child: TextButton.icon(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(Icons.close),
-                      label: Text(_getLocalizedString('close')),
-                    ),
+                  Text(
+                    site.name,
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    textAlign: TextAlign.center,
                   ),
-                  SizedBox(width: 8), // Add spacing between buttons
-                  Expanded( // Add Expanded here
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        QRCodeGenerator().shareQRCode(site, context);
-                      },
-                      icon: Icon(Icons.share),
-                      label: Text(_getLocalizedString('share_qr_code')),
-                    ),
+                  SizedBox(height: 16),
+                  QRCodeGenerator().generateQRCode(site, size: 250),
+                  SizedBox(height: 16),
+                  Text(
+                    _getLocalizedString('scan_to_view'),
+                    style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 16),
+                  // Fix the overflow by making the Row's children flexible
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Expanded(
+                        // Add Expanded here
+                        child: TextButton.icon(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: Icon(Icons.close),
+                          label: Text(_getLocalizedString('close')),
+                        ),
+                      ),
+                      SizedBox(width: 8), // Add spacing between buttons
+                      Expanded(
+                        // Add Expanded here
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            QRCodeGenerator().shareQRCode(site, context);
+                          },
+                          icon: Icon(Icons.share),
+                          label: Text(_getLocalizedString('share_qr_code')),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
   }
 
@@ -1399,11 +1651,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: siteTypeColor,
-                    size: 20,
-                  ),
+                  Icon(Icons.info_outline, color: siteTypeColor, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -1450,9 +1698,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                   .map(
                     (form) => Chip(
                       label: Text(form),
-                      backgroundColor: siteTypeColor.withOpacity(
-                        0.1,
-                      ),
+                      backgroundColor: siteTypeColor.withOpacity(0.1),
                       labelStyle: TextStyle(color: siteTypeColor),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -1830,6 +2076,108 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildSignificanceContent(HeritageSite site) {
+    final significanceFields = site.allSignificanceFields;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // For each significance field, create a card
+        ...significanceFields.entries.map((entry) {
+          // Skip empty fields
+          if (entry.value.isEmpty) return SizedBox.shrink();
+
+          // Get properly capitalized label with "Significance" included
+          final titleKey = entry.key;
+          String title = _getLocalizedString(titleKey);
+          if (title.isNotEmpty) {
+            title = title[0].toUpperCase() + title.substring(1);
+
+            // Add the word "Significance" if it's not already included in the translation
+            final significanceWord = _getLocalizedString('significance');
+            if (!title.toLowerCase().contains(significanceWord.toLowerCase())) {
+              title = "$title $significanceWord";
+            }
+          }
+
+          return Card(
+            margin: const EdgeInsets.only(bottom: 16),
+            elevation: 3,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(_getSignificanceIcon(entry.key), color: _getSignificanceColor(entry.key)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: HeritageTheme.headingSmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    entry.value,
+                    style: HeritageTheme.bodyMedium.copyWith(height: 1.5),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }).where((widget) => widget is! SizedBox).toList(), // Filter out empty widgets
+
+        // Special features section
+        if (site.significance.specialFeatures.isNotEmpty)
+          _buildSpecialFeaturesContent(site),
+      ],
+    );
+  }
+
+  // Helper methods for the significance section
+  IconData _getSignificanceIcon(String key) {
+    switch (key.toLowerCase()) {
+      case 'religious':
+        return Icons.temple_buddhist;
+      case 'architectural':
+        return Icons.architecture;
+      case 'cultural':
+        return Icons.diversity_3;
+      case 'historical':
+        return Icons.history_edu;
+      case 'archaeological':
+        return Icons.landscape;
+      case 'educational':
+        return Icons.school;
+      default:
+        return Icons.info;
+    }
+  }
+
+  Color _getSignificanceColor(String key) {
+    switch (key.toLowerCase()) {
+      case 'religious':
+        return HeritageTheme.templeColor;
+      case 'architectural':
+        return HeritageTheme.info;
+      case 'cultural':
+        return HeritageTheme.secondary;
+      case 'historical':
+        return HeritageTheme.warning;
+      case 'archaeological':
+        return HeritageTheme.error;
+      case 'educational':
+        return HeritageTheme.primary;
+      default:
+        return HeritageTheme.accent;
+    }
   }
 
   Widget _buildFestivalSeasonCard(HeritageSite site) {

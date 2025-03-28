@@ -70,10 +70,54 @@ class HeritageSite {
     );
   }
 
-
-
   // Brief description for site card
-  String get brief => significance.religious;
+  String get brief {
+    // If religious significance is available, use it
+    if (significance.religious.isNotEmpty) {
+      return significance.religious;
+    }
+    // Otherwise, try other significance fields in order of priority
+    else if (significance.historical != null && significance.historical!.isNotEmpty) {
+      return significance.historical!;
+    }
+    else if (significance.architectural.isNotEmpty) {
+      return significance.architectural;
+    }
+    else if (significance.cultural.isNotEmpty) {
+      return significance.cultural;
+    }
+    else if (significance.archaeological != null && significance.archaeological!.isNotEmpty) {
+      return significance.archaeological!;
+    }
+    else if (significance.educational != null && significance.educational!.isNotEmpty) {
+      return significance.educational!;
+    }
+    else {
+      return ''; // Return empty string if no significance data is available
+    }
+  }
+
+  Map<String, String> get allSignificanceFields {
+    final Map<String, String> fields = {
+      'religious': significance.religious,
+      'architectural': significance.architectural,
+      'cultural': significance.cultural,
+    };
+
+    if (significance.historical != null && significance.historical!.isNotEmpty) {
+      fields['historical'] = significance.historical!;
+    }
+
+    if (significance.archaeological != null && significance.archaeological!.isNotEmpty) {
+      fields['archaeological'] = significance.archaeological!;
+    }
+
+    if (significance.educational != null && significance.educational!.isNotEmpty) {
+      fields['educational'] = significance.educational!;
+    }
+
+    return fields;
+  }
 
   // Helper method to check if site is a temple
   bool get isTemple => type == 'temple';
@@ -669,6 +713,7 @@ class Significance {
   final String cultural;
   final String? historical; // New field for historical sites
   final String? archaeological; // New field for archaeological sites
+  final String? educational; // New field for archaeological sites
   final List<String> specialFeatures;
 
   Significance({
@@ -677,6 +722,7 @@ class Significance {
     required this.cultural,
     this.historical,
     this.archaeological,
+    this.educational,
     required this.specialFeatures,
   });
 
@@ -685,8 +731,9 @@ class Significance {
       religious: json['religious'] ?? '',
       architectural: json['architectural'] ?? '',
       cultural: json['cultural'] ?? '',
-      historical: json['historical'],
-      archaeological: json['archaeological'],
+      historical: json['historical'] ?? '',
+      archaeological: json['archaeological'] ?? '',
+      educational: json['educational'] ?? '',
       specialFeatures:
           json['special_features'] != null
               ? List<String>.from(json['special_features'])
@@ -703,8 +750,12 @@ class Significance {
     };
 
     if (historical != null) map['historical'] = historical as Object;
-    if (archaeological != null)
+    if (archaeological != null) {
       map['archaeological'] = archaeological as Object;
+    }
+    if (educational != null) {
+      map['educational'] = educational as Object;
+    }
 
     return map;
   }
