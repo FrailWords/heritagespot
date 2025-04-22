@@ -1,3 +1,4 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:heritage_spot/models/state.dart';
@@ -10,6 +11,7 @@ import '../models/region.dart'
 import '../providers/language_provider.dart';
 import '../services/heritage_site_service.dart';
 import '../services/location_service.dart';
+import '../services/network_service.dart';
 import '../theme/heritage_theme.dart';
 import '../utils/strings.dart';
 import '../widgets/heritage_site_card.dart';
@@ -28,11 +30,14 @@ class RegionalBrowseScreen extends StatefulWidget {
   State<RegionalBrowseScreen> createState() => _RegionalBrowseScreenState();
 }
 
-class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
+class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
+    with AutomaticKeepAliveClientMixin {
   final _heritageSiteService = HeritageSiteService();
   final _locationService = LocationService();
+  final _networkService = NetworkService();
   bool _isLoading = true;
   List<app_region.Region> _regions = [];
+  bool _isOffline = false;
 
   // Selected region and state for filtering
   String? _selectedRegionId;
@@ -55,12 +60,84 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   // User location
   Position? _userLocation;
 
+  // Cache for loaded data to prevent repeated loading
+  Map<String, List<HeritageSite>> _regionSitesCache = {};
+  Map<String, List<HeritageSite>> _stateSitesCache = {};
+
+  @override
+  bool get wantKeepAlive => true;
+
   @override
   void initState() {
     super.initState();
     _selectedSiteType = widget.initialSiteType;
+    _checkConnectivity();
     _loadRegions();
     _tryGetUserLocation();
+  }
+
+  void _checkConnectivity() async {
+    final isConnected = await _networkService.isConnected();
+    setState(() {
+      _isOffline = !isConnected;
+    });
+
+    // Listen for connectivity changes
+    _networkService.connectivityStream.listen((result) {
+      final wasOffline = _isOffline;
+      final isNowOffline = result == ConnectivityResult.none;
+
+      setState(() {
+        _isOffline = isNowOffline;
+      });
+
+      // If we just came back online and were in offline mode before,
+      // check for updates in the background
+      if (wasOffline && !isNowOffline) {
+        _checkForUpdatesInBackground();
+      }
+    });
+  }
+
+  Future<void> _checkForUpdatesInBackground() async {
+    try {
+      final needsUpdate = await _heritageSiteService.needsDataUpdate();
+      if (needsUpdate) {
+        // Show update indicator
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(_getLocalizedString('updating_data')),
+              duration: Duration(seconds: 2),
+            ),
+          );
+        }
+
+        // Update data in background
+        await _heritageSiteService.loadHeritageSiteDataFromSupabase(
+          forceRefresh: true,
+        );
+
+        // Clear caches
+        setState(() {
+          _regionSitesCache.clear();
+          _stateSitesCache.clear();
+        });
+
+        // Reload current view if needed
+        if (_browseMode == BrowseMode.regions) {
+          _loadRegions();
+        } else if (_browseMode == BrowseMode.states &&
+            _selectedRegionId != null) {
+          _loadSitesByRegion(_selectedRegionId!);
+        } else if (_browseMode == BrowseMode.sites &&
+            _selectedStateId != null) {
+          _loadSitesByState(_selectedStateId!);
+        }
+      }
+    } catch (e) {
+      debugPrint('Error checking for updates: $e');
+    }
   }
 
   Future<void> _tryGetUserLocation() async {
@@ -76,10 +153,19 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   }
 
   Future<void> _loadRegions() async {
+    if (!mounted) return;
+
     setState(() => _isLoading = true);
 
     try {
-      // Load all regions without filtering by site type
+      // First check if data is already loaded in the service
+      final dataLoaded = await _heritageSiteService.isDataAlreadyLoaded();
+      if (!dataLoaded) {
+        // If not loaded, preload essential data (this will happen only once)
+        await _heritageSiteService.preloadEssentialData();
+      }
+
+      // Now load all regions with better caching
       final regions = await _heritageSiteService.loadRegionalHeritageSiteData();
 
       // Get counts without type filtering
@@ -94,8 +180,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
           _selectedStateId = null;
           _currentRegion = null;
           _currentState = null;
-          // Reset site type to 'all' when going back to regions view
-          _selectedSiteType = 'all';
+          _selectedSiteType = widget.initialSiteType;
         });
       }
     } catch (e) {
@@ -112,7 +197,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
       final counts = await _heritageSiteService.getSiteTypeCounts(
         regionId: _selectedRegionId,
         stateId: _selectedStateId,
-        siteType: null, // Always get counts for all site types
       );
 
       if (mounted) {
@@ -134,32 +218,63 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
       _currentRegion = _regions.firstWhere((r) => r.id == regionId);
       _currentState = null;
       _browseMode = BrowseMode.states;
-      // Reset site type to 'all' when changing region
       _selectedSiteType = 'all';
+
+      // Reset counts immediately to avoid stale data display
+      _siteTypeCounts = {
+        'all': 0,
+        'temple': 0,
+        'mosque': 0,
+        'church': 0,
+        'monument': 0
+      };
     });
 
     try {
-      final languageProvider = Provider.of<LanguageProvider>(
-        context,
-        listen: false,
-      );
-      final languageCode = languageProvider.currentLanguage?.code;
+      List<HeritageSite> sites = [];
 
-      // Get all sites for this region without type filtering
-      List<HeritageSite> sites = await _heritageSiteService.getSitesByRegion(
-        regionId,
-        languageCode: languageCode,
-      );
+      // Check if we already have these sites cached
+      if (_regionSitesCache.containsKey(regionId)) {
+        debugPrint('Using cached sites for region: $regionId');
+        sites = _regionSitesCache[regionId]!;
+      } else {
+        final languageProvider = Provider.of<LanguageProvider>(
+          context,
+          listen: false,
+        );
+        final languageCode = languageProvider.currentLanguage?.code;
+
+        // Get all sites for this region without type filtering
+        sites = await _heritageSiteService.getSitesByRegion(
+          regionId,
+          languageCode: languageCode,
+        );
+
+        // Cache the sites for this region
+        _regionSitesCache[regionId] = sites;
+      }
+
+      // Calculate site type counts manually
+      Map<String, int> typeCounts = {
+        'all': 0,
+        'temple': 0,
+        'mosque': 0,
+        'church': 0,
+        'monument': 0
+      };
+
+      for (final site in sites) {
+        typeCounts['all'] = (typeCounts['all'] ?? 0) + 1;
+        typeCounts[site.type] = (typeCounts[site.type] ?? 0) + 1;
+      }
 
       // Sort by distance if user location is available
       final sortedSites = _sortSitesByDistance(sites, _userLocation);
 
-      // Update site type counts for this region
-      await _updateSiteTypeCounts();
-
       if (mounted) {
         setState(() {
           _displaySites = sortedSites;
+          _siteTypeCounts = typeCounts;
           _isLoading = false;
         });
       }
@@ -172,6 +287,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
   }
 
   Future<void> _loadSitesByState(String stateId) async {
+    // First, immediately reset the site type counts to prevent stale data display
     setState(() {
       _isLoading = true;
       _selectedStateId = stateId;
@@ -180,36 +296,83 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
         _currentState = _currentRegion!.getStateById(stateId);
       }
       _browseMode = BrowseMode.sites;
+
+      // IMPORTANT: Reset the site type counts to show zeros while loading
+      _siteTypeCounts = {
+        'all': 0,
+        'temple': 0,
+        'mosque': 0,
+        'church': 0,
+        'monument': 0
+      };
     });
 
     try {
-      final languageProvider = Provider.of<LanguageProvider>(
-        context,
-        listen: false,
-      );
-      final languageCode = languageProvider.currentLanguage?.code;
+      // Check if we already have these sites cached
+      final cacheKey = "${stateId}_${_selectedSiteType}";
+      final allSitesCacheKey = "${stateId}_all";
 
-      // First, get ALL sites for this state without filtering
-      List<HeritageSite> allSites = await _heritageSiteService.getSitesByState(
-        stateId,
-        languageCode: languageCode,
-      );
+      List<HeritageSite> allSites = [];
 
-      // Update counts using all sites
-      await _updateSiteTypeCounts();
+      // First get all sites to calculate counts correctly
+      if (_stateSitesCache.containsKey(allSitesCacheKey)) {
+        debugPrint('Using cached all sites for state: $stateId');
+        allSites = _stateSitesCache[allSitesCacheKey]!;
+      } else {
+        final languageProvider = Provider.of<LanguageProvider>(
+          context,
+          listen: false,
+        );
+        final languageCode = languageProvider.currentLanguage?.code;
 
-      // Now filter the sites based on selected type if needed
-      List<HeritageSite> filteredSites = allSites;
-      if (_selectedSiteType != 'all') {
-        filteredSites =
-            allSites.where((site) => site.type == _selectedSiteType).toList();
+        // Load all sites for this state
+        allSites = await _heritageSiteService.getSitesByState(
+          stateId,
+          languageCode: languageCode,
+        );
+
+        // Cache all sites
+        _stateSitesCache[allSitesCacheKey] = allSites;
+      }
+
+      // Calculate site type counts manually
+      Map<String, int> typeCounts = {
+        'all': 0,
+        'temple': 0,
+        'mosque': 0,
+        'church': 0,
+        'monument': 0
+      };
+
+      for (final site in allSites) {
+        typeCounts['all'] = (typeCounts['all'] ?? 0) + 1;
+        typeCounts[site.type] = (typeCounts[site.type] ?? 0) + 1;
+      }
+
+      // Now get filtered sites if needed
+      List<HeritageSite> filteredSites = [];
+
+      if (_selectedSiteType == 'all') {
+        filteredSites = allSites;
+      } else {
+        // Check if we have the filtered sites cached
+        if (_stateSitesCache.containsKey(cacheKey)) {
+          debugPrint('Using cached filtered sites for state: $cacheKey');
+          filteredSites = _stateSitesCache[cacheKey]!;
+        } else {
+          // Filter sites by type
+          filteredSites = allSites.where((site) => site.type == _selectedSiteType).toList();
+          _stateSitesCache[cacheKey] = filteredSites;
+        }
       }
 
       // Sort by distance if user location is available
       final sortedSites = _sortSitesByDistance(filteredSites, _userLocation);
 
+      // Update the state with our manually calculated counts and sites
       if (mounted) {
         setState(() {
+          _siteTypeCounts = typeCounts;
           _displaySites = sortedSites;
           _isLoading = false;
         });
@@ -342,7 +505,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
             _siteTypeCounts['monument'] ?? 0,
             _siteTypeCounts['monument'] == 0,
           ),
-          // Removed separate fort and palace filters
         ],
       ),
     );
@@ -389,6 +551,9 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Don't forget to call super.build for AutomaticKeepAliveClientMixin
+    super.build(context);
+
     // Get current language
     final languageProvider = Provider.of<LanguageProvider>(context);
 
@@ -415,27 +580,50 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen> {
                 )
                 : null, // Use default back button for regions view
       ),
-      body:
-          _isLoading && _displaySites.isEmpty
-              ? _buildLoadingState()
-              : Column(
+      body: Column(
+        children: [
+          // Offline indicator
+          if (_isOffline)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.amber.shade100,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.amber.shade300),
+              ),
+              child: Row(
                 children: [
-                  // Only show site type filters when in sites view
-                  if (_browseMode == BrowseMode.sites) _buildSiteTypeSelector(),
-
-                  // Main content based on browse mode
+                  Icon(Icons.wifi_off, color: Colors.amber.shade800, size: 18),
+                  const SizedBox(width: 8),
                   Expanded(
-                    child:
-                        _browseMode == BrowseMode.regions
-                            ? _buildRegionGrid()
-                            : _browseMode == BrowseMode.states
-                            ? _buildStateGrid()
-                            : _displaySites.isEmpty && !_isLoading
-                            ? _buildEmptyState()
-                            : _buildSiteList(),
+                    child: Text(
+                      _getLocalizedString('offline_mode'),
+                      style: TextStyle(color: Colors.amber.shade800),
+                    ),
                   ),
                 ],
               ),
+            ),
+
+          // Only show site type filters when in sites view
+          if (_browseMode == BrowseMode.sites) _buildSiteTypeSelector(),
+
+          // Main content based on browse mode
+          Expanded(
+            child:
+                _isLoading && _displaySites.isEmpty
+                    ? _buildLoadingState()
+                    : _browseMode == BrowseMode.regions
+                    ? _buildRegionGrid()
+                    : _browseMode == BrowseMode.states
+                    ? _buildStateGrid()
+                    : _displaySites.isEmpty && !_isLoading
+                    ? _buildEmptyState()
+                    : _buildSiteList(),
+          ),
+        ],
+      ),
     );
   }
 

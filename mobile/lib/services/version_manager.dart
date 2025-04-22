@@ -1,74 +1,165 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-import 'package:path/path.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../config/env_config.dart';
+import 'supabase_service.dart';
 
 class VersionManager {
   static const String _versionKey = 'app_version';
+  static const String _dataVersionKey = 'data_version';
+  static const String _lastVersionCheckKey = 'last_version_check';
 
   static Future<bool> shouldClearCache() async {
-    // In debug mode, always clear cache
+    // In debug mode, always clear cache if requested
     if (kDebugMode) {
-      print('Debug mode: Clearing cache on every launch');
-      return true;
+      final prefs = await SharedPreferences.getInstance();
+      final shouldClear = prefs.getBool('debug_clear_cache') ?? false;
+      if (shouldClear) {
+        prefs.setBool('debug_clear_cache', false);
+        return true;
+      }
     }
 
-    // In production, check version
+    // In production, check app version
     final prefs = await SharedPreferences.getInstance();
-    final PackageInfo packageInfo = await PackageInfo.fromPlatform();
-    final currentVersion = packageInfo.version;
-    final storedVersion = prefs.getString(_versionKey);
+    final currentVersion = prefs.getString(_versionKey);
+    final packageInfo = await getAppVersion();
 
-    if (storedVersion != currentVersion) {
-      print(
-        'Production mode: New version detected ($storedVersion -> $currentVersion)',
+    if (currentVersion != packageInfo) {
+      debugPrint(
+        'New version detected ($currentVersion -> $packageInfo)',
       );
-      await prefs.setString(_versionKey, currentVersion);
+      await prefs.setString(_versionKey, packageInfo);
       return true;
     }
+
+    // Check if it's time to check for data updates from Supabase
+    return await shouldCheckForDataUpdates();
+  }
+
+  static Future<String> getAppVersion() async {
+    try {
+      // Mock version for development
+      if (kDebugMode) {
+        return '1.0.0';
+      }
+
+      // In production, get from package info
+      return '1.0.0'; // Replace with actual package info
+    } catch (e) {
+      debugPrint('Error getting app version: $e');
+      return '0.0.0';
+    }
+  }
+
+  static Future<bool> shouldCheckForDataUpdates() async {
+    final prefs = await SharedPreferences.getInstance();
+    final lastCheck = prefs.getInt(_lastVersionCheckKey) ?? 0;
+    final now = DateTime.now().millisecondsSinceEpoch;
+
+    // Convert hours to milliseconds
+    final checkInterval = EnvConfig.versionCheckIntervalHours * 60 * 60 * 1000;
+
+    if (now - lastCheck >= checkInterval) {
+      await prefs.setInt(_lastVersionCheckKey, now);
+      return true;
+    }
+
     return false;
+  }
+
+  static Future<int> getCurrentDataVersion() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_dataVersionKey) ?? 0;
+  }
+
+  static Future<void> setCurrentDataVersion(int version) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_dataVersionKey, version);
+  }
+
+  static Future<bool> checkForDataUpdates() async {
+    try {
+      final supabaseService = SupabaseService();
+      await supabaseService.initialize();
+
+      final currentVersion = await getCurrentDataVersion();
+      final isNewVersion = await supabaseService.isNewVersionAvailable(
+        currentVersion,
+      );
+
+      if (isNewVersion) {
+        final latestVersion = await supabaseService.getLatestVersion();
+        await setCurrentDataVersion(latestVersion);
+        return true;
+      }
+
+      return false;
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error checking for data updates: $e');
+      }
+      // On error, assume no updates to prevent unnecessary operations
+      return false;
+    }
   }
 
   static Future<void> clearAllCaches() async {
     try {
-      print('🗑️ Starting cache clearing...');
-
-      // Clear SQLite database
-      final dbDir = await getDatabasesPath();
-      final dbFile = File(join(dbDir, 'heritage_sites.db'));
-      if (await dbFile.exists()) {
-        await dbFile.delete();
-        print('✓ SQLite database cleared');
+      if (kDebugMode) {
+        print('🗑️ Starting cache clearing...');
       }
 
       // Clear cached images
       final appDir = await getApplicationDocumentsDirectory();
-      final imageDir = Directory('${appDir.path}/images');
-      if (await imageDir.exists()) {
-        await imageDir.delete(recursive: true);
-        print('✓ Cached images cleared');
+      final cacheDir = Directory('${appDir.path}/heritage_cache');
+      if (await cacheDir.exists()) {
+        await cacheDir.delete(recursive: true);
+        await cacheDir.create(recursive: true);
+        if (kDebugMode) {
+          print('✓ Cache directory cleared');
+        }
       }
 
-      // Clear shared preferences
+      // Clear shared preferences (except app version)
       final prefs = await SharedPreferences.getInstance();
+      final appVersion = prefs.getString(_versionKey);
       await prefs.clear();
-      print('✓ Shared preferences cleared');
 
-      // Save current version after clearing (only in production)
-      if (!kDebugMode) {
-        final PackageInfo packageInfo = await PackageInfo.fromPlatform();
-        await prefs.setString(_versionKey, packageInfo.version);
-        print('✓ New version saved: ${packageInfo.version}');
+      // Restore app version to prevent full reset on next launch
+      if (appVersion != null && !kDebugMode) {
+        await prefs.setString(_versionKey, appVersion);
       }
 
-      print('✅ All caches cleared successfully');
+      if (kDebugMode) {
+        print('✓ Shared preferences cleared');
+      }
+
+      // Get latest version from Supabase
+      try {
+        final supabaseService = SupabaseService();
+        await supabaseService.initialize();
+        final latestVersion = await supabaseService.getLatestVersion();
+        await setCurrentDataVersion(latestVersion);
+        if (kDebugMode) {
+          print('✓ Data version updated to: $latestVersion');
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          print('Failed to update data version from Supabase: $e');
+        }
+        // Set to 0 to force refresh on next check
+        await setCurrentDataVersion(0);
+      }
+
+      if (kDebugMode) {
+        print('✅ All caches cleared successfully');
+      }
     } catch (e) {
       print('❌ Error clearing caches: $e');
-      // Rethrow to handle in the UI if needed
       rethrow;
     }
   }

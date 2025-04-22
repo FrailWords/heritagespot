@@ -1,6 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:heritage_spot/theme/heritage_theme.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 
 import './providers/language_provider.dart';
@@ -8,17 +9,24 @@ import './screens/main_screen.dart';
 import './screens/splash_screen.dart';
 import './services/deep_link_manager.dart';
 import './services/heritage_site_service.dart';
+import './services/supabase_service.dart';
 import './services/version_manager.dart';
+import './theme/heritage_theme.dart';
 
 void main() async {
   // Ensure Flutter bindings are initialized
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize environment variables
+  await dotenv.load(fileName: ".env");
 
   // Run app immediately with splash screen, then initialize in background
   runApp(AppInitializer());
 }
 
 class AppInitializer extends StatefulWidget {
+  const AppInitializer({super.key});
+
   @override
   _AppInitializerState createState() => _AppInitializerState();
 }
@@ -66,7 +74,6 @@ class _AppInitializerState extends State<AppInitializer> {
     });
   }
 
-  // In _initializeApp method of _AppInitializerState class
   Future<void> _initializeApp() async {
     try {
       // Pre-load basic data with status updates
@@ -74,12 +81,33 @@ class _AppInitializerState extends State<AppInitializer> {
         _initializationStatus = "Checking app version...";
       });
 
+      // Initialize Supabase early
+      final supabaseService = SupabaseService();
+      try {
+        await supabaseService.initialize();
+      } catch (e) {
+        print('Supabase initialization error: $e');
+        // Continue anyway as we might have cached data
+      }
+
       // Version check and cache clearing
       if (await VersionManager.shouldClearCache()) {
         setState(() {
           _initializationStatus = "Updating cache...";
         });
         await VersionManager.clearAllCaches();
+      }
+
+      // Check for data updates from Supabase
+      setState(() {
+        _initializationStatus = "Checking for data updates...";
+      });
+
+      final needsUpdate = await VersionManager.checkForDataUpdates();
+      if (needsUpdate) {
+        setState(() {
+          _initializationStatus = "New data available, updating...";
+        });
       }
 
       // Wait for loading animation to show initial messages
@@ -90,28 +118,11 @@ class _AppInitializerState extends State<AppInitializer> {
 
     try {
       setState(() {
-        _initializationStatus = "Initializing database...";
+        _initializationStatus = "Loading data...";
       });
 
-      print("Initializing database...");
+      print("Loading heritage site data...");
       final service = HeritageSiteService();
-
-      // Initialize database with timeout protection
-      try {
-        await Future.delayed(Duration.zero, () async {
-          await service.database;
-        }).timeout(
-          const Duration(seconds: 5),
-          onTimeout: () {
-            print("Database init timed out!");
-            setState(() {
-              _initializationStatus = "Database initialization taking longer than expected...";
-            });
-          },
-        );
-      } catch (e) {
-        print("Database timeout: $e");
-      }
 
       // Check if we need to load site data
       bool dataLoaded = await service.isDataAlreadyLoaded();
@@ -121,16 +132,22 @@ class _AppInitializerState extends State<AppInitializer> {
           _initializationStatus = "Loading heritage site data...";
         });
 
-        // Load data with timeout protection
+        // Load data from Supabase
         try {
           await Future.delayed(Duration.zero, () async {
-            await service.loadHeritageSiteDataFromAssets();
+            await service.loadHeritageSiteDataFromSupabase();
+
+            // No need to call private method here
+            // Remove this line:
+            // await service._loadRegionsAndStates();
           }).timeout(
-            const Duration(seconds: 30),
+            const Duration(seconds: 60),
+            // Increased timeout for network operations
             onTimeout: () {
               print("Heritage site data loading timed out!");
               setState(() {
-                _initializationStatus = "Data loading taking longer than expected...";
+                _initializationStatus =
+                    "Data loading taking longer than expected...";
               });
             },
           );
@@ -142,19 +159,18 @@ class _AppInitializerState extends State<AppInitializer> {
         setState(() {
           _initializationStatus = "Using cached heritage site data...";
         });
-        print("Heritage site data already loaded, skipping data load");
+        print("Heritage site data already loaded, using cached data");
       }
 
-      print("Database initialization complete");
+      print("Data initialization complete");
     } catch (e) {
-      print("Error initializing database: $e");
+      print("Error initializing data: $e");
       setState(() {
         _initializationStatus = "Error: Unable to initialize data";
       });
     }
 
     // Ensure the splash screen is shown for at least 2 seconds
-    // This creates a smoother user experience
     await Future.delayed(Duration(seconds: 1));
 
     if (mounted) {
@@ -191,7 +207,6 @@ class _AppInitializerState extends State<AppInitializer> {
 }
 
 class MyApp extends StatefulWidget {
-  // Changed to StatefulWidget
   const MyApp({Key? key}) : super(key: key);
 
   @override
@@ -231,31 +246,8 @@ class _MyAppState extends State<MyApp> {
         builder: (context, languageProvider, _) {
           return MaterialApp(
             navigatorKey: _navigatorKey,
-            // Add this
             title: 'HeritageSpot',
-            theme: ThemeData(
-              primarySwatch: Colors.deepOrange,
-              fontFamily: 'Poppins',
-              appBarTheme: const AppBarTheme(
-                elevation: 0,
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.black87,
-                titleTextStyle: TextStyle(
-                  color: Colors.black87,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-                iconTheme: IconThemeData(color: Colors.black87),
-              ),
-              elevatedButtonTheme: ElevatedButtonThemeData(
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-            ),
+            theme: HeritageTheme.lightTheme,
             home: MainScreen(),
             routes: {'/main': (context) => MainScreen()},
             // This ensures the language change is propagated throughout the app

@@ -4,7 +4,7 @@ import '../models/language.dart';
 import '../services/heritage_site_service.dart';
 
 class LanguageProvider extends ChangeNotifier {
-  final HeritageSiteService heritageSiteDataService = HeritageSiteService();
+  final HeritageSiteService heritageSiteService = HeritageSiteService();
 
   Language? _currentLanguage;
   List<Language> _availableLanguages = [];
@@ -23,41 +23,38 @@ class LanguageProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Load available languages from database
-      _availableLanguages = await heritageSiteDataService.getLanguages();
+      // Load available languages
+      _availableLanguages = await heritageSiteService.getLanguages();
 
       // Get the current language code from preferences
-      final currentLanguageCode =
-          await heritageSiteDataService.getCurrentLanguageCode();
+      final currentLanguageCode = await heritageSiteService.getCurrentLanguageCode();
 
       // Find the current language in available languages
       _currentLanguage = _availableLanguages.firstWhere(
-        (lang) => lang.code == currentLanguageCode,
-        orElse:
-            () => _availableLanguages.firstWhere(
+            (lang) => lang.code == currentLanguageCode,
+        orElse: () => _availableLanguages.firstWhere(
               (lang) => lang.code == HeritageSiteService.DEFAULT_LANGUAGE,
-              orElse: () => _availableLanguages.first,
-            ),
+          orElse: () => _availableLanguages.first,
+        ),
       );
     } catch (e) {
       print('Error initializing languages: $e');
       // Set default language on error
       if (_availableLanguages.isEmpty) {
         // Create language objects for all supported languages
-        _availableLanguages =
-            Language.allCodes
-                .map(
-                  (code) => Language(
-                    code: code,
-                    name: Language.getName(code),
-                    nativeName: Language.getNativeName(code),
-                  ),
-                )
-                .toList();
+        _availableLanguages = Language.allCodes
+            .map(
+              (code) => Language(
+            code: code,
+            name: Language.getName(code),
+            nativeName: Language.getNativeName(code),
+          ),
+        )
+            .toList();
       }
 
       _currentLanguage = _availableLanguages.firstWhere(
-        (lang) => lang.code == HeritageSiteService.DEFAULT_LANGUAGE,
+            (lang) => lang.code == HeritageSiteService.DEFAULT_LANGUAGE,
         orElse: () => _availableLanguages.first,
       );
     } finally {
@@ -103,9 +100,7 @@ class LanguageProvider extends ChangeNotifier {
 
     try {
       // Check if translations exist for this language
-      final hasTranslations = await heritageSiteDataService.hasTranslations(
-        languageCode,
-      );
+      final hasTranslations = await heritageSiteService.hasTranslations(languageCode);
 
       if (!hasTranslations &&
           languageCode != HeritageSiteService.DEFAULT_LANGUAGE) {
@@ -117,12 +112,12 @@ class LanguageProvider extends ChangeNotifier {
 
       // Update the current language
       _currentLanguage = _availableLanguages.firstWhere(
-        (lang) => lang.code == languageCode,
+            (lang) => lang.code == languageCode,
         orElse: () => _availableLanguages.first,
       );
 
       // Save the language preference
-      await heritageSiteDataService.setCurrentLanguageCode(languageCode);
+      await heritageSiteService.setCurrentLanguageCode(languageCode);
 
       // Notify specific language change listeners
       _notifyLanguageChangeListeners();

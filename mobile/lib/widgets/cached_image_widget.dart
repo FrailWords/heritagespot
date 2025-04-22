@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../services/cached_image_manager.dart';
+import '../services/supabase_service.dart';
 import '../theme/heritage_theme.dart';
 
 class CachedImageWidget extends StatefulWidget {
@@ -29,6 +30,7 @@ class CachedImageWidget extends StatefulWidget {
 
 class _CachedImageWidgetState extends State<CachedImageWidget> {
   final _imageManager = CachedImageManager();
+  final _supabaseService = SupabaseService();
   String? _imagePath;
   bool _isLoading = true;
   bool _hasError = false;
@@ -70,17 +72,18 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
             _isLoading = false;
           });
         }
-      } else {
-        // Try to use placeholder
-        final placeholder = await _imageManager.getPlaceholderPath();
+        return;
+      }
 
-        if (mounted) {
-          setState(() {
-            _imagePath = placeholder;
-            _isLoading = false;
-            _hasError = placeholder == null;
-          });
-        }
+      // If not in cache, try to use placeholder
+      final placeholder = await _imageManager.getPlaceholderPath();
+
+      if (mounted) {
+        setState(() {
+          _imagePath = placeholder;
+          _isLoading = false;
+          _hasError = placeholder == null;
+        });
       }
     } catch (e) {
       print('Error loading image: $e');

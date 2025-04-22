@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:http/http.dart' as http;
+
+import 'supabase_service.dart';
 
 class CachedImageManager {
   static final CachedImageManager _instance = CachedImageManager._internal();
@@ -12,35 +14,24 @@ class CachedImageManager {
 
   CachedImageManager._internal();
 
-  static Database? _database;
+  final _supabaseService = SupabaseService();
+  Directory? _cacheDir;
 
-  Future<Database> get database async {
-    if (_database != null) return _database!;
-    _database = await _initDatabase();
-    return _database!;
-  }
+  // Initialize cache directory
+  Future<Directory> get cacheDirectory async {
+    if (_cacheDir != null) return _cacheDir!;
 
-  Future<Database> _initDatabase() async {
-    try {
-      String path = join(await getDatabasesPath(), 'image_cache.db');
-      return await openDatabase(path, version: 1, onCreate: _createDb);
-    } catch (e) {
-      print('Image cache database initialization error: $e');
-      rethrow;
+    final appDir = await getApplicationDocumentsDirectory();
+    _cacheDir = Directory('${appDir.path}/image_cache');
+
+    if (!await _cacheDir!.exists()) {
+      await _cacheDir!.create(recursive: true);
     }
+
+    return _cacheDir!;
   }
 
-  Future<void> _createDb(Database db, int version) async {
-    await db.execute('''
-      CREATE TABLE cached_images(
-        key TEXT PRIMARY KEY,
-        local_path TEXT NOT NULL,
-        last_accessed INTEGER NOT NULL
-      )
-    ''');
-  }
-
-  // Get cached image path or extract if not cached
+  // Get cached image path or download from Supabase
   Future<String?> getImagePath(String heritageSiteId, String imageName) async {
     final cacheKey = '$heritageSiteId/$imageName';
 
@@ -51,8 +42,8 @@ class CachedImageManager {
         return cachedPath;
       }
 
-      // Otherwise extract it from the assets bundle
-      return await _extractImageFromAssets(heritageSiteId, imageName);
+      // If not in cache, try to download from Supabase
+      return await _downloadImageFromSupabase(heritageSiteId, imageName);
     } catch (e) {
       print('Error getting image: $e');
       return null;
@@ -60,120 +51,104 @@ class CachedImageManager {
   }
 
   Future<String?> _getCachedImagePath(String cacheKey) async {
-    final db = await database;
-    final result = await db.query(
-      'cached_images',
-      where: 'key = ?',
-      whereArgs: [cacheKey],
-    );
+    final cacheDir = await cacheDirectory;
+    final localPath = '${cacheDir.path}/${cacheKey.replaceAll('/', '_')}';
+    final file = File(localPath);
 
-    if (result.isNotEmpty) {
-      final localPath = result.first['local_path'] as String;
-      final file = File(localPath);
-      if (await file.exists()) {
-        // Update last accessed time
-        await db.update(
-          'cached_images',
-          {'last_accessed': DateTime.now().millisecondsSinceEpoch},
-          where: 'key = ?',
-          whereArgs: [cacheKey],
-        );
-        return localPath;
-      }
+    if (await file.exists()) {
+      return localPath;
     }
+
     return null;
   }
 
-  Future<String?> _extractImageFromAssets(
-    String heritageSiteId,
-    String imageName,
-  ) async {
+  Future<String?> _downloadImageFromSupabase(
+      String siteId,
+      String imageName,
+      ) async {
     try {
-      final cacheKey = '$heritageSiteId/$imageName';
-      final assetPath = 'assets/images/$cacheKey';
+      await _supabaseService.initialize();
 
-      // Check if asset exists
-      final assetExists = await _checkAssetExists(assetPath);
-      if (!assetExists) {
-        print('Asset does not exist: $assetPath');
-        return null;
+      // Get image URL from Supabase
+      final imageUrl = _supabaseService.getImageUrl(siteId, imageName);
+
+      // Download the image
+      final response = await http.get(Uri.parse(imageUrl));
+      if (response.statusCode != 200) {
+        throw Exception('Failed to download image: ${response.statusCode}');
       }
 
-      // Load the asset
-      final ByteData data = await rootBundle.load(assetPath);
-      final dir = await getApplicationDocumentsDirectory();
-      final imageDir = Directory('${dir.path}/images');
-
-      // Create the directory if it doesn't exist
-      if (!await imageDir.exists()) {
-        await imageDir.create(recursive: true);
-      }
-
-      // Save the image to local storage
-      final targetPath = join(imageDir.path, cacheKey.replaceAll('/', '_'));
+      // Save to local cache
+      final cacheDir = await cacheDirectory;
+      final cacheKey = '$siteId/$imageName';
+      final targetPath = '${cacheDir.path}/${cacheKey.replaceAll('/', '_')}';
       final file = File(targetPath);
-      await file.writeAsBytes(data.buffer.asUint8List());
-
-      // Save to database
-      final db = await database;
-      await db.insert('cached_images', {
-        'key': cacheKey,
-        'local_path': targetPath,
-        'last_accessed': DateTime.now().millisecondsSinceEpoch,
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
+      await file.writeAsBytes(response.bodyBytes);
 
       return targetPath;
     } catch (e) {
-      print('Error extracting image from assets: $e');
+      print('Error downloading image from Supabase: $e');
       return null;
-    }
-  }
-
-  Future<bool> _checkAssetExists(String assetPath) async {
-    try {
-      await rootBundle.load(assetPath);
-      return true;
-    } catch (e) {
-      return false;
     }
   }
 
   // Use a placeholder image if the actual image can't be found
   Future<String?> getPlaceholderPath() async {
-    return await _extractImageFromAssets('common', 'placeholder.jpg');
+    try {
+      final placeholderAsset = 'assets/images/common/placeholder.jpg';
+      final cacheDir = await cacheDirectory;
+      final targetPath = '${cacheDir.path}/placeholder.jpg';
+      final file = File(targetPath);
+
+      if (await file.exists()) {
+        return targetPath;
+      }
+
+      // Extract from assets
+      final ByteData data = await rootBundle.load(placeholderAsset);
+      await file.writeAsBytes(data.buffer.asUint8List());
+
+      return targetPath;
+    } catch (e) {
+      print('Error getting placeholder: $e');
+      return null;
+    }
   }
 
-  // Clear old cached images (e.g., after 30 days of non-use)
-  Future<void> clearOldCache() async {
+  // Clear old cached images
+  Future<void> clearOldCache({int daysOld = 30}) async {
     try {
-      final db = await database;
-      final thirtyDaysAgo =
-          DateTime.now()
-              .subtract(const Duration(days: 30))
-              .millisecondsSinceEpoch;
+      final cacheDir = await cacheDirectory;
+      final cutoffDate = DateTime.now().subtract(Duration(days: daysOld));
 
-      final oldImages = await db.query(
-        'cached_images',
-        where: 'last_accessed < ?',
-        whereArgs: [thirtyDaysAgo],
-      );
-
-      for (final image in oldImages) {
-        final file = File(image['local_path'] as String);
-        if (await file.exists()) {
-          await file.delete();
+      await for (final entity in cacheDir.list()) {
+        if (entity is File) {
+          final stat = await entity.stat();
+          if (stat.modified.isBefore(cutoffDate)) {
+            await entity.delete();
+          }
         }
       }
 
-      await db.delete(
-        'cached_images',
-        where: 'last_accessed < ?',
-        whereArgs: [thirtyDaysAgo],
-      );
-
-      print('Cleared ${oldImages.length} old cached images');
+      print('Cleared old cached images');
     } catch (e) {
       print('Error clearing old cache: $e');
+    }
+  }
+
+  // Clear all cached images
+  Future<void> clearAllCache() async {
+    try {
+      final cacheDir = await cacheDirectory;
+
+      if (await cacheDir.exists()) {
+        await cacheDir.delete(recursive: true);
+        await cacheDir.create(recursive: true);
+      }
+
+      print('Cleared all cached images');
+    } catch (e) {
+      print('Error clearing all cache: $e');
     }
   }
 }
