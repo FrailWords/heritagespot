@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:heritage_spot/models/state.dart';
 import 'package:provider/provider.dart';
+import 'package:pull_to_refresh/pull_to_refresh.dart';
 
 import '../config/dev_config.dart';
 import '../models/heritage_site.dart';
@@ -35,6 +36,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
   final _heritageSiteService = HeritageSiteService();
   final _locationService = LocationService();
   final _networkService = NetworkService();
+  final RefreshController _refreshController = RefreshController();
   bool _isLoading = true;
   List<app_region.Region> _regions = [];
   bool _isOffline = false;
@@ -64,6 +66,12 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
   Map<String, List<HeritageSite>> _regionSitesCache = {};
   Map<String, List<HeritageSite>> _stateSitesCache = {};
 
+  final int _initialPageSize = 5;
+  bool _isLoadingMore = false;
+  bool _hasMoreItems = true;
+  final ScrollController _scrollController = ScrollController();
+  List<HeritageSite> _allLoadedSites = [];
+
   @override
   bool get wantKeepAlive => true;
 
@@ -74,6 +82,9 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     _checkConnectivity();
     _loadRegions();
     _tryGetUserLocation();
+
+    // Add scroll listener to detect when we need to load more items
+    _scrollController.addListener(_scrollListener);
   }
 
   void _checkConnectivity() async {
@@ -152,8 +163,13 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     }
   }
 
-  Future<void> _loadRegions() async {
+  Future<void> _loadRegions({bool forceRefresh = false}) async {
     if (!mounted) return;
+
+    if (forceRefresh) {
+      _regionSitesCache.clear();
+      _stateSitesCache.clear();
+    }
 
     setState(() => _isLoading = true);
 
@@ -209,85 +225,146 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     }
   }
 
-  Future<void> _loadSitesByRegion(String regionId) async {
+  Future<void> _loadSitesByRegion(
+    String regionId, {
+    bool forceRefresh = false,
+  }) async {
+    if (forceRefresh && _regionSitesCache.containsKey(regionId)) {
+      _regionSitesCache.remove(regionId);
+    }
+
     setState(() {
       _isLoading = true;
       _selectedRegionId = regionId;
       _selectedStateId = null;
-      // Find the current region for display purposes
       _currentRegion = _regions.firstWhere((r) => r.id == regionId);
       _currentState = null;
       _browseMode = BrowseMode.states;
       _selectedSiteType = 'all';
-
-      // Reset counts immediately to avoid stale data display
-      _siteTypeCounts = {
-        'all': 0,
-        'temple': 0,
-        'mosque': 0,
-        'church': 0,
-        'monument': 0
-      };
     });
 
     try {
-      List<HeritageSite> sites = [];
-
-      // Check if we already have these sites cached
-      if (_regionSitesCache.containsKey(regionId)) {
-        debugPrint('Using cached sites for region: $regionId');
-        sites = _regionSitesCache[regionId]!;
-      } else {
-        final languageProvider = Provider.of<LanguageProvider>(
-          context,
-          listen: false,
-        );
-        final languageCode = languageProvider.currentLanguage?.code;
-
-        // Get all sites for this region without type filtering
-        sites = await _heritageSiteService.getSitesByRegion(
-          regionId,
-          languageCode: languageCode,
-        );
-
-        // Cache the sites for this region
-        _regionSitesCache[regionId] = sites;
-      }
-
-      // Calculate site type counts manually
+      // Initialize counts manually
       Map<String, int> typeCounts = {
         'all': 0,
         'temple': 0,
         'mosque': 0,
         'church': 0,
-        'monument': 0
+        'monument': 0,
       };
 
-      for (final site in sites) {
-        typeCounts['all'] = (typeCounts['all'] ?? 0) + 1;
-        typeCounts[site.type] = (typeCounts[site.type] ?? 0) + 1;
-      }
+      // Calculate counts directly from region data without loading all site details
+      if (_currentRegion != null) {
+        for (final state in _currentRegion!.states) {
+          // Add to total count
+          typeCounts['all'] = (typeCounts['all'] ?? 0) + state.siteIds.length;
 
-      // Sort by distance if user location is available
-      final sortedSites = _sortSitesByDistance(sites, _userLocation);
+          // Count by type using the siteTypes map
+          for (final siteId in state.siteIds) {
+            final siteType = state.siteTypes[siteId] ?? 'unknown';
+            typeCounts[siteType] = (typeCounts[siteType] ?? 0) + 1;
+          }
+        }
+      }
 
       if (mounted) {
         setState(() {
-          _displaySites = sortedSites;
           _siteTypeCounts = typeCounts;
+          _displaySites = []; // Clear site display since we're showing states
           _isLoading = false;
         });
       }
     } catch (e) {
-      print('Error loading sites by region: $e');
+      print('Error loading region data: $e');
       if (mounted) {
         setState(() => _isLoading = false);
       }
     }
   }
 
-  Future<void> _loadSitesByState(String stateId) async {
-    // First, immediately reset the site type counts to prevent stale data display
+  // Scroll listener to detect when we need to load more items
+  void _scrollListener() {
+    if (_browseMode != BrowseMode.sites) return;
+
+    if (_scrollController.position.extentAfter < 500 &&
+        !_isLoadingMore &&
+        _hasMoreItems) {
+      _loadMoreSites();
+    }
+  }
+
+  @override
+  void dispose() {
+    _refreshController.dispose();
+    _scrollController.removeListener(_scrollListener);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _onRefresh() async {
+    try {
+      if (_browseMode == BrowseMode.regions) {
+        await _loadRegions(forceRefresh: true);
+      } else if (_browseMode == BrowseMode.states &&
+          _selectedRegionId != null) {
+        await _loadSitesByRegion(_selectedRegionId!, forceRefresh: true);
+      } else if (_browseMode == BrowseMode.sites && _selectedStateId != null) {
+        await _loadSitesByState(_selectedStateId!, forceRefresh: true);
+      }
+      _refreshController.refreshCompleted();
+    } catch (e) {
+      _refreshController.refreshFailed();
+      print('Refresh error: $e');
+    }
+  }
+
+  void _loadMoreSites() {
+    if (_allLoadedSites.isEmpty || _isLoadingMore || !_hasMoreItems) return;
+
+    setState(() {
+      _isLoadingMore = true;
+    });
+
+    // Calculate how many more items to load
+    final currentCount = _displaySites.length;
+    final nextBatchSize = 10; // Load 10 more items at a time
+    final endIndex = currentCount + nextBatchSize;
+
+    // Check if we have more items to load
+    if (endIndex >= _allLoadedSites.length) {
+      // No more items
+      setState(() {
+        _displaySites = _allLoadedSites;
+        _isLoadingMore = false;
+        _hasMoreItems = false;
+      });
+    } else {
+      // Load the next batch
+      setState(() {
+        _displaySites = _allLoadedSites.sublist(0, endIndex);
+        _isLoadingMore = false;
+      });
+    }
+
+    // Small delay to prevent too frequent updates
+    Future.delayed(Duration(milliseconds: 100), () {
+      setState(() {
+        _isLoadingMore = false;
+      });
+    });
+  }
+
+  Future<void> _loadSitesByState(
+    String stateId, {
+    bool forceRefresh = false,
+  }) async {
+    if (forceRefresh) {
+      final allSitesCacheKey = "${stateId}_all";
+      final filteredCacheKey = "${stateId}_${_selectedSiteType}";
+      _stateSitesCache.remove(allSitesCacheKey);
+      _stateSitesCache.remove(filteredCacheKey);
+    }
+
     setState(() {
       _isLoading = true;
       _selectedStateId = stateId;
@@ -361,7 +438,8 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
           filteredSites = _stateSitesCache[cacheKey]!;
         } else {
           // Filter sites by type
-          filteredSites = allSites.where((site) => site.type == _selectedSiteType).toList();
+          filteredSites =
+              allSites.where((site) => site.type == _selectedSiteType).toList();
           _stateSitesCache[cacheKey] = filteredSites;
         }
       }
@@ -369,12 +447,25 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
       // Sort by distance if user location is available
       final sortedSites = _sortSitesByDistance(filteredSites, _userLocation);
 
-      // Update the state with our manually calculated counts and sites
+      // Store all loaded sites
+      _allLoadedSites = sortedSites;
+
+      // Only display the initial batch for immediate response
+      final initialSites =
+          sortedSites.length > _initialPageSize
+              ? sortedSites.sublist(0, _initialPageSize)
+              : sortedSites;
+
+      // Set hasMoreItems flag
+      final hasMore = sortedSites.length > _initialPageSize;
+
+      // Update the state with our manually calculated counts and initial sites
       if (mounted) {
         setState(() {
           _siteTypeCounts = typeCounts;
-          _displaySites = sortedSites;
+          _displaySites = initialSites;
           _isLoading = false;
+          _hasMoreItems = hasMore;
         });
       }
     } catch (e) {
@@ -551,7 +642,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
 
   @override
   Widget build(BuildContext context) {
-    // Don't forget to call super.build for AutomaticKeepAliveClientMixin
     super.build(context);
 
     // Get current language
@@ -580,49 +670,60 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
                 )
                 : null, // Use default back button for regions view
       ),
-      body: Column(
-        children: [
-          // Offline indicator
-          if (_isOffline)
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.amber.shade100,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.amber.shade300),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.wifi_off, color: Colors.amber.shade800, size: 18),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _getLocalizedString('offline_mode'),
-                      style: TextStyle(color: Colors.amber.shade800),
+      body: SmartRefresher(
+        controller: _refreshController,
+        onRefresh: _onRefresh,
+        child: Column(
+          children: [
+            // Offline indicator
+            if (_isOffline)
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.amber.shade100,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.amber.shade300),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.wifi_off,
+                      color: Colors.amber.shade800,
+                      size: 18,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _getLocalizedString('offline_mode'),
+                        style: TextStyle(color: Colors.amber.shade800),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+
+            // Only show site type filters when in sites view
+            if (_browseMode == BrowseMode.sites) _buildSiteTypeSelector(),
+
+            // Main content based on browse mode
+            Expanded(
+              child:
+                  _isLoading && _displaySites.isEmpty
+                      ? _buildLoadingState()
+                      : _browseMode == BrowseMode.regions
+                      ? _buildRegionGrid()
+                      : _browseMode == BrowseMode.states
+                      ? _buildStateGrid()
+                      : _displaySites.isEmpty && !_isLoading
+                      ? _buildEmptyState()
+                      : _buildSiteList(),
             ),
-
-          // Only show site type filters when in sites view
-          if (_browseMode == BrowseMode.sites) _buildSiteTypeSelector(),
-
-          // Main content based on browse mode
-          Expanded(
-            child:
-                _isLoading && _displaySites.isEmpty
-                    ? _buildLoadingState()
-                    : _browseMode == BrowseMode.regions
-                    ? _buildRegionGrid()
-                    : _browseMode == BrowseMode.states
-                    ? _buildStateGrid()
-                    : _displaySites.isEmpty && !_isLoading
-                    ? _buildEmptyState()
-                    : _buildSiteList(),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -806,7 +907,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
   }
 
   Widget _buildSiteList() {
-    if (_isLoading) {
+    if (_isLoading && _displaySites.isEmpty) {
       return ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: 5,
@@ -820,9 +921,24 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     }
 
     return ListView.builder(
+      controller: _scrollController,
       padding: const EdgeInsets.all(16),
-      itemCount: _displaySites.length,
+      itemCount: _displaySites.length + (_hasMoreItems ? 1 : 0),
+      // +1 for loading indicator
       itemBuilder: (context, index) {
+        // If we've reached the end and have more items, show a loading indicator
+        if (index == _displaySites.length) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2.0,
+                color: HeritageTheme.primary,
+              ),
+            ),
+          );
+        }
+
         return Padding(
           padding: const EdgeInsets.only(bottom: 16),
           child: GestureDetector(

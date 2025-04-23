@@ -1,6 +1,7 @@
+import 'dart:math' show sin, cos, sqrt, atan2, pi;
+
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'dart:math' show sin, cos, sqrt, atan2, pi;
 
 import '../config/env_config.dart';
 
@@ -23,6 +24,9 @@ class SupabaseService {
       await Supabase.initialize(
         url: EnvConfig.supabaseUrl,
         anonKey: EnvConfig.supabaseAnonKey,
+        headers: {
+          'Cache-Control': 'max-age=3600', // Cache responses for 1 hour
+        },
       );
       _client = Supabase.instance.client;
       _initialized = true;
@@ -170,14 +174,16 @@ class SupabaseService {
 
   /// Get nearby heritage sites using geospatial query
   Future<List<Map<String, dynamic>>> getNearbyHeritageSites(
-      double lat,
-      double lon,
-      double radiusInKm, {
-        String? languageCode,
-      }) async {
+    double lat,
+    double lon,
+    double radiusInKm, {
+    String? languageCode,
+  }) async {
     try {
       final lang = languageCode ?? 'eng_Latn';
-      debugPrint('Implementing client-side nearby sites for: lat=$lat, lon=$lon, radius=$radiusInKm, lang_code=$lang');
+      debugPrint(
+        'Implementing client-side nearby sites for: lat=$lat, lon=$lon, radius=$radiusInKm, lang_code=$lang',
+      );
 
       // Fetch all sites for the given language
       final allSites = await getHeritageSites(languageCode: lang);
@@ -194,7 +200,6 @@ class SupabaseService {
           if (location != null &&
               location.containsKey('latitude') &&
               location.containsKey('longitude')) {
-
             final siteLat = location['latitude'] as double;
             final siteLon = location['longitude'] as double;
 
@@ -216,14 +221,15 @@ class SupabaseService {
       }
 
       // Sort by distance
-      filteredSites.sort((a, b) =>
-          (a['distance'] as double).compareTo(b['distance'] as double)
+      filteredSites.sort(
+        (a, b) => (a['distance'] as double).compareTo(b['distance'] as double),
       );
 
       // Limit to 20 sites to avoid overwhelming the UI
-      final limitedSites = filteredSites.length > 20
-          ? filteredSites.sublist(0, 20)
-          : filteredSites;
+      final limitedSites =
+          filteredSites.length > 20
+              ? filteredSites.sublist(0, 20)
+              : filteredSites;
 
       debugPrint('Found ${limitedSites.length} nearby sites client-side');
       return limitedSites;
@@ -234,7 +240,12 @@ class SupabaseService {
   }
 
   // Helper method to calculate distance between two coordinates (in km)
-  double _calculateDistance(double lat1, double lon1, double lat2, double lon2) {
+  double _calculateDistance(
+    double lat1,
+    double lon1,
+    double lat2,
+    double lon2,
+  ) {
     const R = 6371.0; // Earth radius in kilometers
 
     // Convert to radians
@@ -247,10 +258,10 @@ class SupabaseService {
     final dLat = lat2Rad - lat1Rad;
     final dLon = lon2Rad - lon1Rad;
 
-    final a = sin(dLat/2) * sin(dLat/2) +
-        cos(lat1Rad) * cos(lat2Rad) *
-            sin(dLon/2) * sin(dLon/2);
-    final c = 2 * atan2(sqrt(a), sqrt(1-a));
+    final a =
+        sin(dLat / 2) * sin(dLat / 2) +
+        cos(lat1Rad) * cos(lat2Rad) * sin(dLon / 2) * sin(dLon / 2);
+    final c = 2 * atan2(sqrt(a), sqrt(1 - a));
 
     return R * c; // Distance in km
   }

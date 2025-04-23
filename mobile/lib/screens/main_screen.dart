@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
+import 'package:pull_to_refresh/pull_to_refresh.dart';
 
 import '../config/dev_config.dart';
 import '../models/heritage_site.dart';
@@ -32,6 +34,7 @@ class _MainScreenState extends State<MainScreen>
   final _heritageSiteService = HeritageSiteService();
   final _locationService = LocationService();
   final _networkService = NetworkService();
+  final RefreshController _refreshController = RefreshController();
 
   List<HeritageSite> _sites = [];
   bool _isLoading = true;
@@ -52,11 +55,18 @@ class _MainScreenState extends State<MainScreen>
   LanguageProvider? _languageProvider;
   bool _isProviderInitialized = false;
 
+  final int _initialPageSize = 5;
+  bool _isLoadingMore = false;
+  bool _hasMoreItems = true;
+  final ScrollController _scrollController = ScrollController();
+  List<HeritageSite> _allLoadedSites = [];
+
   @override
   void initState() {
     super.initState();
     _startLoadingAnimation();
     _checkConnectivity();
+    _scrollController.addListener(_scrollListener);
     // Move data loading to didChangeDependencies
   }
 
@@ -78,11 +88,57 @@ class _MainScreenState extends State<MainScreen>
   @override
   void dispose() {
     _progressTimer?.cancel();
+    _refreshController.dispose();
+    _scrollController.removeListener(_scrollListener);
+    _scrollController.dispose();
     // Safe way to clean up
     if (_isProviderInitialized && _languageProvider != null) {
       _languageProvider!.removeLanguageChangeListener(_onLanguageChanged);
     }
     super.dispose();
+  }
+
+  void _scrollListener() {
+    if (_scrollController.position.extentAfter < 500 &&
+        !_isLoadingMore &&
+        _hasMoreItems) {
+      _loadMoreSites();
+    }
+  }
+
+  Future<void> _onRefresh() async {
+    try {
+      // Clear caches to force fresh data
+      _heritageSiteService.clearSearchCache();
+
+      if (_viewMode == ViewMode.nearby && _userLocation != null) {
+        await _loadNearbySites();
+      } else {
+        await _loadAllSites();
+      }
+      _refreshController.refreshCompleted();
+    } catch (e) {
+      _refreshController.refreshFailed();
+      print('Refresh error: $e');
+    }
+  }
+
+  void _loadMoreSites() {
+    if (_allLoadedSites.isEmpty || _isLoadingMore || !_hasMoreItems) return;
+
+    setState(() {
+      _isLoadingMore = true;
+    });
+
+    final currentCount = _sites.length;
+    final nextBatchSize = 10;
+    final endIndex = min(currentCount + nextBatchSize, _allLoadedSites.length);
+
+    setState(() {
+      _sites = _allLoadedSites.sublist(0, endIndex);
+      _isLoadingMore = false;
+      _hasMoreItems = endIndex < _allLoadedSites.length;
+    });
   }
 
   void _checkConnectivity() async {
@@ -180,9 +236,9 @@ class _MainScreenState extends State<MainScreen>
   }
 
   List<HeritageSite> _sortSitesByDistance(
-      List<HeritageSite> sites,
-      Position? fromPosition,
-      ) {
+    List<HeritageSite> sites,
+    Position? fromPosition,
+  ) {
     if (fromPosition == null) return sites;
 
     return List.from(sites)..sort((a, b) {
@@ -251,19 +307,25 @@ class _MainScreenState extends State<MainScreen>
       _userLocation = position;
 
       // Get nearby sites from service
-      List<HeritageSite> nearbySites = await _heritageSiteService.getNearbyHeritageSites(
-        position.latitude,
-        position.longitude,
-        50.0, // 50km radius
-        languageCode: currentLanguageCode,
-      );
+      List<HeritageSite> nearbySites = await _heritageSiteService
+          .getNearbyHeritageSites(
+            position.latitude,
+            position.longitude,
+            50.0, // 50km radius
+            languageCode: currentLanguageCode,
+          );
 
       print("Found ${nearbySites.length} sites within 50km radius");
 
       // Filter by site type if needed
       if (_selectedSiteType != 'all') {
-        nearbySites = nearbySites.where((site) => site.type == _selectedSiteType).toList();
-        print("Filtered to ${nearbySites.length} sites of type $_selectedSiteType");
+        nearbySites =
+            nearbySites
+                .where((site) => site.type == _selectedSiteType)
+                .toList();
+        print(
+          "Filtered to ${nearbySites.length} sites of type $_selectedSiteType",
+        );
       }
 
       // Sort by distance
@@ -311,30 +373,41 @@ class _MainScreenState extends State<MainScreen>
         try {
           position = await _locationService.getCurrentLocation();
         } catch (e) {
-          // Just log the error and continue without location
           print('Location error (non-critical): $e');
         }
       }
 
       // Get all sites from the service
-      List<HeritageSite> sites = await _heritageSiteService.getAllSites(
+      List<HeritageSite> allSites = await _heritageSiteService.getAllSites(
         languageCode: currentLanguageCode,
         siteType: _selectedSiteType != 'all' ? _selectedSiteType : null,
       );
 
-      print("Found ${sites.length} total sites in $currentLanguageCode");
+      print("Found ${allSites.length} total sites in $currentLanguageCode");
 
       // Sort sites by distance if position is available
       final sortedSites =
-      position != null ? _sortSitesByDistance(sites, position) : sites;
+          position != null
+              ? _sortSitesByDistance(allSites, position)
+              : allSites;
+
+      // Store all loaded sites
+      _allLoadedSites = sortedSites;
+
+      // Only display the initial batch
+      final initialSites =
+          sortedSites.length > _initialPageSize
+              ? sortedSites.sublist(0, _initialPageSize)
+              : sortedSites;
 
       if (mounted) {
         setState(() {
-          _sites = sortedSites;
+          _sites = initialSites;
           _isFirstLoad = false;
-          _hasResults = sites.isNotEmpty;
+          _hasResults = allSites.isNotEmpty;
           _viewMode = ViewMode.list;
           _userLocation = position;
+          _hasMoreItems = sortedSites.length > _initialPageSize;
 
           // Cache these results
           _heritageSiteService.cacheSearchResults(sortedSites);
@@ -358,7 +431,7 @@ class _MainScreenState extends State<MainScreen>
       MaterialPageRoute(
         builder:
             (context) =>
-            RegionalBrowseScreen(initialSiteType: _selectedSiteType),
+                RegionalBrowseScreen(initialSiteType: _selectedSiteType),
       ),
     );
   }
@@ -456,11 +529,11 @@ class _MainScreenState extends State<MainScreen>
                 ? _getLocalizedString('explore_heritage')
                 : _viewMode == ViewMode.nearby
                 ? _getLocalizedString('no_sites_nearby') +
-                '\n' +
-                _getLocalizedString('try_expanding_search')
+                    '\n' +
+                    _getLocalizedString('try_expanding_search')
                 : _getLocalizedString('no_sites_found') +
-                '\n' +
-                _getLocalizedString('try_different_search'),
+                    '\n' +
+                    _getLocalizedString('try_different_search'),
             textAlign: TextAlign.center,
             style: HeritageTheme.bodyLarge.copyWith(color: Colors.grey),
           ),
@@ -543,7 +616,10 @@ class _MainScreenState extends State<MainScreen>
                   if (_isOffline)
                     Container(
                       margin: const EdgeInsets.only(top: 8, bottom: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.amber.shade100,
                         borderRadius: BorderRadius.circular(8),
@@ -551,7 +627,11 @@ class _MainScreenState extends State<MainScreen>
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.wifi_off, color: Colors.amber.shade800, size: 18),
+                          Icon(
+                            Icons.wifi_off,
+                            color: Colors.amber.shade800,
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -576,49 +656,68 @@ class _MainScreenState extends State<MainScreen>
 
             // Content Area
             Expanded(
-              child:
-              _isLoading
-                  ? ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: 5, // Show 5 skeleton items while loading
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: SiteCardSkeleton(),
-                  );
-                },
-              )
-                  : _sites.isEmpty
-                  ? _buildEmptyState()
-                  : ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: _sites.length,
-                keyboardDismissBehavior:
-                ScrollViewKeyboardDismissBehavior.onDrag,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: GestureDetector(
-                      onTap: () {
-                        // Navigate to detail screen, preserving our state
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder:
-                                (context) => HeritageSiteDetailScreen(
-                              site: _sites[index],
-                            ),
-                          ),
-                        );
-                      },
-                      child: HeritageSiteCard(
-                        site: _sites[index],
-                        userLocation: _userLocation,
-                        showDistance: true,
-                      ),
-                    ),
-                  );
-                },
+              child: SmartRefresher(
+                controller: _refreshController,
+                onRefresh: _onRefresh,
+                child:
+                    _isLoading
+                        ? ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: 5,
+                          itemBuilder: (context, index) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: SiteCardSkeleton(),
+                            );
+                          },
+                        )
+                        : _sites.isEmpty
+                        ? _buildEmptyState()
+                        : ListView.builder(
+                          controller: _scrollController,
+                          padding: const EdgeInsets.all(16),
+                          itemCount: _sites.length + (_hasMoreItems ? 1 : 0),
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          itemBuilder: (context, index) {
+                            // Show loading indicator at the end
+                            if (index == _sites.length) {
+                              return Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16,
+                                  ),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.0,
+                                    color: HeritageTheme.primary,
+                                  ),
+                                ),
+                              );
+                            }
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => HeritageSiteDetailScreen(
+                                            site: _sites[index],
+                                          ),
+                                    ),
+                                  );
+                                },
+                                child: HeritageSiteCard(
+                                  site: _sites[index],
+                                  userLocation: _userLocation,
+                                  showDistance: true,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
               ),
             ),
           ],
@@ -675,11 +774,7 @@ class _MainScreenState extends State<MainScreen>
                   _buildSiteTypeChip('temple', 'temples', Icons.temple_hindu),
                   _buildSiteTypeChip('mosque', 'mosques', Icons.mosque),
                   _buildSiteTypeChip('church', 'churches', Icons.church),
-                  _buildSiteTypeChip(
-                    'monument',
-                    'monuments',
-                    Icons.castle,
-                  ),
+                  _buildSiteTypeChip('monument', 'monuments', Icons.castle),
                 ],
               ),
 
@@ -720,9 +815,9 @@ class _MainScreenState extends State<MainScreen>
   Widget _buildSiteTypeChip(String type, String labelKey, IconData icon) {
     final isSelected = _selectedSiteType == type;
     final color =
-    type == 'all'
-        ? HeritageTheme.primary
-        : HeritageTheme.getSiteColor(type);
+        type == 'all'
+            ? HeritageTheme.primary
+            : HeritageTheme.getSiteColor(type);
 
     return Padding(
       padding: const EdgeInsets.only(right: 12.0),
@@ -739,11 +834,7 @@ class _MainScreenState extends State<MainScreen>
         backgroundColor: isSelected ? color : color.withOpacity(0.1),
         selectedColor: color,
         checkmarkColor: Colors.white,
-        avatar: Icon(
-          icon,
-          color: isSelected ? Colors.white : color,
-          size: 18,
-        ),
+        avatar: Icon(icon, color: isSelected ? Colors.white : color, size: 18),
         elevation: isSelected ? 2 : 0,
         padding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       ),
@@ -775,33 +866,33 @@ class _MainScreenState extends State<MainScreen>
             const SizedBox(width: 12),
             Expanded(
               child:
-              _viewMode == ViewMode.nearby
-                  ? ElevatedButton.icon(
-                onPressed: _loadAllSites, // Reset to all sites
-                icon: const Icon(Icons.clear),
-                label: Text(_getLocalizedString('show_all')),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: HeritageTheme.info,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              )
-                  : ElevatedButton.icon(
-                onPressed: _loadNearbySites,
-                icon: const Icon(Icons.near_me),
-                label: Text(_getLocalizedString('near_me')),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: HeritageTheme.success,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
+                  _viewMode == ViewMode.nearby
+                      ? ElevatedButton.icon(
+                        onPressed: _loadAllSites, // Reset to all sites
+                        icon: const Icon(Icons.clear),
+                        label: Text(_getLocalizedString('show_all')),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: HeritageTheme.info,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      )
+                      : ElevatedButton.icon(
+                        onPressed: _loadNearbySites,
+                        icon: const Icon(Icons.near_me),
+                        label: Text(_getLocalizedString('near_me')),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: HeritageTheme.success,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
             ),
           ],
         ),

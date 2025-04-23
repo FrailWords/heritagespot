@@ -637,12 +637,14 @@ class HeritageSiteService {
 
         // Save region to cache
         final regionFile = File('${regionsDir.path}/${id}.json');
-        await regionFile.writeAsString(jsonEncode({
-          'id': id,
-          'name': name,
-          'data': dataJson,
-          'version': version
-        }));
+        await regionFile.writeAsString(
+          jsonEncode({
+            'id': id,
+            'name': name,
+            'data': dataJson,
+            'version': version,
+          }),
+        );
 
         debugPrint('Saved region: $name');
 
@@ -658,13 +660,15 @@ class HeritageSiteService {
 
           // Save state to cache
           final stateFile = File('${statesDir.path}/${stateId}.json');
-          await stateFile.writeAsString(jsonEncode({
-            'id': stateId,
-            'name': stateName,
-            'region_id': id,
-            'data': stateDataJson,
-            'version': stateVersion
-          }));
+          await stateFile.writeAsString(
+            jsonEncode({
+              'id': stateId,
+              'name': stateName,
+              'region_id': id,
+              'data': stateDataJson,
+              'version': stateVersion,
+            }),
+          );
 
           debugPrint('Saved state: $stateName in region: $name');
         }
@@ -812,7 +816,9 @@ class HeritageSiteService {
 
           // Check if we have latest data
           final currentVersion = await VersionManager.getCurrentDataVersion();
-          final needsUpdate = await _supabaseService.isNewVersionAvailable(currentVersion);
+          final needsUpdate = await _supabaseService.isNewVersionAvailable(
+            currentVersion,
+          );
 
           if (needsUpdate) {
             debugPrint('New regions data available, updating...');
@@ -855,10 +861,10 @@ class HeritageSiteService {
 
   // Helper method to load regions from cache
   Future<List<app_region.Region>> _loadRegionsFromCache(
-      List<app_region.Region> regions,
-      String languageCode,
-      String? siteType,
-      ) async {
+    List<app_region.Region> regions,
+    String languageCode,
+    String? siteType,
+  ) async {
     final cacheDir = await cacheDirectory;
     final regionsDir = Directory('${cacheDir.path}/regions');
     final statesDir = Directory('${cacheDir.path}/states');
@@ -881,24 +887,34 @@ class HeritageSiteService {
               if (stateEntity is File && stateEntity.path.endsWith('.json')) {
                 try {
                   final stateContent = await stateEntity.readAsString();
-                  final stateData = jsonDecode(stateContent) as Map<String, dynamic>;
+                  final stateData =
+                      jsonDecode(stateContent) as Map<String, dynamic>;
 
                   if (stateData['region_id'] == regionId) {
                     final stateId = stateData['id'] as String;
 
                     // Find state in region
-                    final stateIndex = region.states.indexWhere((s) => s.id == stateId);
+                    final stateIndex = region.states.indexWhere(
+                      (s) => s.id == stateId,
+                    );
                     if (stateIndex >= 0) {
                       final state = region.states[stateIndex];
 
                       // Add site IDs directly from state data
-                      final stateDataJson = stateData['data'] as Map<String, dynamic>;
-                      if (stateDataJson.containsKey('siteIds') && stateDataJson['siteIds'] is List) {
-                        List<String> siteIds = List<String>.from(stateDataJson['siteIds']);
+                      final stateDataJson =
+                          stateData['data'] as Map<String, dynamic>;
+                      if (stateDataJson.containsKey('siteIds') &&
+                          stateDataJson['siteIds'] is List) {
+                        List<String> siteIds = List<String>.from(
+                          stateDataJson['siteIds'],
+                        );
 
                         // Add site types if available
-                        if (stateDataJson.containsKey('siteTypes') && stateDataJson['siteTypes'] is Map) {
-                          final siteTypes = stateDataJson['siteTypes'] as Map<String, dynamic>;
+                        if (stateDataJson.containsKey('siteTypes') &&
+                            stateDataJson['siteTypes'] is Map) {
+                          final siteTypes =
+                              stateDataJson['siteTypes']
+                                  as Map<String, dynamic>;
 
                           for (final siteId in siteIds) {
                             final type = siteTypes[siteId] ?? 'temple';
@@ -1243,25 +1259,28 @@ class HeritageSiteService {
   Future<Map<String, int>> getSiteTypeCounts({
     String? regionId,
     String? stateId,
+    String? siteType,
   }) async {
-    // Try Supabase if online
-    final isConnected = await _networkService.isConnected();
-    if (isConnected) {
-      try {
-        await _supabaseService.initialize();
-
-        return await _supabaseService.getSiteTypeCounts(
-          regionId: regionId,
-          stateId: stateId,
-        );
-      } catch (e) {
-        debugPrint('Error getting site type counts from Supabase: $e');
-      }
-    }
-
-    // If offline or error, calculate from cache
     try {
-      final counts = <String, int>{
+      // First try the server function
+      if (await _networkService.isConnected()) {
+        try {
+          final counts = await _supabaseService.getSiteTypeCounts(
+            regionId: regionId,
+            stateId: stateId,
+            siteType: siteType,
+          );
+          return counts;
+        } catch (e) {
+          debugPrint(
+            'Server-side count error (falling back to client-side): $e',
+          );
+          // Fall through to client-side implementation
+        }
+      }
+
+      // Client-side implementation if server fails
+      Map<String, int> counts = {
         'all': 0,
         'temple': 0,
         'mosque': 0,
@@ -1269,20 +1288,18 @@ class HeritageSiteService {
         'monument': 0,
       };
 
+      // Get the sites based on the provided filters
       List<HeritageSite> sites = [];
 
       if (stateId != null) {
-        // Get sites for this state
         sites = await getSitesByState(stateId);
       } else if (regionId != null) {
-        // Get sites for this region
         sites = await getSitesByRegion(regionId);
       } else {
-        // Get all sites
         sites = await getAllSites();
       }
 
-      // Count sites by type
+      // Count by type
       for (final site in sites) {
         counts['all'] = (counts['all'] ?? 0) + 1;
         counts[site.type] = (counts[site.type] ?? 0) + 1;
