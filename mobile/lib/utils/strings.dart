@@ -157,6 +157,13 @@ class AppStrings {
       'legends_and_stories': 'Legends and Stories',
       'also_known_for': 'Also known for',
       'see_more': 'See more',
+      'favorites': 'Favorites',
+      'favorites_coming_soon': 'Favorites Coming Soon',
+      'save_sites_for_later': 'You will be able to save your favorite heritage sites here.',
+      'no_favorites_yet': 'No Favorites Yet',
+      'tap_heart_to_save': 'Tap the heart icon on any heritage site to save it here.',
+      'saved_sites': 'saved sites',
+      'showing_nearby_sites': 'Showing heritage sites near your current location',
 
       // English state translations
       'state_tamil_nadu': 'Tamil Nadu',
@@ -338,6 +345,13 @@ class AppStrings {
       'error_sharing_qr': 'क्यूआर कोड साझा करने में त्रुटि',
       'also_known_for': 'इसके लिए भी जाना जाता है',
       'see_more': 'और देखें',
+      'favorites': 'पसंदीदा',
+      'favorites_coming_soon': 'पसंदीदा जल्द आ रहे हैं',
+      'save_sites_for_later': 'आप अपने पसंदीदा विरासत स्थलों को यहां सहेज सकेंगे।',
+      'no_favorites_yet': 'अभी तक कोई पसंदीदा नहीं',
+      'tap_heart_to_save': 'किसी भी विरासत स्थल पर दिल के आइकन पर टैप करके उसे यहां सहेजें।',
+      'saved_sites': 'सहेजे गए स्थल',
+      'showing_nearby_sites': 'आपके वर्तमान स्थान के पास विरासत स्थल दिखा रहा है',
 
       // Hindi state translations
       'state_tamil_nadu': 'तमिलनाडु',
@@ -519,6 +533,13 @@ class AppStrings {
       'error_sharing_qr': 'QR ಕೋಡ್ ಹಂಚಿಕೊಳ್ಳುವಲ್ಲಿ ದೋಷ',
       'also_known_for': 'ಇದಕ್ಕಾಗಿಯೂ ಪ್ರಸಿದ್ಧವಾಗಿದೆ',
       'see_more': 'ಇನ್ನಷ್ಟು ನೋಡಿ',
+      'favorites': 'ಮೆಚ್ಚಿನವುಗಳು',
+      'favorites_coming_soon': 'ಮೆಚ್ಚಿನವುಗಳು ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿವೆ',
+      'save_sites_for_later': 'ನಿಮ್ಮ ಮೆಚ್ಚಿನ ಪರಂಪರೆ ತಾಣಗಳನ್ನು ಇಲ್ಲಿ ಉಳಿಸಬಹುದು.',
+      'no_favorites_yet': 'ಇನ್ನೂ ಯಾವುದೇ ಮೆಚ್ಚಿನವುಗಳಿಲ್ಲ',
+      'tap_heart_to_save': 'ಯಾವುದೇ ಪರಂಪರೆ ತಾಣದಲ್ಲಿ ಹೃದಯದ ಐಕಾನ್ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ ಇಲ್ಲಿ ಉಳಿಸಿ.',
+      'saved_sites': 'ಉಳಿಸಿದ ತಾಣಗಳು',
+      'showing_nearby_sites': 'ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಸ್ಥಳದ ಸಮೀಪದ ಪರಂಪರೆ ತಾಣಗಳನ್ನು ತೋರಿಸುತ್ತಿದೆ',
 
       // Kannada (kan_Knda) state translations
       'state_tamil_nadu': 'ತಮಿಳುನಾಡು',
@@ -700,6 +721,13 @@ class AppStrings {
       'error_sharing_qr': 'QR കോഡ് പങ്കിടുന്നതിൽ പിശക്',
       'also_known_for': 'ഇതിനും പ്രശസ്തമാണ്',
       'see_more': 'കൂടുതൽ കാണുക',
+      'favorites': 'പ്രിയപ്പെട്ടവ',
+      'favorites_coming_soon': 'പ്രിയപ്പെട്ടവ ഉടൻ വരുന്നു',
+      'save_sites_for_later': 'നിങ്ങളുടെ പ്രിയപ്പെട്ട പൈതൃക സ്ഥലങ്ങൾ ഇവിടെ സംരക്ഷിക്കാനാകും.',
+      'no_favorites_yet': 'ഇതുവരെ പ്രിയപ്പെട്ടവ ഇല്ല',
+      'tap_heart_to_save': 'ഏതെങ്കിലും പൈതൃക സ്ഥലത്തിലെ ഹാർട്ട് ഐക്കണിൽ ടാപ്പ് ചെയ്ത് ഇവിടെ സംരക്ഷിക്കുക.',
+      'saved_sites': 'സംരക്ഷിച്ച സ്ഥലങ്ങൾ',
+      'showing_nearby_sites': 'നിങ്ങളുടെ നിലവിലെ സ്ഥാനത്തിനടുത്തുള്ള പൈതൃക സ്ഥലങ്ങൾ കാണിക്കുന്നു',
 
       // Malayalam (mal_Mlym) state translations
       'state_tamil_nadu': 'തമിഴ്‌നാട്',
@@ -881,6 +909,13 @@ class AppStrings {
       'error_sharing_qr': 'QR குறியீட்டைப் பகிர்வதில் பிழை',
       'also_known_for': 'இதற்காகவும் அறியப்படுகிறது',
       'see_more': 'மேலும் பார்க்க',
+      'favorites': 'பிடித்தவை',
+      'favorites_coming_soon': 'பிடித்தவை விரைவில் வருகின்றன',
+      'save_sites_for_later': 'உங்களுக்குப் பிடித்த பாரம்பரிய தளங்களை இங்கே சேமிக்கலாம்.',
+      'no_favorites_yet': 'இதுவரை பிடித்தவை எதுவும் இல்லை',
+      'tap_heart_to_save': 'எந்த பாரம்பரிய தளத்திலும் இதய ஐகான் மீது தட்டி இங்கே சேமிக்கவும்.',
+      'saved_sites': 'சேமித்த தளங்கள்',
+      'showing_nearby_sites': 'உங்கள் தற்போதைய இருப்பிடத்திற்கு அருகில் உள்ள பாரம்பரிய தளங்களைக் காட்டுகிறது',
 
       // Tamil (tam_Taml) state translations
       'state_tamil_nadu': 'தமிழ்நாடு',
@@ -1065,6 +1100,13 @@ class AppStrings {
       'no_sites_loaded': 'వారసత్వ స్థలాలు ఏవీ కనుగొనబడలేదు. దయచేసి యాప్‌ని నవీకరించండి.',
       'also_known_for': 'దీని కోసం కూడా ప్రసిద్ధి చెందింది',
       'see_more': 'మరిన్ని చూడండి',
+      'favorites': 'ఇష్టమైనవి',
+      'favorites_coming_soon': 'ఇష్టమైనవి త్వరలో వస్తున్నాయి',
+      'save_sites_for_later': 'మీకు ఇష్టమైన వారసత్వ ప్రదేశాలను ఇక్కడ సేవ్ చేసుకోవచ్చు.',
+      'no_favorites_yet': 'ఇంకా ఇష్టమైనవి లేవు',
+      'tap_heart_to_save': 'ఏదైనా వారసత్వ ప్రదేశంలో హార్ట్ ఐకాన్‌పై నొక్కి దాన్ని ఇక్కడ సేవ్ చేసుకోండి.',
+      'saved_sites': 'సేవ్ చేసిన ప్రదేశాలు',
+      'showing_nearby_sites': 'మీ ప్రస్తుత స్థానానికి దగ్గరలో ఉన్న వారసత్వ ప్రదేశాలను చూపిస్తోంది',
 
       // Telugu (tel_Telu) state translations
       'state_tamil_nadu': 'తమిళనాడు',
@@ -1250,6 +1292,13 @@ class AppStrings {
       'no_sites_loaded': 'कोणतीही वारसा स्थळे आढळली नाहीत. कृपया अॅप अपडेट करा.',
       'also_known_for': 'याकरिताही प्रसिद्ध आहे',
       'see_more': 'अधिक पहा',
+      'favorites': 'आवडते',
+      'favorites_coming_soon': 'आवडते लवकरच येत आहेत',
+      'save_sites_for_later': 'तुम्ही तुमच्या आवडत्या वारसा स्थळांना येथे जतन करू शकाल.',
+      'no_favorites_yet': 'अद्याप कोणतेही आवडते नाहीत',
+      'tap_heart_to_save': 'कोणत्याही वारसा स्थळावरील हृदय आयकॉनवर टॅप करून ते येथे जतन करा.',
+      'saved_sites': 'जतन केलेली स्थळे',
+      'showing_nearby_sites': 'तुमच्या वर्तमान स्थानाजवळील वारसा स्थळे दाखवत आहे',
 
       // Marathi (mar_Deva) state translations
       'state_tamil_nadu': 'तामिळनाडू',
@@ -1436,6 +1485,13 @@ class AppStrings {
       'no_sites_loaded': 'কোনো ঐতিহ্যবাহী স্থান পাওয়া যায়নি। অনুগ্রহ করে অ্যাপ আপডেট করুন।',
       'also_known_for': 'এর জন্যও পরিচিত',
       'see_more': 'আরও দেখুন',
+      'favorites': 'পছন্দসই',
+      'favorites_coming_soon': 'পছন্দসই শীঘ্রই আসছে',
+      'save_sites_for_later': 'আপনি এখানে আপনার প্রিয় ঐতিহ্যবাহী স্থানগুলি সংরক্ষণ করতে পারবেন।',
+      'no_favorites_yet': 'এখনও কোনও পছন্দসই নেই',
+      'tap_heart_to_save': 'যেকোনো ঐতিহ্যবাহী স্থানে হার্ট আইকনে ট্যাপ করে এখানে সংরক্ষণ করুন।',
+      'saved_sites': 'সংরক্ষিত স্থান',
+      'showing_nearby_sites': 'আপনার বর্তমান অবস্থানের কাছাকাছি ঐতিহ্যবাহী স্থান দেখাচ্ছে',
 
       // Bengali (ben_Beng) state translations
       'state_tamil_nadu': 'তামিলনাড়ু',
@@ -1622,6 +1678,13 @@ class AppStrings {
       'no_sites_loaded': 'કોઈ વારસાગત સ્થળો મળ્યા નથી. કૃપા કરીને એપ અપડેટ કરો.',
       'also_known_for': 'આ માટે પણ જાણીતું છે',
       'see_more': 'વધુ જુઓ',
+      'favorites': 'મનપસંદ',
+      'favorites_coming_soon': 'મનપસંદ ટૂંક સમયમાં આવી રહ્યા છે',
+      'save_sites_for_later': 'તમે અહીં તમારી મનપસંદ વારસાગત સ્થળો સાચવી શકશો.',
+      'no_favorites_yet': 'હજુ સુધી કોઈ મનપસંદ નથી',
+      'tap_heart_to_save': 'કોઈપણ વારસાગત સ્થળ પર હૃદયના આઇકોન પર ટેપ કરીને તેને અહીં સાચવો.',
+      'saved_sites': 'સાચવેલા સ્થળો',
+      'showing_nearby_sites': 'તમારા વર્તમાન સ્થાનની નજીકના વારસાગત સ્થળો બતાવી રહ્યું છે',
 
       // Gujarati (guj_Gujr) state translations
       'state_tamil_nadu': 'તમિલનાડુ',
@@ -1807,6 +1870,13 @@ class AppStrings {
       'no_sites_loaded': 'کوئی ورثے کا مقام نہیں ملا۔ براہ کرم ایپ کو اپڈیٹ کریں۔',
       'also_known_for': 'اس کے لیے بھی مشہور ہے',
       'see_more': 'مزید دیکھیں',
+      'favorites': 'پسندیدہ',
+      'favorites_coming_soon': 'پسندیدہ جلد آ رہے ہیں',
+      'save_sites_for_later': 'آپ اپنی پسندیدہ ثقافتی مقامات یہاں محفوظ کر سکیں گے۔',
+      'no_favorites_yet': 'ابھی تک کوئی پسندیدہ نہیں',
+      'tap_heart_to_save': 'کسی بھی ثقافتی مقام پر دل کے آئیکن پر ٹیپ کر کے اسے یہاں محفوظ کریں۔',
+      'saved_sites': 'محفوظ کردہ مقامات',
+      'showing_nearby_sites': 'آپ کے موجودہ مقام کے قریب ثقافتی مقامات دکھا رہا ہے',
 
       // Urdu state translations
       'state_tamil_nadu': 'تامل ناڈو',

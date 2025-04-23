@@ -2,10 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:heritage_spot/providers/favorites_provider.dart';
+import 'package:heritage_spot/screens/main_screen.dart';
 import 'package:provider/provider.dart';
 
 import './providers/language_provider.dart';
-import './screens/main_screen.dart';
 import './screens/splash_screen.dart';
 import './services/deep_link_manager.dart';
 import './services/heritage_site_service.dart';
@@ -241,15 +242,20 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => LanguageProvider())],
+      providers: [
+        ChangeNotifierProvider(create: (_) => LanguageProvider()),
+        ChangeNotifierProvider(
+          create: (_) => FavoritesProvider()..loadFavorites(),
+        ),
+      ],
       child: Consumer<LanguageProvider>(
         builder: (context, languageProvider, _) {
           return MaterialApp(
             navigatorKey: _navigatorKey,
             title: 'HeritageSpot',
             theme: HeritageTheme.lightTheme,
-            home: MainScreen(),
-            routes: {'/main': (context) => MainScreen()},
+            home: MainScreenWithBottomNav(),
+            routes: {'/main': (context) => MainScreenWithBottomNav()},
             // This ensures the language change is propagated throughout the app
             builder: (context, child) {
               return MediaQuery(
