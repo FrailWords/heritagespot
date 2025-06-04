@@ -42,16 +42,24 @@ class HeritageSiteCard extends StatelessWidget {
     final languageProvider = Provider.of<LanguageProvider>(context);
     final languageCode = languageProvider.currentLanguage?.code ?? 'eng_Latn';
 
-    // Get site-specific color and icon
-    final siteColor = HeritageTheme.getSiteColor(site.type);
+    // Get site-specific icon
     final siteIcon = HeritageTheme.getSiteIcon(site.type);
 
-    return Card(
-      elevation: 4,
-      shadowColor: Colors.black26,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16), // Remove horizontal margin
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16), // Reduced from 20 to 16
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16), // Match container radius
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -63,7 +71,7 @@ class HeritageSiteCard extends StatelessWidget {
                   tag: 'site_image_${site.id}',
                   child: ClipRRect(
                     borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(16),
+                      top: Radius.circular(16), // Match container radius
                     ),
                     child: CachedImageWidget(
                       siteId: site.id,
@@ -75,27 +83,37 @@ class HeritageSiteCard extends StatelessWidget {
                   ),
                 ),
 
-                // Gradient overlay for better text visibility at the bottom
+                // Site type badge - top left, brown background
                 Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  height: 60,
+                  top: 12,
+                  left: 12,
                   child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [
-                          Colors.black.withOpacity(0.7),
-                          Colors.transparent,
-                        ],
-                      ),
+                      color: HeritageTheme.secondary, // Brown background
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(siteIcon, size: 16, color: Colors.white),
+                        const SizedBox(width: 6),
+                        Text(
+                          AppStrings.get(site.type, languageCode),
+                          style: HeritageTheme.labelSmall.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
 
-                // Distance badge
+                // Distance badge - top right, darker green background
                 if (showDistance && userLocation != null)
                   Positioned(
                     top: 12,
@@ -103,18 +121,11 @@ class HeritageSiteCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
-                        vertical: 6,
+                        vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.7),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
+                        color: Color(0xFF4CAF50), // Darker green like in design
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -127,10 +138,10 @@ class HeritageSiteCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             _formatDistance(),
-                            style: const TextStyle(
+                            style: HeritageTheme.labelSmall.copyWith(
                               color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -138,72 +149,22 @@ class HeritageSiteCard extends StatelessWidget {
                     ),
                   ),
 
-                // Site type badge
-                Positioned(
-                  top: 12,
-                  left: 12,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: siteColor.withOpacity(0.9),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(siteIcon, size: 14, color: Colors.white),
-                        const SizedBox(width: 4),
-                        Text(
-                          AppStrings.get(site.type, languageCode).toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                // Language Badge
+                // Language badge - bottom right, blue background
                 Positioned(
                   bottom: 12,
                   right: 12,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
+                      horizontal: 10,
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color:
-                          HeritageTheme.languageColors[languageCode]
-                              ?.withOpacity(0.9) ??
-                          HeritageTheme.languageColors['eng_Latn']!.withOpacity(
-                            0.9,
-                          ),
+                      color: HeritageTheme.primary, // Blue background
                       borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 2,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
                     ),
                     child: Text(
                       languageProvider.currentLanguage?.nativeName ?? 'English',
-                      style: const TextStyle(
+                      style: HeritageTheme.labelSmall.copyWith(
                         color: Colors.white,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -216,53 +177,54 @@ class HeritageSiteCard extends StatelessWidget {
 
             // Content
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16), // Reduced from 20 to 16
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Site Name
+                  // Site Name - brown color, proper sizing
                   Text(
                     site.name,
-                    style: HeritageTheme.headingSmall,
+                    style: HeritageTheme.headingSmall.copyWith(
+                      color: HeritageTheme.secondary,
+                      fontSize: 18, // Slightly smaller
+                      fontWeight: FontWeight.w600,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 8),
 
-                  // Brief Description
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        site.brief,
-                        style: HeritageTheme.bodyMedium.copyWith(
-                          color: HeritageTheme.textMedium,
-                          height: 1.5,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                  // Brief Description - gray text
+                  Text(
+                    site.brief,
+                    style: HeritageTheme.bodyMedium.copyWith(
+                      color: HeritageTheme.neutral2,
+                      height: 1.4,
+                      fontSize: 14,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 12),
 
-                  // Location
+                  // Location with icon - lighter gray text
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
                         Icons.location_on,
                         size: 16,
-                        color: HeritageTheme.textLight,
+                        color: Color(0xFF9E9E9E), // Lighter gray like in design
                       ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           site.location.address,
                           style: HeritageTheme.bodySmall.copyWith(
-                            color: HeritageTheme.textMedium,
-                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF9E9E9E), // Lighter gray
+                            fontSize: 13,
                           ),
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -270,9 +232,8 @@ class HeritageSiteCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
 
-                  // Info Pills
+                  // Info Pills - horizontal scrollable row
                   SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
@@ -283,7 +244,6 @@ class HeritageSiteCard extends StatelessWidget {
                             child: _buildInfoPill(
                               context,
                               '${AppStrings.get('opens', languageCode)} ${site.visitingInfo.getFormattedOpeningTime()}',
-                              HeritageTheme.warning,
                               Icons.access_time,
                             ),
                           ),
@@ -295,12 +255,11 @@ class HeritageSiteCard extends StatelessWidget {
                             child: _buildInfoPill(
                               context,
                               AppStrings.get('dress_code', languageCode),
-                              HeritageTheme.info,
                               Icons.checkroom,
                             ),
                           ),
 
-                        // Special features pills
+                        // Special features pills (max 2)
                         ...site.significance.specialFeatures
                             .take(2)
                             .map(
@@ -309,7 +268,6 @@ class HeritageSiteCard extends StatelessWidget {
                                 child: _buildInfoPill(
                                   context,
                                   feature,
-                                  siteColor,
                                   Icons.star,
                                 ),
                               ),
@@ -326,58 +284,35 @@ class HeritageSiteCard extends StatelessWidget {
     );
   }
 
-  String _getSignificanceTypeLabel(HeritageSite site, BuildContext context) {
-    // Find which type of significance is shown as brief
-    for (var entry in site.allSignificanceFields.entries) {
-      if (entry.value == site.brief) {
-        // Use the languageProvider to get localized string
-        final languageProvider = Provider.of<LanguageProvider>(context);
-        final languageCode = languageProvider.currentLanguage?.code ?? 'eng_Latn';
-
-        // Get the significance type and capitalize first letter
-        String significanceType = AppStrings.get(entry.key, languageCode);
-        if (significanceType.isNotEmpty) {
-          significanceType = significanceType[0].toUpperCase() + significanceType.substring(1);
-        }
-
-        // Just return the type (without adding "Significance" again)
-        return significanceType;
-      }
-    }
-    return '';
-  }
-
-  Widget _buildInfoPill(
-    BuildContext context,
-    String text,
-    Color color,
-    IconData icon,
-  ) {
+  Widget _buildInfoPill(BuildContext context, String text, IconData icon) {
     return Container(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.of(context).size.width * 0.6,
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 6,
+      ), // Smaller padding
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: Color(0xFFF5F5F5), // Very light gray background like design
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.3), width: 1),
+        border: Border.all(
+          color: Color(0xFFE0E0E0), // Light border
+          width: 1,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              text,
-              style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.w500,
-                fontSize: 13,
-              ),
-              softWrap: true,
-              overflow: TextOverflow.ellipsis,
+          Icon(
+            icon,
+            size: 14, // Smaller icon
+            color: Color(0xFF757575), // Medium gray for icons
+          ),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: HeritageTheme.labelSmall.copyWith(
+              color: Color(0xFF757575), // Medium gray text
+              fontSize: 11, // Smaller text
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],

@@ -7,8 +7,7 @@ import 'package:pull_to_refresh/pull_to_refresh.dart';
 
 import '../config/dev_config.dart';
 import '../models/heritage_site.dart';
-import '../models/region.dart'
-    as app_region; // Import with alias to avoid conflict
+import '../models/region.dart' as app_region;
 import '../providers/language_provider.dart';
 import '../services/heritage_site_service.dart';
 import '../services/location_service.dart';
@@ -44,7 +43,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
   // Selected region and state for filtering
   String? _selectedRegionId;
   String? _selectedStateId;
-  String _selectedSiteType = 'all'; // For filtering by site type
+  String _selectedSiteType = 'all';
 
   // Current browse mode (regions, states, or sites)
   BrowseMode _browseMode = BrowseMode.regions;
@@ -62,7 +61,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
   // User location
   Position? _userLocation;
 
-  // Cache for loaded data to prevent repeated loading
+  // Cache for loaded data
   Map<String, List<HeritageSite>> _regionSitesCache = {};
   Map<String, List<HeritageSite>> _stateSitesCache = {};
 
@@ -82,8 +81,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     _checkConnectivity();
     _loadRegions();
     _tryGetUserLocation();
-
-    // Add scroll listener to detect when we need to load more items
     _scrollController.addListener(_scrollListener);
   }
 
@@ -93,7 +90,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
       _isOffline = !isConnected;
     });
 
-    // Listen for connectivity changes
     _networkService.connectivityStream.listen((result) {
       final wasOffline = _isOffline;
       final isNowOffline = result == ConnectivityResult.none;
@@ -102,8 +98,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
         _isOffline = isNowOffline;
       });
 
-      // If we just came back online and were in offline mode before,
-      // check for updates in the background
       if (wasOffline && !isNowOffline) {
         _checkForUpdatesInBackground();
       }
@@ -114,28 +108,25 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     try {
       final needsUpdate = await _heritageSiteService.needsDataUpdate();
       if (needsUpdate) {
-        // Show update indicator
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(_getLocalizedString('updating_data')),
               duration: Duration(seconds: 2),
+              backgroundColor: HeritageTheme.primary,
             ),
           );
         }
 
-        // Update data in background
         await _heritageSiteService.loadHeritageSiteDataFromSupabase(
           forceRefresh: true,
         );
 
-        // Clear caches
         setState(() {
           _regionSitesCache.clear();
           _stateSitesCache.clear();
         });
 
-        // Reload current view if needed
         if (_browseMode == BrowseMode.regions) {
           _loadRegions();
         } else if (_browseMode == BrowseMode.states &&
@@ -174,17 +165,12 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     setState(() => _isLoading = true);
 
     try {
-      // First check if data is already loaded in the service
       final dataLoaded = await _heritageSiteService.isDataAlreadyLoaded();
       if (!dataLoaded) {
-        // If not loaded, preload essential data (this will happen only once)
         await _heritageSiteService.preloadEssentialData();
       }
 
-      // Now load all regions with better caching
       final regions = await _heritageSiteService.loadRegionalHeritageSiteData();
-
-      // Get counts without type filtering
       await _updateSiteTypeCounts();
 
       if (mounted) {
@@ -209,7 +195,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
 
   Future<void> _updateSiteTypeCounts() async {
     try {
-      // Get counts for all site types
       final counts = await _heritageSiteService.getSiteTypeCounts(
         regionId: _selectedRegionId,
         stateId: _selectedStateId,
@@ -244,7 +229,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     });
 
     try {
-      // Initialize counts manually
       Map<String, int> typeCounts = {
         'all': 0,
         'temple': 0,
@@ -253,13 +237,10 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
         'monument': 0,
       };
 
-      // Calculate counts directly from region data without loading all site details
       if (_currentRegion != null) {
         for (final state in _currentRegion!.states) {
-          // Add to total count
           typeCounts['all'] = (typeCounts['all'] ?? 0) + state.siteIds.length;
 
-          // Count by type using the siteTypes map
           for (final siteId in state.siteIds) {
             final siteType = state.siteTypes[siteId] ?? 'unknown';
             typeCounts[siteType] = (typeCounts[siteType] ?? 0) + 1;
@@ -270,7 +251,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
       if (mounted) {
         setState(() {
           _siteTypeCounts = typeCounts;
-          _displaySites = []; // Clear site display since we're showing states
+          _displaySites = [];
           _isLoading = false;
         });
       }
@@ -282,7 +263,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     }
   }
 
-  // Scroll listener to detect when we need to load more items
   void _scrollListener() {
     if (_browseMode != BrowseMode.sites) return;
 
@@ -325,28 +305,23 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
       _isLoadingMore = true;
     });
 
-    // Calculate how many more items to load
     final currentCount = _displaySites.length;
-    final nextBatchSize = 10; // Load 10 more items at a time
+    final nextBatchSize = 10;
     final endIndex = currentCount + nextBatchSize;
 
-    // Check if we have more items to load
     if (endIndex >= _allLoadedSites.length) {
-      // No more items
       setState(() {
         _displaySites = _allLoadedSites;
         _isLoadingMore = false;
         _hasMoreItems = false;
       });
     } else {
-      // Load the next batch
       setState(() {
         _displaySites = _allLoadedSites.sublist(0, endIndex);
         _isLoadingMore = false;
       });
     }
 
-    // Small delay to prevent too frequent updates
     Future.delayed(Duration(milliseconds: 100), () {
       setState(() {
         _isLoadingMore = false;
@@ -368,30 +343,26 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     setState(() {
       _isLoading = true;
       _selectedStateId = stateId;
-      // Find the current state for display purposes
       if (_currentRegion != null) {
         _currentState = _currentRegion!.getStateById(stateId);
       }
       _browseMode = BrowseMode.sites;
 
-      // IMPORTANT: Reset the site type counts to show zeros while loading
       _siteTypeCounts = {
         'all': 0,
         'temple': 0,
         'mosque': 0,
         'church': 0,
-        'monument': 0
+        'monument': 0,
       };
     });
 
     try {
-      // Check if we already have these sites cached
       final cacheKey = "${stateId}_${_selectedSiteType}";
       final allSitesCacheKey = "${stateId}_all";
 
       List<HeritageSite> allSites = [];
 
-      // First get all sites to calculate counts correctly
       if (_stateSitesCache.containsKey(allSitesCacheKey)) {
         debugPrint('Using cached all sites for state: $stateId');
         allSites = _stateSitesCache[allSitesCacheKey]!;
@@ -402,23 +373,20 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
         );
         final languageCode = languageProvider.currentLanguage?.code;
 
-        // Load all sites for this state
         allSites = await _heritageSiteService.getSitesByState(
           stateId,
           languageCode: languageCode,
         );
 
-        // Cache all sites
         _stateSitesCache[allSitesCacheKey] = allSites;
       }
 
-      // Calculate site type counts manually
       Map<String, int> typeCounts = {
         'all': 0,
         'temple': 0,
         'mosque': 0,
         'church': 0,
-        'monument': 0
+        'monument': 0,
       };
 
       for (final site in allSites) {
@@ -426,40 +394,31 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
         typeCounts[site.type] = (typeCounts[site.type] ?? 0) + 1;
       }
 
-      // Now get filtered sites if needed
       List<HeritageSite> filteredSites = [];
 
       if (_selectedSiteType == 'all') {
         filteredSites = allSites;
       } else {
-        // Check if we have the filtered sites cached
         if (_stateSitesCache.containsKey(cacheKey)) {
           debugPrint('Using cached filtered sites for state: $cacheKey');
           filteredSites = _stateSitesCache[cacheKey]!;
         } else {
-          // Filter sites by type
           filteredSites =
               allSites.where((site) => site.type == _selectedSiteType).toList();
           _stateSitesCache[cacheKey] = filteredSites;
         }
       }
 
-      // Sort by distance if user location is available
       final sortedSites = _sortSitesByDistance(filteredSites, _userLocation);
-
-      // Store all loaded sites
       _allLoadedSites = sortedSites;
 
-      // Only display the initial batch for immediate response
       final initialSites =
           sortedSites.length > _initialPageSize
               ? sortedSites.sublist(0, _initialPageSize)
               : sortedSites;
 
-      // Set hasMoreItems flag
       final hasMore = sortedSites.length > _initialPageSize;
 
-      // Update the state with our manually calculated counts and initial sites
       if (mounted) {
         setState(() {
           _siteTypeCounts = typeCounts;
@@ -476,35 +435,28 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     }
   }
 
-  // Handle back navigation based on current browse mode
   void _handleBackNavigation() {
     switch (_browseMode) {
       case BrowseMode.regions:
-        // Already at the top level, do nothing or pop the screen
         Navigator.of(context).pop();
         break;
       case BrowseMode.states:
-        // Go back to regions view
         setState(() {
           _selectedRegionId = null;
           _currentRegion = null;
           _browseMode = BrowseMode.regions;
           _displaySites = [];
-          // Reset site type to 'all' when going back to regions
           _selectedSiteType = 'all';
         });
         _updateSiteTypeCounts();
         break;
       case BrowseMode.sites:
-        // Go back to states view
         setState(() {
           _selectedStateId = null;
           _currentState = null;
           _browseMode = BrowseMode.states;
-          // Reset site type to 'all' when going back to states view
           _selectedSiteType = 'all';
         });
-        // Reload the region's sites
         if (_selectedRegionId != null) {
           _loadSitesByRegion(_selectedRegionId!);
         }
@@ -535,19 +487,16 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     });
   }
 
-  // Handle site type selection change
   void _onSiteTypeChanged(String? newType) {
     if (newType != null && newType != _selectedSiteType) {
       setState(() {
         _selectedSiteType = newType;
 
-        // Only apply filter in sites mode
         if (_browseMode == BrowseMode.sites) {
           _isLoading = true;
         }
       });
 
-      // If in sites mode with state selected, filter the existing sites
       if (_browseMode == BrowseMode.sites && _selectedStateId != null) {
         _loadSitesByState(_selectedStateId!);
       }
@@ -609,10 +558,8 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     bool disabled,
   ) {
     final isSelected = _selectedSiteType == type;
-    final color =
-        type == 'all'
-            ? HeritageTheme.primary
-            : HeritageTheme.getSiteColor(type);
+    // CORRECTED: Use uniform brown color for all site types
+    final color = HeritageTheme.secondary;
 
     return Padding(
       padding: const EdgeInsets.only(right: 8.0),
@@ -624,7 +571,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
         selectedColor: color.withOpacity(0.3),
         checkmarkColor: color,
         labelStyle: TextStyle(
-          color: isSelected ? color : HeritageTheme.textMedium,
+          color: isSelected ? color : HeritageTheme.neutral2,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         ),
         avatar: Icon(
@@ -633,8 +580,8 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
               isSelected
                   ? color
                   : disabled
-                  ? Colors.grey.withOpacity(0.3)
-                  : HeritageTheme.textLight,
+                  ? HeritageTheme.neutral2.withOpacity(0.3)
+                  : HeritageTheme.neutral2,
         ),
       ),
     );
@@ -644,10 +591,8 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
   Widget build(BuildContext context) {
     super.build(context);
 
-    // Get current language
     final languageProvider = Provider.of<LanguageProvider>(context);
 
-    // Custom app bar title
     final appBarTitle =
         _browseMode == BrowseMode.regions
             ? _getLocalizedString('browse_by_region')
@@ -658,17 +603,24 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
             : _getLocalizedString('browse_by_region');
 
     return Scaffold(
-      backgroundColor: HeritageTheme.background,
+      backgroundColor: Colors.white, // White background
       appBar: AppBar(
-        title: Text(appBarTitle),
+        title: Text(
+          appBarTitle,
+          style: HeritageTheme.headingMedium.copyWith(
+            color: HeritageTheme.secondary, // Brown title
+          ),
+        ),
         elevation: 0,
+        backgroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: HeritageTheme.neutral1),
         leading:
             _browseMode != BrowseMode.regions
                 ? IconButton(
-                  icon: Icon(Icons.arrow_back),
+                  icon: Icon(Icons.arrow_back, color: HeritageTheme.neutral1),
                   onPressed: _handleBackNavigation,
                 )
-                : null, // Use default back button for regions view
+                : null,
       ),
       body: SmartRefresher(
         controller: _refreshController,
@@ -684,32 +636,36 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.amber.shade100,
+                  color: HeritageTheme.tertiaryLight, // Light cream background
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.amber.shade300),
+                  border: Border.all(
+                    color: HeritageTheme.tertiary.withOpacity(0.3),
+                  ),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.wifi_off,
-                      color: Colors.amber.shade800,
+                      color: HeritageTheme.secondary, // Brown icon
                       size: 18,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _getLocalizedString('offline_mode'),
-                        style: TextStyle(color: Colors.amber.shade800),
+                        style: HeritageTheme.bodyMedium.copyWith(
+                          color: HeritageTheme.secondary, // Brown text
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
 
-            // Only show site type filters when in sites view
+            // Site type filters
             if (_browseMode == BrowseMode.sites) _buildSiteTypeSelector(),
 
-            // Main content based on browse mode
+            // Main content
             Expanded(
               child:
                   _isLoading && _displaySites.isEmpty
@@ -735,7 +691,12 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
         children: [
           const CircularProgressIndicator(color: HeritageTheme.primary),
           const SizedBox(height: 16),
-          Text(_getLocalizedString('loading'), style: HeritageTheme.bodyMedium),
+          Text(
+            _getLocalizedString('loading'),
+            style: HeritageTheme.bodyMedium.copyWith(
+              color: HeritageTheme.neutral2,
+            ),
+          ),
         ],
       ),
     );
@@ -751,23 +712,26 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(iconData, size: 64, color: Colors.grey),
+          Icon(iconData, size: 64, color: HeritageTheme.neutral2),
           const SizedBox(height: 16),
           Text(
             _getLocalizedString('no_sites_found'),
-            style: HeritageTheme.headingMedium.copyWith(color: Colors.grey),
+            style: HeritageTheme.headingMedium.copyWith(
+              color: HeritageTheme.neutral2,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             _getLocalizedString('try_different_filter'),
-            style: HeritageTheme.bodyMedium.copyWith(color: Colors.grey),
+            style: HeritageTheme.bodyMedium.copyWith(
+              color: HeritageTheme.neutral2,
+            ),
           ),
         ],
       ),
     );
   }
 
-  // Build grid of regions (top level)
   Widget _buildRegionGrid() {
     final languageProvider = Provider.of<LanguageProvider>(context);
 
@@ -783,7 +747,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
       itemBuilder: (context, index) {
         final region = _regions[index];
 
-        // Calculate totalSites based on all sites
         int totalSites = region.states.fold(
           0,
           (sum, state) => sum + state.siteIds.length,
@@ -795,25 +758,27 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              color: region.color.withOpacity(0.1),
+              color: HeritageTheme.tertiaryLight, // Light cream background
               border: Border.all(
-                color: region.color.withOpacity(0.3),
-                width: 2,
+                color: HeritageTheme.tertiary.withOpacity(0.3),
+                width: 1,
               ),
             ),
             padding: const EdgeInsets.all(16),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(region.icon, size: 40, color: region.color),
+                Icon(
+                  Icons.place,
+                  size: 40,
+                  color: HeritageTheme.secondary,
+                ), // Brown icon
                 const SizedBox(height: 8),
                 Flexible(
                   child: Text(
                     region.getLocalizedName(context, languageProvider),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: region.color,
+                    style: HeritageTheme.labelMedium.copyWith(
+                      color: HeritageTheme.secondary, // Brown text
                     ),
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
@@ -824,7 +789,9 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
                 Flexible(
                   child: Text(
                     '$totalSites ${_getLocalizedString('sites')}',
-                    style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                    style: HeritageTheme.bodySmall.copyWith(
+                      color: HeritageTheme.neutral2, // Dark text
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -836,14 +803,11 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     );
   }
 
-  // Build grid of states (second level)
   Widget _buildStateGrid() {
     if (_currentRegion == null) return const SizedBox.shrink();
 
     final languageProvider = Provider.of<LanguageProvider>(context);
     final states = _currentRegion!.states;
-
-    // Filter out states with no sites
     final validStates =
         states.where((state) => state.siteIds.isNotEmpty).toList();
 
@@ -858,8 +822,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
       itemCount: validStates.length,
       itemBuilder: (context, index) {
         final state = validStates[index];
-
-        // Count of all sites in this state
         int siteCount = state.siteIds.length;
 
         return InkWell(
@@ -868,25 +830,27 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              color: _currentRegion!.color.withOpacity(0.1),
+              color: HeritageTheme.tertiaryLight, // Light cream background
               border: Border.all(
-                color: _currentRegion!.color.withOpacity(0.3),
-                width: 2,
+                color: HeritageTheme.tertiary.withOpacity(0.3),
+                width: 1,
               ),
             ),
             padding: const EdgeInsets.all(16),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.place, size: 32, color: _currentRegion!.color),
+                Icon(
+                  Icons.place,
+                  size: 32,
+                  color: HeritageTheme.secondary,
+                ), // Brown icon
                 const SizedBox(height: 4),
                 Expanded(
                   child: Text(
                     state.getLocalizedName(context, languageProvider),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: _currentRegion!.color,
+                    style: HeritageTheme.labelMedium.copyWith(
+                      color: HeritageTheme.secondary, // Brown text
                     ),
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
@@ -896,7 +860,9 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
                 const SizedBox(height: 2),
                 Text(
                   '$siteCount ${_getLocalizedString('sites')}',
-                  style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                  style: HeritageTheme.bodySmall.copyWith(
+                    color: HeritageTheme.neutral2, // Dark text
+                  ),
                 ),
               ],
             ),
@@ -924,9 +890,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
       controller: _scrollController,
       padding: const EdgeInsets.all(16),
       itemCount: _displaySites.length + (_hasMoreItems ? 1 : 0),
-      // +1 for loading indicator
       itemBuilder: (context, index) {
-        // If we've reached the end and have more items, show a loading indicator
         if (index == _displaySites.length) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),

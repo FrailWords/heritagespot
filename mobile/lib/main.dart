@@ -137,10 +137,7 @@ class _AppInitializerState extends State<AppInitializer> {
         try {
           await Future.delayed(Duration.zero, () async {
             await service.loadHeritageSiteDataFromSupabase();
-
-            // No need to call private method here
-            // Remove this line:
-            // await service._loadRegionsAndStates();
+            // Removed the private method call as noted in the original code
           }).timeout(
             const Duration(seconds: 60),
             // Increased timeout for network operations

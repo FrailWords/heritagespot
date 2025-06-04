@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/language.dart';
 import '../providers/language_provider.dart';
+import '../theme/heritage_theme.dart';
 
 class LanguageSettingsScreen extends StatelessWidget {
   const LanguageSettingsScreen({Key? key}) : super(key: key);
@@ -12,22 +13,33 @@ class LanguageSettingsScreen extends StatelessWidget {
     final languageProvider = Provider.of<LanguageProvider>(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Language Settings'), elevation: 0),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: Text(
+          'Language Settings',
+          style: HeritageTheme.headingMedium.copyWith(
+            color: HeritageTheme.secondary, // Brown title
+          ),
+        ),
+        elevation: 0,
+        backgroundColor: Colors.white,
+        iconTheme: const IconThemeData(color: HeritageTheme.neutral1),
+      ),
       body: Column(
         children: [
           // Header with informational text
           Container(
             padding: const EdgeInsets.all(16),
-            color: Theme.of(context).primaryColor.withOpacity(0.1),
+            color: HeritageTheme.tertiaryLight, // Light cream background
             child: Row(
               children: [
-                Icon(Icons.info_outline, color: Theme.of(context).primaryColor),
+                Icon(Icons.info_outline, color: HeritageTheme.primary),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
                     'Select your preferred language. The app will display heritage site information in this language when available.',
-                    style: TextStyle(
-                      color: Theme.of(context).primaryColor.withOpacity(0.8),
+                    style: HeritageTheme.bodyMedium.copyWith(
+                      color: HeritageTheme.primary,
                     ),
                   ),
                 ),
@@ -37,7 +49,11 @@ class LanguageSettingsScreen extends StatelessWidget {
 
           // Loading indicator if languages are being loaded
           if (languageProvider.isLoading)
-            const Expanded(child: Center(child: CircularProgressIndicator()))
+            const Expanded(
+              child: Center(
+                child: CircularProgressIndicator(color: HeritageTheme.primary),
+              ),
+            )
           else
             Expanded(
               child: ListView.builder(
@@ -50,21 +66,32 @@ class LanguageSettingsScreen extends StatelessWidget {
                   return ListTile(
                     title: Text(
                       language.name,
-                      style: TextStyle(
-                        fontWeight:
-                            isSelected ? FontWeight.bold : FontWeight.normal,
+                      style:
+                          isSelected
+                              ? HeritageTheme.labelMedium.copyWith(
+                                color:
+                                    HeritageTheme
+                                        .secondary, // Brown when selected
+                              )
+                              : HeritageTheme.bodyMedium,
+                    ),
+                    subtitle: Text(
+                      language.nativeName,
+                      style: HeritageTheme.bodySmall.copyWith(
+                        color: HeritageTheme.neutral2,
                       ),
                     ),
-                    subtitle: Text(language.nativeName),
-                    leading: _buildLanguageIcon(language),
+                    leading: _buildLanguageIcon(language, isSelected),
                     trailing:
                         isSelected
                             ? Icon(
                               Icons.check_circle,
-                              color: Theme.of(context).primaryColor,
+                              color: HeritageTheme.success, // Green checkmark
                             )
                             : null,
                     selected: isSelected,
+                    selectedTileColor:
+                        HeritageTheme.tertiaryLight, // Light cream selection
                     onTap: () {
                       languageProvider.setLanguage(language.code);
                     },
@@ -76,28 +103,35 @@ class LanguageSettingsScreen extends StatelessWidget {
           // Information about available translations
           Padding(
             padding: const EdgeInsets.all(16.0),
-            child: Card(
-              elevation: 0,
-              color: Colors.amber.withOpacity(0.1),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Note:',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.amber[800],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Some heritage sites may not have information in all languages. English will be used as a fallback when translations are not available.',
-                      style: TextStyle(color: Colors.amber[800]),
-                    ),
-                  ],
+            child: Container(
+              padding: const EdgeInsets.all(16.0),
+              decoration: BoxDecoration(
+                color: HeritageTheme.tertiaryLight, // Light cream background
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: HeritageTheme.tertiary.withOpacity(0.3),
+                  width: 1,
                 ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Note:',
+                    style: HeritageTheme.labelMedium.copyWith(
+                      color: HeritageTheme.secondary, // Brown header
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Some heritage sites may not have information in all languages. English will be used as a fallback when translations are not available.',
+                    style: HeritageTheme.bodyMedium.copyWith(
+                      color:
+                          HeritageTheme
+                              .neutral2, // Dark text on light background
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -106,44 +140,17 @@ class LanguageSettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLanguageIcon(Language language) {
-    // For simplicity, using first 2 letters of language name as icon
-    // In a real app, you would use proper language icons/flags
-
-    Color backgroundColor;
-    switch (language.code) {
-      case Language.english:
-        backgroundColor = Colors.red;
-        break;
-      case Language.hindi:
-        backgroundColor = Colors.orange;
-        break;
-      case Language.tamil:
-        backgroundColor = Colors.amber;
-        break;
-      case Language.telugu:
-        backgroundColor = Colors.green;
-        break;
-      case Language.kannada:
-        backgroundColor = Colors.blue;
-        break;
-      case Language.malayalam:
-        backgroundColor = Colors.indigo;
-        break;
-      case Language.urdu:
-        backgroundColor = Colors.purple;
-        break;
-      default:
-        backgroundColor = Colors.grey;
-    }
-
+  Widget _buildLanguageIcon(Language language, bool isSelected) {
     return CircleAvatar(
-      backgroundColor: backgroundColor,
+      backgroundColor:
+          isSelected
+              ? HeritageTheme
+                  .secondary // Brown when selected
+              : HeritageTheme.neutral2, // Gray when not selected
       child: Text(
         language.name.substring(0, 2).toUpperCase(),
-        style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
+        style: HeritageTheme.labelSmall.copyWith(
+          color: Colors.white, // White text on colored background
         ),
       ),
     );

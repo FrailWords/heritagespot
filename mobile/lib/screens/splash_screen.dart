@@ -22,18 +22,12 @@ class SplashScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 // Replacing SVG with PNG Icon
-                Image.asset('assets/icon/icon.png', width: 160, height: 160),
-                SizedBox(height: 24),
-                // App name
-                Text(
-                  'HeritageSpot',
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF8f5a3e),
-                  ),
+                Image.asset(
+                  'assets/images/logos/vertical.png',
+                  width: 160,
+                  height: 160,
                 ),
-                SizedBox(height: 16),
+                SizedBox(height: 24),
                 Text(
                   'Explore heritage sites across India',
                   style: TextStyle(fontSize: 16, color: Color(0xFF9b6a4f)),
@@ -109,10 +103,7 @@ class SplashScreen extends StatelessWidget {
             child: Center(
               child: Text(
                 initializationStatus,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF9b6a4f),
-                ),
+                style: TextStyle(fontSize: 14, color: Color(0xFF9b6a4f)),
               ),
             ),
           ),

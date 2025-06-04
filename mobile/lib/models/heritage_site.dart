@@ -40,33 +40,33 @@ class HeritageSite {
       history: History.fromJson(json['history'] ?? {}),
       architecture: Architecture.fromJson(json['architecture'] ?? {}),
       deities:
-      json['deities'] != null
-          ? (json['deities'] as List).map((d) => Deity.fromJson(d)).toList()
-          : [],
+          json['deities'] != null
+              ? (json['deities'] as List).map((d) => Deity.fromJson(d)).toList()
+              : [],
       saints:
-      json['saints'] != null
-          ? (json['saints'] as List).map((s) => Saint.fromJson(s)).toList()
-          : [],
+          json['saints'] != null
+              ? (json['saints'] as List).map((s) => Saint.fromJson(s)).toList()
+              : [],
       historicalFigures:
-      json['historical_figures'] != null
-          ? (json['historical_figures'] as List)
-          .map((h) => HistoricalFigure.fromJson(h))
-          .toList()
-          : [],
+          json['historical_figures'] != null
+              ? (json['historical_figures'] as List)
+                  .map((h) => HistoricalFigure.fromJson(h))
+                  .toList()
+              : [],
       visitingInfo: VisitingInfo.fromJson(json['visiting_info'] ?? {}),
       significance: Significance.fromJson(json['significance'] ?? {}),
       festivals:
-      json['festivals'] != null
-          ? (json['festivals'] as List)
-          .map((f) => Festival.fromJson(f))
-          .toList()
-          : [],
+          json['festivals'] != null
+              ? (json['festivals'] as List)
+                  .map((f) => Festival.fromJson(f))
+                  .toList()
+              : [],
       commonQueries:
-      json['common_queries'] != null
-          ? (json['common_queries'] as List)
-          .map((q) => CommonQuery.fromJson(q))
-          .toList()
-          : [],
+          json['common_queries'] != null
+              ? (json['common_queries'] as List)
+                  .map((q) => CommonQuery.fromJson(q))
+                  .toList()
+              : [],
     );
   }
 
@@ -77,22 +77,20 @@ class HeritageSite {
       return significance.religious;
     }
     // Otherwise, try other significance fields in order of priority
-    else if (significance.historical != null && significance.historical!.isNotEmpty) {
+    else if (significance.historical != null &&
+        significance.historical!.isNotEmpty) {
       return significance.historical!;
-    }
-    else if (significance.architectural.isNotEmpty) {
+    } else if (significance.architectural.isNotEmpty) {
       return significance.architectural;
-    }
-    else if (significance.cultural.isNotEmpty) {
+    } else if (significance.cultural.isNotEmpty) {
       return significance.cultural;
-    }
-    else if (significance.archaeological != null && significance.archaeological!.isNotEmpty) {
+    } else if (significance.archaeological != null &&
+        significance.archaeological!.isNotEmpty) {
       return significance.archaeological!;
-    }
-    else if (significance.educational != null && significance.educational!.isNotEmpty) {
+    } else if (significance.educational != null &&
+        significance.educational!.isNotEmpty) {
       return significance.educational!;
-    }
-    else {
+    } else {
       return ''; // Return empty string if no significance data is available
     }
   }
@@ -104,15 +102,18 @@ class HeritageSite {
       'cultural': significance.cultural,
     };
 
-    if (significance.historical != null && significance.historical!.isNotEmpty) {
+    if (significance.historical != null &&
+        significance.historical!.isNotEmpty) {
       fields['historical'] = significance.historical!;
     }
 
-    if (significance.archaeological != null && significance.archaeological!.isNotEmpty) {
+    if (significance.archaeological != null &&
+        significance.archaeological!.isNotEmpty) {
       fields['archaeological'] = significance.archaeological!;
     }
 
-    if (significance.educational != null && significance.educational!.isNotEmpty) {
+    if (significance.educational != null &&
+        significance.educational!.isNotEmpty) {
       fields['educational'] = significance.educational!;
     }
 
@@ -174,7 +175,7 @@ class Location {
 
 class History {
   final String origin;
-  final List<KeyEvent> keyEvents;
+  final List<HistoricalKeyEvent> keyEvents;
   final List<String> mythology;
 
   History({
@@ -189,7 +190,7 @@ class History {
       keyEvents:
           json['key_events'] != null
               ? (json['key_events'] as List)
-                  .map((e) => KeyEvent.fromJson(e))
+                  .map((e) => HistoricalKeyEvent.fromJson(e))
                   .toList()
               : [],
       mythology:
@@ -204,19 +205,19 @@ class History {
   };
 }
 
-class KeyEvent {
+class HistoricalKeyEvent {
   final String date;
   final String event;
   final String significance;
 
-  KeyEvent({
+  HistoricalKeyEvent({
     required this.date,
     required this.event,
     required this.significance,
   });
 
-  factory KeyEvent.fromJson(Map<String, dynamic> json) {
-    return KeyEvent(
+  factory HistoricalKeyEvent.fromJson(Map<String, dynamic> json) {
+    return HistoricalKeyEvent(
       date: json['date'],
       event: json['event'],
       significance: json['significance'],
