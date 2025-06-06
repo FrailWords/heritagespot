@@ -262,17 +262,17 @@ class HeritageTheme {
   static IconData getSiteIcon(String siteType) {
     switch (siteType.toLowerCase()) {
       case 'temple':
-        return Icons.temple_hindu;
+        return Icons.temple_hindu_outlined;
       case 'mosque':
-        return Icons.mosque;
+        return Icons.mosque_outlined;
       case 'church':
-        return Icons.church;
+        return Icons.church_outlined;
       case 'monument':
       case 'fort':
       case 'palace':
-        return Icons.castle;
+        return Icons.castle_outlined;
       default:
-        return Icons.location_on;
+        return Icons.domain_outlined;
     }
   }
 

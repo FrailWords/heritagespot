@@ -154,7 +154,7 @@ class HeritageBurgerMenu extends StatelessWidget {
                 title,
                 style: HeritageTheme.bodyLarge.copyWith(
                   color: HeritageTheme.neutral1,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),

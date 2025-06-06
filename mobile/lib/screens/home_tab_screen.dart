@@ -16,6 +16,7 @@ import '../theme/heritage_theme.dart';
 import '../utils/strings.dart';
 import '../widgets/heritage_site_card.dart';
 import '../widgets/site_card_skeleton.dart';
+import '../widgets/site_type/site_type_selector.dart';
 
 class HomeTabScreen extends StatefulWidget {
   @override
@@ -235,7 +236,6 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Heritage Site Types header (removed logo header)
           Padding(
             padding: const EdgeInsets.only(
               left: 16,
@@ -250,19 +250,12 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
           ),
 
           // Site type filters
-          Container(
-            height: 46,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                _buildSiteTypeButton('all', 'All Sites', Icons.location_on),
-                _buildSiteTypeButton('temple', 'Temples', Icons.temple_hindu),
-                _buildSiteTypeButton('mosque', 'Mosques', Icons.mosque),
-                _buildSiteTypeButton('church', 'Churches', Icons.church),
-                _buildSiteTypeButton('monument', 'Monuments', Icons.castle),
-              ],
-            ),
+          SiteTypeSelector(
+            selectedSiteType: _selectedSiteType,
+            onSiteTypeChanged: _onSiteTypeChanged,
+            siteTypeCounts: {}, // Empty since we don't show counts in home
+            getLocalizedString: _getLocalizedString,
+            showCounts: false,
           ),
 
           // Content Area
@@ -343,8 +336,11 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
       margin: EdgeInsets.only(right: 8),
       child: ElevatedButton.icon(
         onPressed: () => _onSiteTypeChanged(type),
-        icon: Icon(icon, size: 16),
-        label: Text(label, style: HeritageTheme.labelSmall),
+        icon: Icon(icon, size: 16, color: HeritageTheme.primaryDark),
+        label: Text(
+          label,
+          style: HeritageTheme.labelSmall.copyWith(fontWeight: FontWeight.bold),
+        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: isSelected ? HeritageTheme.tertiary : Colors.white,
           foregroundColor:
@@ -354,10 +350,7 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
             side: BorderSide(
-              color:
-                  isSelected
-                      ? Colors.transparent
-                      : HeritageTheme.tertiary.withOpacity(0.3),
+              color: isSelected ? Colors.transparent : HeritageTheme.neutral1,
               width: 1,
             ),
           ),

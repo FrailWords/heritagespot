@@ -404,7 +404,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
         // Grey background as fallback
         Container(color: HeritageTheme.neutral2.withOpacity(0.2)),
 
-        // Main site image
+        // Main site image with Hero animation
         Hero(
           tag: 'site_image_${site.id}',
           child: CachedImageWidget(
@@ -414,202 +414,122 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
           ),
         ),
 
-        // Gradient overlay
-        Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withOpacity(0.6),
-                Colors.transparent,
-                Colors.transparent,
-                _showTitle ? Colors.white.withOpacity(0.9) : Colors.transparent,
-              ],
-              stops: const [0.0, 0.3, 0.7, 1.0],
-            ),
-          ),
-        ),
-
-        // Site name that fades in
-        if (_showTitle)
-          Positioned(
-            bottom: 16,
-            left: 24,
-            right: 24,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 200),
-              opacity: _showTitle ? 1.0 : 0.0,
-              child: Text(
-                site.name,
-                style: HeritageTheme.headingMedium.copyWith(
-                  color: Colors.white,
-                  shadows: [
-                    Shadow(
-                      offset: const Offset(0, 1),
-                      blurRadius: 2.0,
-                      color: Colors.black.withOpacity(0.5),
-                    ),
-                  ],
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-
-        // App bar with correct button positioning
+        // Top buttons row (back, share, QR, navigate)
         Positioned(
           top: MediaQuery.of(context).padding.top + 8,
           left: 16,
           right: 16,
-          child: Column(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Top row: Back, Share, QR buttons on LEFT - Navigate on RIGHT
+              // Left group: Back, Share, QR
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Left side: Back, Share, QR buttons
-                  Row(
+                  _iconButton(
+                    Icons.arrow_back,
+                    () => Navigator.pop(context),
+                    _getLocalizedString('back'),
+                  ),
+                  const SizedBox(width: 8),
+                  _iconButton(
+                    Icons.share,
+                    () => DeepLinkManager().shareSite(site, context),
+                    _getLocalizedString('share'),
+                  ),
+                  const SizedBox(width: 8),
+                  _iconButton(
+                    Icons.qr_code,
+                    () => _showQRCodeDialog(site),
+                    _getLocalizedString('qr_code'),
+                  ),
+                ],
+              ),
+
+              // Right: Navigate button
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: HeritageTheme.success,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: InkWell(
+                  onTap:
+                      () => launchMapsDirection(
+                        site.location.latitude,
+                        site.location.longitude,
+                        site.name,
+                      ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Back button
-                      Container(
-                        decoration: BoxDecoration(
-                          color: HeritageTheme.primary, // Dark blue background
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(
-                            Icons.arrow_back,
-                            color: Colors.white,
-                          ),
-                          onPressed: () => Navigator.pop(context),
-                          tooltip: _getLocalizedString('back'),
-                          iconSize: 20,
-                        ),
+                      const Icon(
+                        Icons.navigation,
+                        color: Colors.white,
+                        size: 16,
                       ),
-
-                      const SizedBox(width: 8),
-
-                      // Share button
-                      Container(
-                        decoration: BoxDecoration(
-                          color: HeritageTheme.primary, // Dark blue background
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.share, color: Colors.white),
-                          onPressed:
-                              () => DeepLinkManager().shareSite(site, context),
-                          tooltip: _getLocalizedString('share'),
-                          iconSize: 20,
-                        ),
-                      ),
-
-                      const SizedBox(width: 8),
-
-                      // QR Code button
-                      Container(
-                        decoration: BoxDecoration(
-                          color: HeritageTheme.primary, // Dark blue background
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.qr_code, color: Colors.white),
-                          onPressed: () => _showQRCodeDialog(site),
-                          tooltip: _getLocalizedString('qr_code'),
-                          iconSize: 20,
+                      const SizedBox(width: 6),
+                      Text(
+                        _getLocalizedString('navigate'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
                         ),
                       ),
                     ],
                   ),
-
-                  // Right side: Navigate button
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: HeritageTheme.success, // Green background
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: InkWell(
-                      onTap:
-                          () => launchMapsDirection(
-                            site.location.latitude,
-                            site.location.longitude,
-                            site.name,
-                          ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.navigation,
-                            color: Colors.white,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            _getLocalizedString('navigate'),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 8),
-
-              // Bottom row: Site type badge positioned at bottom left
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  // Site type badge on bottom left - positioned independently
-                  Container(
-                    margin: const EdgeInsets.only(
-                      left: 0,
-                    ), // Align to very left
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: HeritageTheme.secondary, // Brown background
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          HeritageTheme.getSiteIcon(site.type),
-                          color: Colors.white,
-                          size: 14,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          _getLocalizedString(site.type).toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
         ),
+
+        // Bottom-left badge
+        Positioned(
+          bottom: 16,
+          left: 16,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: HeritageTheme.secondary,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  HeritageTheme.getSiteIcon(site.type),
+                  color: Colors.white,
+                  size: 14,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  _getLocalizedString(site.type).toUpperCase(),
+                  style: HeritageTheme.labelSmall,
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
+    );
+  }
+
+  Widget _iconButton(IconData icon, VoidCallback onTap, String tooltip) {
+    return Container(
+      decoration: BoxDecoration(
+        color: HeritageTheme.primary,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: IconButton(
+        icon: Icon(icon, color: Colors.white),
+        onPressed: onTap,
+        tooltip: tooltip,
+        iconSize: 20,
+      ),
     );
   }
 

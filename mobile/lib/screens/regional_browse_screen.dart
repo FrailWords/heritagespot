@@ -16,6 +16,7 @@ import '../theme/heritage_theme.dart';
 import '../utils/strings.dart';
 import '../widgets/heritage_site_card.dart';
 import '../widgets/site_card_skeleton.dart';
+import '../widgets/site_type/site_type_selector.dart';
 import 'heritage_site_detail_screen.dart';
 
 enum BrowseMode { regions, states, sites }
@@ -504,86 +505,13 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
   }
 
   Widget _buildSiteTypeSelector() {
-    return Container(
-      height: 40,
+    return SiteTypeSelector(
+      selectedSiteType: _selectedSiteType,
+      onSiteTypeChanged: _onSiteTypeChanged,
+      siteTypeCounts: _siteTypeCounts,
+      getLocalizedString: _getLocalizedString,
+      showCounts: true,
       padding: EdgeInsets.symmetric(horizontal: 8),
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        children: [
-          _buildSiteTypeChip(
-            'all',
-            'all_sites',
-            Icons.location_on,
-            _siteTypeCounts['all'] ?? 0,
-            false,
-          ),
-          _buildSiteTypeChip(
-            'temple',
-            'temples',
-            Icons.temple_hindu,
-            _siteTypeCounts['temple'] ?? 0,
-            _siteTypeCounts['temple'] == 0,
-          ),
-          _buildSiteTypeChip(
-            'mosque',
-            'mosques',
-            Icons.mosque,
-            _siteTypeCounts['mosque'] ?? 0,
-            _siteTypeCounts['mosque'] == 0,
-          ),
-          _buildSiteTypeChip(
-            'church',
-            'churches',
-            Icons.church,
-            _siteTypeCounts['church'] ?? 0,
-            _siteTypeCounts['church'] == 0,
-          ),
-          _buildSiteTypeChip(
-            'monument',
-            'monuments',
-            Icons.castle,
-            _siteTypeCounts['monument'] ?? 0,
-            _siteTypeCounts['monument'] == 0,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSiteTypeChip(
-    String type,
-    String labelKey,
-    IconData icon,
-    int count,
-    bool disabled,
-  ) {
-    final isSelected = _selectedSiteType == type;
-    // CORRECTED: Use uniform brown color for all site types
-    final color = HeritageTheme.secondary;
-
-    return Padding(
-      padding: const EdgeInsets.only(right: 8.0),
-      child: FilterChip(
-        label: Text('${_getLocalizedString(labelKey)} (${count})'),
-        selected: isSelected,
-        onSelected: disabled ? null : (_) => _onSiteTypeChanged(type),
-        backgroundColor: color.withOpacity(0.1),
-        selectedColor: color.withOpacity(0.3),
-        checkmarkColor: color,
-        labelStyle: TextStyle(
-          color: isSelected ? color : HeritageTheme.neutral2,
-          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-        ),
-        avatar: Icon(
-          icon,
-          color:
-              isSelected
-                  ? color
-                  : disabled
-                  ? HeritageTheme.neutral2.withOpacity(0.3)
-                  : HeritageTheme.neutral2,
-        ),
-      ),
     );
   }
 
@@ -607,7 +535,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
       appBar: AppBar(
         title: Text(
           appBarTitle,
-          style: HeritageTheme.headingMedium.copyWith(
+          style: HeritageTheme.headingSmall.copyWith(
             color: HeritageTheme.secondary, // Brown title
           ),
         ),
@@ -636,7 +564,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: HeritageTheme.tertiaryLight, // Light cream background
+                  color: HeritageTheme.tertiaryLight,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: HeritageTheme.tertiary.withOpacity(0.3),
@@ -646,7 +574,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
                   children: [
                     Icon(
                       Icons.wifi_off,
-                      color: HeritageTheme.secondary, // Brown icon
+                      color: HeritageTheme.secondary,
                       size: 18,
                     ),
                     const SizedBox(width: 8),
@@ -752,47 +680,79 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
           (sum, state) => sum + state.siteIds.length,
         );
 
+        // Get the appropriate directional icon based on region name
+        IconData getRegionIcon(String regionName) {
+          final name = regionName.toLowerCase();
+          if (name.contains('north') && name.contains('east')) {
+            return Icons.north_east;
+          } else if (name.contains('north')) {
+            return Icons.north;
+          } else if (name.contains('south')) {
+            return Icons.south;
+          } else if (name.contains('east')) {
+            return Icons.east;
+          } else if (name.contains('west')) {
+            return Icons.west;
+          } else if (name.contains('central') || name.contains('center')) {
+            return Icons.center_focus_strong;
+          } else {
+            return Icons.place; // fallback
+          }
+        }
+
         return InkWell(
           onTap: () => _loadSitesByRegion(region.id),
           borderRadius: BorderRadius.circular(16),
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              color: HeritageTheme.tertiaryLight, // Light cream background
-              border: Border.all(
-                color: HeritageTheme.tertiary.withOpacity(0.3),
-                width: 1,
-              ),
+              color: Colors.white,
+              border: Border.all(color: HeritageTheme.primaryLight, width: 2),
             ),
             padding: const EdgeInsets.all(16),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  Icons.place,
+                  getRegionIcon(
+                    region.getLocalizedName(context, languageProvider),
+                  ),
                   size: 40,
-                  color: HeritageTheme.secondary,
-                ), // Brown icon
+                  color: HeritageTheme.primaryLight,
+                ),
                 const SizedBox(height: 8),
                 Flexible(
                   child: Text(
                     region.getLocalizedName(context, languageProvider),
-                    style: HeritageTheme.labelMedium.copyWith(
-                      color: HeritageTheme.secondary, // Brown text
+                    style: HeritageTheme.labelLarge.copyWith(
+                      color: HeritageTheme.primaryLight,
+                      fontWeight: FontWeight.bold,
                     ),
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     maxLines: 2,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Flexible(
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: HeritageTheme.primaryLight.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: HeritageTheme.primaryLight.withOpacity(0.3),
+                      width: 1,
+                    ),
+                  ),
                   child: Text(
                     '$totalSites ${_getLocalizedString('sites')}',
-                    style: HeritageTheme.bodySmall.copyWith(
-                      color: HeritageTheme.neutral2, // Dark text
+                    style: HeritageTheme.labelMedium.copyWith(
+                      color: HeritageTheme.primaryLight,
+                      fontWeight: FontWeight.bold,
                     ),
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -830,38 +790,46 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              color: HeritageTheme.tertiaryLight, // Light cream background
-              border: Border.all(
-                color: HeritageTheme.tertiary.withOpacity(0.3),
-                width: 1,
-              ),
+              color: Colors.white,
+              border: Border.all(color: HeritageTheme.primaryLight, width: 2),
             ),
             padding: const EdgeInsets.all(16),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.place,
-                  size: 32,
-                  color: HeritageTheme.secondary,
-                ), // Brown icon
                 const SizedBox(height: 4),
-                Expanded(
+                Flexible(
                   child: Text(
                     state.getLocalizedName(context, languageProvider),
                     style: HeritageTheme.labelMedium.copyWith(
-                      color: HeritageTheme.secondary, // Brown text
+                      color: HeritageTheme.primaryLight,
+                      fontWeight: FontWeight.bold,
                     ),
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     maxLines: 2,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  '$siteCount ${_getLocalizedString('sites')}',
-                  style: HeritageTheme.bodySmall.copyWith(
-                    color: HeritageTheme.neutral2, // Dark text
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: HeritageTheme.primaryLight.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: HeritageTheme.primaryLight.withOpacity(0.3),
+                      width: 1,
+                    ),
+                  ),
+                  child: Text(
+                    '$siteCount ${_getLocalizedString('sites')}',
+                    style: HeritageTheme.bodySmall.copyWith(
+                      color: HeritageTheme.primaryLight,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],

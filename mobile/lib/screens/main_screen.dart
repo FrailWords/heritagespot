@@ -237,10 +237,10 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _buildNavItem(0, Icons.home, 'Home'),
-            _buildNavItem(1, Icons.explore, 'Regions'),
-            _buildNavItem(2, Icons.near_me, 'Near Me'),
-            _buildNavItem(3, Icons.translate, 'Language'),
+            _buildNavItem(0, Icons.home_outlined, 'Home'),
+            _buildNavItem(1, Icons.explore_outlined, 'Regions'),
+            _buildNavItem(2, Icons.near_me_outlined, 'Near Me'),
+            _buildNavItem(3, Icons.translate_outlined, 'Language'),
           ],
         ),
       ),
@@ -257,19 +257,14 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
           children: [
             Icon(
               icon,
-              color:
-                  isSelected
-                      ? HeritageTheme.secondary
-                      : HeritageTheme.neutral2, // Brown when selected
+              color: isSelected ? HeritageTheme.secondary : HeritageTheme.info,
               size: 28,
             ),
             Text(
               label,
               style: HeritageTheme.labelSmall.copyWith(
                 color:
-                    isSelected
-                        ? HeritageTheme.secondary
-                        : HeritageTheme.neutral2, // Brown when selected
+                    isSelected ? HeritageTheme.secondary : HeritageTheme.info,
                 fontSize: 12,
               ),
             ),

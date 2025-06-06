@@ -15,6 +15,7 @@ import '../theme/heritage_theme.dart';
 import '../utils/strings.dart';
 import '../widgets/heritage_site_card.dart';
 import '../widgets/site_card_skeleton.dart';
+import '../widgets/site_type/site_type_selector.dart';
 
 class NearMeTabScreen extends StatefulWidget {
   @override
@@ -178,7 +179,7 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
         });
       }
     } catch (e) {
-      _showError(_getLocalizedString('location_error') + ': ${e.toString()}');
+      _showError('${_getLocalizedString('location_error')}: ${e.toString()}');
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -263,7 +264,7 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
               children: [
                 Text(
                   _getLocalizedString('near_me'),
-                  style: HeritageTheme.headingMedium,
+                  style: HeritageTheme.headingSmall,
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -274,21 +275,13 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
             ),
           ),
 
-          // Site Type Filters
-          Container(
-            height: 60,
+          SiteTypeSelector(
+            selectedSiteType: _selectedSiteType,
+            onSiteTypeChanged: _onSiteTypeChanged,
+            siteTypeCounts: {},
+            getLocalizedString: _getLocalizedString,
+            showCounts: false,
             margin: EdgeInsets.symmetric(vertical: 16),
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                _buildSiteTypeButton('all', 'All Sites', Icons.location_on),
-                _buildSiteTypeButton('temple', 'Temples', Icons.temple_hindu),
-                _buildSiteTypeButton('mosque', 'Mosques', Icons.mosque),
-                _buildSiteTypeButton('church', 'Churches', Icons.church),
-                _buildSiteTypeButton('monument', 'Monuments', Icons.castle),
-              ],
-            ),
           ),
 
           // Content Area
@@ -358,36 +351,6 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildSiteTypeButton(String type, String label, IconData icon) {
-    final isSelected = _selectedSiteType == type;
-
-    return Container(
-      margin: EdgeInsets.only(right: 8),
-      child: ElevatedButton.icon(
-        onPressed: () => _onSiteTypeChanged(type),
-        icon: Icon(icon, size: 16),
-        label: Text(label, style: HeritageTheme.labelSmall),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isSelected ? HeritageTheme.tertiary : Colors.white,
-          foregroundColor:
-              isSelected ? HeritageTheme.neutral1 : HeritageTheme.neutral2,
-          elevation: 0,
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(
-              color:
-                  isSelected
-                      ? Colors.transparent
-                      : HeritageTheme.tertiary.withOpacity(0.3),
-              width: 1,
-            ),
-          ),
-        ),
       ),
     );
   }

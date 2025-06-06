@@ -93,19 +93,18 @@ class HeritageSiteCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: HeritageTheme.secondary, // Brown background
+                      color: HeritageTheme.tertiaryMedium, // Brown background
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(siteIcon, size: 16, color: Colors.white),
+                        Icon(siteIcon, size: 16),
                         const SizedBox(width: 6),
                         Text(
                           AppStrings.get(site.type, languageCode),
                           style: HeritageTheme.labelSmall.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
@@ -124,7 +123,7 @@ class HeritageSiteCard extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Color(0xFF4CAF50), // Darker green like in design
+                        color: HeritageTheme.primaryLight,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
@@ -140,8 +139,7 @@ class HeritageSiteCard extends StatelessWidget {
                             _formatDistance(),
                             style: HeritageTheme.labelSmall.copyWith(
                               color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
@@ -159,7 +157,7 @@ class HeritageSiteCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: HeritageTheme.primary, // Blue background
+                      color: HeritageTheme.neutral2,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
@@ -167,7 +165,7 @@ class HeritageSiteCard extends StatelessWidget {
                       style: HeritageTheme.labelSmall.copyWith(
                         color: Colors.white,
                         fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
@@ -185,7 +183,7 @@ class HeritageSiteCard extends StatelessWidget {
                   Text(
                     site.name,
                     style: HeritageTheme.headingSmall.copyWith(
-                      color: HeritageTheme.secondary,
+                      color: HeritageTheme.primaryLight,
                       fontSize: 18, // Slightly smaller
                       fontWeight: FontWeight.w600,
                     ),
@@ -214,15 +212,16 @@ class HeritageSiteCard extends StatelessWidget {
                       Icon(
                         Icons.location_on,
                         size: 16,
-                        color: Color(0xFF9E9E9E), // Lighter gray like in design
+                        color: HeritageTheme.primaryLight,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           site.location.address,
                           style: HeritageTheme.bodySmall.copyWith(
-                            color: Color(0xFF9E9E9E), // Lighter gray
+                            color: HeritageTheme.primaryLight,
                             fontSize: 13,
+                            fontWeight: FontWeight.bold,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -244,7 +243,7 @@ class HeritageSiteCard extends StatelessWidget {
                             child: _buildInfoPill(
                               context,
                               '${AppStrings.get('opens', languageCode)} ${site.visitingInfo.getFormattedOpeningTime()}',
-                              Icons.access_time,
+                              Icons.access_time_outlined,
                             ),
                           ),
 
@@ -255,7 +254,7 @@ class HeritageSiteCard extends StatelessWidget {
                             child: _buildInfoPill(
                               context,
                               AppStrings.get('dress_code', languageCode),
-                              Icons.checkroom,
+                              Icons.checkroom_outlined,
                             ),
                           ),
 
@@ -268,7 +267,7 @@ class HeritageSiteCard extends StatelessWidget {
                                 child: _buildInfoPill(
                                   context,
                                   feature,
-                                  Icons.star,
+                                  Icons.star_outline,
                                 ),
                               ),
                             ),
@@ -291,12 +290,9 @@ class HeritageSiteCard extends StatelessWidget {
         vertical: 6,
       ), // Smaller padding
       decoration: BoxDecoration(
-        color: Color(0xFFF5F5F5), // Very light gray background like design
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Color(0xFFE0E0E0), // Light border
-          width: 1,
-        ),
+        border: Border.all(color: HeritageTheme.secondary, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -304,15 +300,15 @@ class HeritageSiteCard extends StatelessWidget {
           Icon(
             icon,
             size: 14, // Smaller icon
-            color: Color(0xFF757575), // Medium gray for icons
+            color: HeritageTheme.secondary,
           ),
           const SizedBox(width: 4),
           Text(
             text,
             style: HeritageTheme.labelSmall.copyWith(
-              color: Color(0xFF757575), // Medium gray text
+              color: HeritageTheme.secondary,
               fontSize: 11, // Smaller text
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ],
