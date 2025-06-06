@@ -38,299 +38,207 @@ class VisitingInfoSection extends StatelessWidget {
   }
 
   Widget _buildDressCode(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.neutral2.withOpacity(0.2),
-          width: 1,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.checkroom, color: HeritageTheme.info),
+            const SizedBox(width: 8),
+            Text(
+              _getLocalizedString(context, 'dress_code'),
+              style: HeritageTheme.headingSmall.copyWith(
+                color: HeritageTheme.info,
+              ),
+            ),
+          ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+        const SizedBox(height: 16),
+        ...site.visitingInfo.dressCode.entries.map(
+          (entry) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.checkroom, color: HeritageTheme.primary),
-              const SizedBox(width: 8),
-              Text(
-                _getLocalizedString(context, 'dress_code'),
-                style: HeritageTheme.headingSmall.copyWith(
-                  color: HeritageTheme.primary,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  border: Border.all(color: HeritageTheme.info, width: 1),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Text(
+                  _getLocalizedString(context, entry.key.toLowerCase()),
+                  style: HeritageTheme.labelSmall.copyWith(
+                    color: HeritageTheme.info,
+                  ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ...site.visitingInfo.dressCode.entries.map(
-            (entry) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: HeritageTheme.tertiaryMedium,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: HeritageTheme.tertiary.withOpacity(0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Text(
-                    _getLocalizedString(context, entry.key.toLowerCase()),
-                    style: HeritageTheme.labelSmall.copyWith(
-                      color: HeritageTheme.neutral1,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ...entry.value.map(
-                  (rule) => Padding(
-                    padding: const EdgeInsets.only(left: 8, bottom: 8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.check_circle,
-                          size: 16,
-                          color: HeritageTheme.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            rule,
-                            style: HeritageTheme.bodyMedium.copyWith(
-                              height: 1.3,
-                              color: HeritageTheme.textMedium,
-                            ),
+              const SizedBox(height: 12),
+              ...entry.value.map(
+                (rule) => Padding(
+                  padding: const EdgeInsets.only(left: 8, bottom: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.check_circle,
+                        size: 16,
+                        color: HeritageTheme.success,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          rule,
+                          style: HeritageTheme.bodyMedium.copyWith(
+                            height: 1.3,
+                            color: HeritageTheme.neutral2,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 12),
-              ],
-            ),
+              ),
+              const SizedBox(height: 12),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _buildGuidelines(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.neutral2.withOpacity(0.2),
-          width: 1,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.info, color: HeritageTheme.info),
+            const SizedBox(width: 8),
+            Text(
+              _getLocalizedString(context, 'guidelines'),
+              style: HeritageTheme.headingSmall.copyWith(
+                color: HeritageTheme.info,
+              ),
+            ),
+          ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.info, color: HeritageTheme.secondary),
-              const SizedBox(width: 8),
-              Text(
-                _getLocalizedString(context, 'guidelines'),
-                style: HeritageTheme.headingSmall.copyWith(
-                  color: HeritageTheme.secondary,
+        const SizedBox(height: 16),
+        ...site.visitingInfo.guidelines.map(
+          (guideline) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Icon(
+                    Icons.warning_amber,
+                    size: 14,
+                    color: HeritageTheme.error,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: HeritageTheme.secondary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: HeritageTheme.secondary.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-            child: Column(
-              children:
-                  site.visitingInfo.guidelines
-                      .map(
-                        (guideline) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(top: 3),
-                                child: Icon(
-                                  Icons.warning_amber,
-                                  size: 14,
-                                  color: HeritageTheme.secondary,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  guideline,
-                                  style: HeritageTheme.bodyMedium.copyWith(
-                                    color: HeritageTheme.secondary,
-                                    height: 1.3,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                      .toList(),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    guideline,
+                    style: HeritageTheme.bodyMedium.copyWith(
+                      color: HeritageTheme.neutral2,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _buildAccessibility(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.neutral2.withOpacity(0.2),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.accessible, color: HeritageTheme.primary),
-              const SizedBox(width: 8),
-              Text(
-                _getLocalizedString(context, 'accessibility'),
-                style: HeritageTheme.headingSmall.copyWith(
-                  color: HeritageTheme.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ...site.visitingInfo.accessibility.entries.map(
-            (entry) => Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: HeritageTheme.primaryLight.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: HeritageTheme.primaryLight.withOpacity(0.3),
-                  width: 1,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 2,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          _getAccessibilityIcon(entry.key),
-                          size: 16,
-                          color: HeritageTheme.primary,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          _getLocalizedString(context, entry.key.toLowerCase()),
-                          style: HeritageTheme.labelSmall.copyWith(
-                            color: HeritageTheme.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  ...entry.value.map(
-                    (info) => Padding(
-                      padding: const EdgeInsets.only(left: 8, bottom: 8),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 3),
-                            child: Icon(
-                              Icons.check_circle,
-                              size: 14,
-                              color: HeritageTheme.primary,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              info,
-                              style: HeritageTheme.bodyMedium.copyWith(
-                                color: HeritageTheme.textMedium,
-                                height: 1.3,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.accessible, color: HeritageTheme.info),
+            const SizedBox(width: 8),
+            Text(
+              _getLocalizedString(context, 'accessibility'),
+              style: HeritageTheme.headingSmall.copyWith(
+                color: HeritageTheme.info,
               ),
             ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        ...site.visitingInfo.accessibility.entries.map(
+          (entry) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  border: Border.all(color: HeritageTheme.info, width: 1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _getAccessibilityIcon(entry.key),
+                      size: 16,
+                      color: HeritageTheme.info,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      _getLocalizedString(context, entry.key.toLowerCase()),
+                      style: HeritageTheme.labelSmall.copyWith(
+                        color: HeritageTheme.info,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              ...entry.value.map(
+                (info) => Padding(
+                  padding: const EdgeInsets.only(left: 8, bottom: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: Icon(
+                          Icons.check_circle,
+                          size: 14,
+                          color: HeritageTheme.success,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          info,
+                          style: HeritageTheme.bodyMedium.copyWith(
+                            color: HeritageTheme.neutral2,
+                            height: 1.3,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

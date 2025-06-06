@@ -49,40 +49,19 @@ class DeitiesSection extends StatelessWidget {
   Widget _buildDeityCard(BuildContext context, Deity deity) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.neutral2.withOpacity(0.2),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Deity name
           Row(
             children: [
-              Icon(
-                Icons.auto_awesome,
-                color:
-                    HeritageTheme
-                        .secondary, // Secondary (brown) for consistency
-              ),
+              Icon(Icons.auto_awesome, color: HeritageTheme.info),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   deity.name,
                   style: HeritageTheme.headingSmall.copyWith(
-                    color: HeritageTheme.secondary,
+                    color: HeritageTheme.info,
                   ),
                 ),
               ),
@@ -95,44 +74,27 @@ class DeitiesSection extends StatelessWidget {
             deity.description,
             style: HeritageTheme.bodyMedium.copyWith(
               height: 1.5,
-              color: HeritageTheme.textMedium,
+              color: HeritageTheme.neutral2,
             ),
           ),
           const SizedBox(height: 12),
 
           // Significance
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: HeritageTheme.tertiaryLight,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: HeritageTheme.tertiary.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  color: HeritageTheme.primary, // Primary for info icons
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${_getLocalizedString(context, 'significance')}: ${deity.significance}',
-                    style: HeritageTheme.bodyMedium.copyWith(
-                      color:
-                          HeritageTheme
-                              .primary, // Primary for significance text
-                      fontStyle: FontStyle.italic,
-                    ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.info_outline, color: HeritageTheme.neutral2, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${_getLocalizedString(context, 'significance')}: ${deity.significance}',
+                  style: HeritageTheme.bodyMedium.copyWith(
+                    color: HeritageTheme.neutral2,
+                    fontStyle: FontStyle.italic,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
 
           // Forms
@@ -154,34 +116,13 @@ class DeitiesSection extends StatelessWidget {
   Widget _buildSaintCard(BuildContext context, Saint saint) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.neutral2.withOpacity(0.2),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Saint name and period
           Row(
             children: [
-              Icon(
-                Icons.person,
-                color:
-                    HeritageTheme
-                        .secondary, // Secondary (brown) for consistency
-              ),
+              Icon(Icons.person, color: HeritageTheme.info),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -190,7 +131,7 @@ class DeitiesSection extends StatelessWidget {
                     Text(
                       saint.name,
                       style: HeritageTheme.headingSmall.copyWith(
-                        color: HeritageTheme.secondary,
+                        color: HeritageTheme.info,
                       ),
                     ),
                     Text(
@@ -212,42 +153,27 @@ class DeitiesSection extends StatelessWidget {
             saint.description,
             style: HeritageTheme.bodyMedium.copyWith(
               height: 1.5,
-              color: HeritageTheme.textMedium,
+              color: HeritageTheme.neutral2,
             ),
           ),
           const SizedBox(height: 12),
 
           // Significance
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: HeritageTheme.tertiaryLight,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: HeritageTheme.tertiary.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  color: HeritageTheme.secondary,
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${_getLocalizedString(context, 'significance')}: ${saint.significance}',
-                    style: HeritageTheme.bodyMedium.copyWith(
-                      color: HeritageTheme.secondary,
-                      fontStyle: FontStyle.italic,
-                    ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.info_outline, color: HeritageTheme.neutral2, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${_getLocalizedString(context, 'significance')}: ${saint.significance}',
+                  style: HeritageTheme.bodyMedium.copyWith(
+                    color: HeritageTheme.neutral2,
+                    fontStyle: FontStyle.italic,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
 
           // Special days
@@ -266,34 +192,13 @@ class DeitiesSection extends StatelessWidget {
   ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.neutral2.withOpacity(0.2),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Figure name and title
           Row(
             children: [
-              Icon(
-                Icons.history_edu,
-                color:
-                    HeritageTheme
-                        .secondary, // Secondary (brown) for consistency
-              ),
+              Icon(Icons.history_edu, color: HeritageTheme.info),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -302,13 +207,13 @@ class DeitiesSection extends StatelessWidget {
                     Text(
                       figure.name,
                       style: HeritageTheme.headingSmall.copyWith(
-                        color: HeritageTheme.secondary,
+                        color: HeritageTheme.info,
                       ),
                     ),
                     Text(
                       figure.title,
                       style: HeritageTheme.bodySmall.copyWith(
-                        color: HeritageTheme.primary,
+                        color: HeritageTheme.neutral2,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -323,13 +228,16 @@ class DeitiesSection extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: HeritageTheme.primaryLight.withOpacity(0.1),
+              border: Border.all(
+                color: HeritageTheme.info, // Fixed: outline only
+                width: 1,
+              ),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               figure.period,
               style: HeritageTheme.labelSmall.copyWith(
-                color: HeritageTheme.primary,
+                color: HeritageTheme.info, // Fixed: info color text
               ),
             ),
           ),
@@ -340,42 +248,27 @@ class DeitiesSection extends StatelessWidget {
             figure.description,
             style: HeritageTheme.bodyMedium.copyWith(
               height: 1.5,
-              color: HeritageTheme.textMedium,
+              color: HeritageTheme.neutral2,
             ),
           ),
           const SizedBox(height: 12),
 
           // Significance
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: HeritageTheme.tertiaryLight,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: HeritageTheme.tertiary.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  color: HeritageTheme.secondary,
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${_getLocalizedString(context, 'significance')}: ${figure.significance}',
-                    style: HeritageTheme.bodyMedium.copyWith(
-                      color: HeritageTheme.secondary,
-                      fontStyle: FontStyle.italic,
-                    ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.info_outline, color: HeritageTheme.neutral2, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${_getLocalizedString(context, 'significance')}: ${figure.significance}',
+                  style: HeritageTheme.bodyMedium.copyWith(
+                    color: HeritageTheme.neutral2,
+                    fontStyle: FontStyle.italic,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
@@ -388,7 +281,7 @@ class DeitiesSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.style, size: 16, color: HeritageTheme.primary),
+            Icon(Icons.style, size: 16, color: HeritageTheme.info),
             const SizedBox(width: 8),
             Text(
               '${_getLocalizedString(context, 'forms')}:',
@@ -411,17 +304,16 @@ class DeitiesSection extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: HeritageTheme.primaryLight.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: HeritageTheme.primaryLight.withOpacity(0.3),
+                          color: HeritageTheme.info, // Fixed: outline only
                           width: 1,
                         ),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         form,
                         style: HeritageTheme.labelSmall.copyWith(
-                          color: HeritageTheme.primary,
+                          color: HeritageTheme.info, // Fixed: info color text
                         ),
                       ),
                     ),
@@ -441,7 +333,7 @@ class DeitiesSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.event, size: 16, color: HeritageTheme.primary),
+            Icon(Icons.event, size: 16, color: HeritageTheme.info),
             const SizedBox(width: 8),
             Text(
               '${_getLocalizedString(context, 'special_days')}:',
@@ -453,27 +345,22 @@ class DeitiesSection extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         ...specialDays.entries.map(
-          (entry) => Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: HeritageTheme.tertiaryLight,
-              borderRadius: BorderRadius.circular(8),
-            ),
+          (entry) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   '${entry.key}: ',
                   style: HeritageTheme.labelSmall.copyWith(
-                    color: HeritageTheme.secondary,
+                    color: HeritageTheme.info,
                   ),
                 ),
                 Expanded(
                   child: Text(
                     entry.value,
                     style: HeritageTheme.bodySmall.copyWith(
-                      color: HeritageTheme.textMedium,
+                      color: HeritageTheme.neutral2,
                     ),
                   ),
                 ),

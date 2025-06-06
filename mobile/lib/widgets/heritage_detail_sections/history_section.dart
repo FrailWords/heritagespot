@@ -28,22 +28,11 @@ class HistorySection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Origin section
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: HeritageTheme.tertiaryLight,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: HeritageTheme.tertiary.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-            child: Text(
-              site.history.origin,
-              style: HeritageTheme.bodyLarge.copyWith(
-                height: 1.5,
-                color: HeritageTheme.textDark,
-              ),
+          Text(
+            site.history.origin,
+            style: HeritageTheme.bodyLarge.copyWith(
+              height: 1.5,
+              color: HeritageTheme.neutral2,
             ),
           ),
 
@@ -52,12 +41,12 @@ class HistorySection extends StatelessWidget {
           // Key events header
           Row(
             children: [
-              Icon(Icons.timeline, color: HeritageTheme.primary),
+              Icon(Icons.timeline, color: HeritageTheme.info),
               const SizedBox(width: 8),
               Text(
                 _getLocalizedString(context, 'key_events'),
                 style: HeritageTheme.headingSmall.copyWith(
-                  color: HeritageTheme.primary,
+                  color: HeritageTheme.info,
                 ),
               ),
             ],
@@ -82,22 +71,6 @@ class HistorySection extends StatelessWidget {
   Widget _buildEventCard(BuildContext context, HistoricalKeyEvent event) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.neutral2.withOpacity(0.2),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -106,10 +79,10 @@ class HistorySection extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: HeritageTheme.primary.withOpacity(0.1),
+              border: Border.all(color: HeritageTheme.info, width: 2),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.history, color: HeritageTheme.primary, size: 20),
+            child: Icon(Icons.history, color: HeritageTheme.info, size: 20),
           ),
           const SizedBox(width: 12),
 
@@ -121,14 +94,14 @@ class HistorySection extends StatelessWidget {
                 Text(
                   event.event,
                   style: HeritageTheme.labelMedium.copyWith(
-                    color: HeritageTheme.secondary,
+                    color: HeritageTheme.info,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   event.date,
                   style: HeritageTheme.bodySmall.copyWith(
-                    color: HeritageTheme.primary,
+                    color: HeritageTheme.neutral2,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -136,7 +109,7 @@ class HistorySection extends StatelessWidget {
                 Text(
                   event.significance,
                   style: HeritageTheme.bodyMedium.copyWith(
-                    color: HeritageTheme.textMedium,
+                    color: HeritageTheme.neutral2,
                     height: 1.4,
                   ),
                 ),
@@ -157,61 +130,50 @@ class HistorySection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.auto_stories, color: HeritageTheme.secondary),
+            Icon(Icons.auto_stories, color: HeritageTheme.info),
             const SizedBox(width: 8),
             Text(
               _getLocalizedString(context, mythologyTitle),
               style: HeritageTheme.headingSmall.copyWith(
-                color: HeritageTheme.secondary,
+                color: HeritageTheme.info,
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
 
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: HeritageTheme.secondary.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: HeritageTheme.secondary.withOpacity(0.3),
-              width: 1,
-            ),
-          ),
-          child: Column(
-            children:
-                site.history.mythology
-                    .map(
-                      (myth) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Icon(
-                                Icons.auto_stories,
-                                size: 18,
-                                color: HeritageTheme.secondary,
+        Column(
+          children:
+              site.history.mythology
+                  .map(
+                    (myth) => Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Icon(
+                              Icons.auto_stories,
+                              size: 18,
+                              color: HeritageTheme.info,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              myth,
+                              style: HeritageTheme.bodyMedium.copyWith(
+                                color: HeritageTheme.neutral2,
+                                height: 1.5,
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                myth,
-                                style: HeritageTheme.bodyMedium.copyWith(
-                                  color: HeritageTheme.textDark,
-                                  height: 1.5,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    )
-                    .toList(),
-          ),
+                    ),
+                  )
+                  .toList(),
         ),
       ],
     );

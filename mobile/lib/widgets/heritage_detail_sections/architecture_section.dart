@@ -42,9 +42,7 @@ class ArchitectureSection extends StatelessWidget {
               children: [
                 Icon(
                   Icons.architecture,
-                  color:
-                      HeritageTheme
-                          .secondary, // Secondary (brown) for consistency
+                  color: HeritageTheme.primaryLight, // Changed to primaryLight
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -52,8 +50,7 @@ class ArchitectureSection extends StatelessWidget {
                     '${_getLocalizedString(context, 'style')}: ${site.architecture.style}',
                     style: HeritageTheme.labelMedium.copyWith(
                       color:
-                          HeritageTheme
-                              .secondary, // Secondary (brown) for consistency
+                          HeritageTheme.primaryLight, // Changed to primaryLight
                     ),
                   ),
                 ),
@@ -74,29 +71,22 @@ class ArchitectureSection extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: HeritageTheme.tertiaryLight,
+              color: HeritageTheme.success10, // Use success10 background
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: HeritageTheme.tertiary.withOpacity(0.3),
+                color: HeritageTheme.success.withOpacity(0.3),
                 width: 1,
               ),
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.verified,
-                  color:
-                      HeritageTheme
-                          .success, // Use success green for verified status
-                ),
+                Icon(Icons.verified, color: HeritageTheme.success),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     '${_getLocalizedString(context, 'conservation_status')}: ${site.architecture.conservationStatus}',
                     style: HeritageTheme.labelMedium.copyWith(
-                      color:
-                          HeritageTheme
-                              .success, // Success green for conservation
+                      color: HeritageTheme.success,
                     ),
                   ),
                 ),
@@ -134,7 +124,7 @@ class ArchitectureSection extends StatelessWidget {
           Text(
             structure.name,
             style: HeritageTheme.headingSmall.copyWith(
-              color: HeritageTheme.secondary,
+              color: HeritageTheme.primaryLight, // Changed to primaryLight
             ),
           ),
           const SizedBox(height: 12),
@@ -144,7 +134,7 @@ class ArchitectureSection extends StatelessWidget {
             structure.description,
             style: HeritageTheme.bodyMedium.copyWith(
               height: 1.5,
-              color: HeritageTheme.textMedium,
+              color: HeritageTheme.neutral2, // Use neutral2 consistently
             ),
           ),
           const SizedBox(height: 12),
@@ -165,7 +155,7 @@ class ArchitectureSection extends StatelessWidget {
               children: [
                 Icon(
                   Icons.info_outline,
-                  color: HeritageTheme.secondary,
+                  color: HeritageTheme.primary,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
@@ -173,7 +163,7 @@ class ArchitectureSection extends StatelessWidget {
                   child: Text(
                     '${_getLocalizedString(context, 'significance')}: ${structure.significance}',
                     style: HeritageTheme.bodyMedium.copyWith(
-                      color: HeritageTheme.secondary,
+                      color: HeritageTheme.neutral2, // Use neutral2
                       fontStyle: FontStyle.italic,
                     ),
                   ),

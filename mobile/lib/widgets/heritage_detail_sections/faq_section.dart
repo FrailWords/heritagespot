@@ -32,21 +32,6 @@ class FAQSection extends StatelessWidget {
           ...site.commonQueries.map(
             (query) => Container(
               margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: HeritageTheme.neutral2.withOpacity(0.2),
-                  width: 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
               child: Theme(
                 data: Theme.of(
                   context,
@@ -59,7 +44,7 @@ class FAQSection extends StatelessWidget {
                   title: Text(
                     query.question,
                     style: HeritageTheme.labelMedium.copyWith(
-                      color: HeritageTheme.secondary,
+                      color: HeritageTheme.info,
                     ),
                   ),
                   subtitle: Padding(
@@ -70,7 +55,10 @@ class FAQSection extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: _getCategoryColor(query.category),
+                        border: Border.all(
+                          color: _getCategoryColor(query.category),
+                          width: 1,
+                        ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -79,7 +67,7 @@ class FAQSection extends StatelessWidget {
                           query.category.toLowerCase(),
                         ),
                         style: HeritageTheme.labelSmall.copyWith(
-                          color: Colors.white,
+                          color: _getCategoryColor(query.category),
                         ),
                       ),
                     ),
@@ -90,20 +78,7 @@ class FAQSection extends StatelessWidget {
                     bottom: 16,
                   ),
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: HeritageTheme.tertiaryLight,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: HeritageTheme.tertiary.withOpacity(0.3),
-                          width: 1,
-                        ),
-                      ),
-                      child: _buildFormattedAnswer(context, query.answer),
-                    ),
-                  ],
+                  children: [_buildFormattedAnswer(context, query.answer)],
                 ),
               ),
             ),
@@ -113,16 +88,12 @@ class FAQSection extends StatelessWidget {
     );
   }
 
-  // Helper method to format the answer with proper paragraphs
   Widget _buildFormattedAnswer(BuildContext context, String answer) {
-    // Split the text into paragraphs based on sentences
     List<String> paragraphs = [];
 
-    // First try to split by double spaces or multiple periods
     if (answer.contains('  ') || answer.contains('..')) {
       paragraphs = answer.split(RegExp(r'(\s{2,}|\.\.)'));
     } else {
-      // If there are no clear paragraph breaks, create them every 2-3 sentences
       List<String> sentences = answer.split(RegExp(r'(?<=[.!?])\s+'));
 
       for (int i = 0; i < sentences.length; i += 3) {
@@ -132,7 +103,6 @@ class FAQSection extends StatelessWidget {
       }
     }
 
-    // Filter out empty paragraphs
     paragraphs = paragraphs.where((p) => p.trim().isNotEmpty).toList();
 
     return Column(
@@ -146,7 +116,7 @@ class FAQSection extends StatelessWidget {
                     paragraph.trim(),
                     style: HeritageTheme.bodyMedium.copyWith(
                       height: 1.5,
-                      color: HeritageTheme.textMedium,
+                      color: HeritageTheme.neutral2,
                     ),
                   ),
                 ),
@@ -158,17 +128,17 @@ class FAQSection extends StatelessWidget {
   Color _getCategoryColor(String category) {
     switch (category.toLowerCase()) {
       case 'architecture':
-        return HeritageTheme.primaryLight;
+        return HeritageTheme.info;
       case 'religious':
-        return HeritageTheme.primary;
+        return HeritageTheme.info;
       case 'history':
-        return HeritageTheme.secondary;
+        return HeritageTheme.info;
       case 'customs':
-        return HeritageTheme.secondary;
+        return HeritageTheme.info;
       case 'rituals':
-        return HeritageTheme.primary;
+        return HeritageTheme.info;
       default:
-        return HeritageTheme.neutral2;
+        return HeritageTheme.info;
     }
   }
 }

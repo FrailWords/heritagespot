@@ -61,7 +61,7 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
             decoration: BoxDecoration(
-              color: HeritageTheme.tertiaryLight, // Light background
+              color: HeritageTheme.tertiaryLight,
               border: Border(
                 bottom: BorderSide(
                   color:
@@ -74,18 +74,13 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
             ),
             child: Row(
               children: [
-                Icon(
-                  widget.icon,
-                  color: HeritageTheme.secondary,
-                ), // Secondary color for icons
+                Icon(widget.icon, color: HeritageTheme.secondary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     widget.title,
                     style: HeritageTheme.headingSmall.copyWith(
-                      color:
-                          HeritageTheme
-                              .secondary, // Secondary color for section titles
+                      color: HeritageTheme.secondary,
                     ),
                   ),
                 ),
@@ -93,7 +88,7 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
                   _isExpanded
                       ? Icons.keyboard_arrow_up
                       : Icons.keyboard_arrow_down,
-                  color: HeritageTheme.secondary, // Secondary color for arrows
+                  color: HeritageTheme.secondary,
                 ),
               ],
             ),
@@ -277,10 +272,31 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                                     ),
                                   ),
 
-                                  // Overview Section - Always expanded
-                                  OverviewSection(site: site),
+                                  // Site name
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 24.0,
+                                      vertical: 16.0,
+                                    ),
+                                    child: // Site name
+                                        Text(
+                                      site.name,
+                                      style: HeritageTheme.headingLarge
+                                          .copyWith(
+                                            color: HeritageTheme.secondary,
+                                          ),
+                                    ),
+                                  ),
 
                                   _buildDisclaimerSection(),
+
+                                  // Overview Section - Always expanded
+                                  CollapsibleSection(
+                                    title: _getLocalizedString('overview'),
+                                    icon: Icons.info,
+                                    initiallyExpanded: false,
+                                    child: OverviewSection(site: site),
+                                  ),
 
                                   // Architecture Section
                                   if (site
@@ -392,8 +408,6 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                       ],
                     ),
               ),
-      // Remove the floating action button since Navigate is now in header
-      // floatingActionButton: FloatingActionButton.extended(...),
     );
   }
 
@@ -467,16 +481,14 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                     children: [
                       const Icon(
                         Icons.navigation,
-                        color: Colors.white,
+                        color: HeritageTheme.accent4,
                         size: 16,
                       ),
                       const SizedBox(width: 6),
                       Text(
                         _getLocalizedString('navigate'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                        style: HeritageTheme.labelMedium.copyWith(
+                          color: HeritageTheme.accent4,
                         ),
                       ),
                     ],
@@ -494,7 +506,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: HeritageTheme.secondary,
+              color: HeritageTheme.tertiaryMedium,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -502,12 +514,12 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
               children: [
                 Icon(
                   HeritageTheme.getSiteIcon(site.type),
-                  color: Colors.white,
+                  color: HeritageTheme.neutral1,
                   size: 14,
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  _getLocalizedString(site.type).toUpperCase(),
+                  _getLocalizedString(site.type),
                   style: HeritageTheme.labelSmall,
                 ),
               ],
@@ -604,43 +616,57 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
       child: Container(
-        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: HeritageTheme.tertiaryLight, // Light background
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: HeritageTheme.tertiary.withOpacity(0.3),
-            width: 1,
-          ),
+          border: Border.all(color: HeritageTheme.primaryDark, width: 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  color: HeritageTheme.primary, // Primary color for icon
-                  size: 20,
+            // Header section with dark background
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: HeritageTheme.primaryDark,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(
+                    11,
+                  ), // Slightly smaller to account for border
+                  topRight: Radius.circular(11),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, color: Colors.white, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
                     _getLocalizedString('disclaimer'),
                     style: HeritageTheme.labelMedium.copyWith(
-                      color: HeritageTheme.primary, // Primary color for header
+                      color: Colors.white,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              _getLocalizedString('disclaimer_text'),
-              style: HeritageTheme.bodyMedium.copyWith(
-                color: HeritageTheme.neutral2, // Neutral for body text
-                height: 1.5,
+
+            // Body section with white background
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(11),
+                  bottomRight: Radius.circular(11),
+                ),
+              ),
+              child: Text(
+                _getLocalizedString('disclaimer_text'),
+                style: HeritageTheme.bodyMedium.copyWith(
+                  color: HeritageTheme.neutral2,
+                  height: 1.5,
+                ),
               ),
             ),
           ],

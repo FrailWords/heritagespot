@@ -29,7 +29,7 @@ class SignificanceSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // For each significance field, create a card
+          // For each significance field, create a simple section
           ...significanceFields.entries
               .map((entry) {
                 // Skip empty fields
@@ -55,22 +55,6 @@ class SignificanceSection extends StatelessWidget {
 
                 return Container(
                   margin: const EdgeInsets.only(bottom: 16),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: HeritageTheme.neutral2.withOpacity(0.2),
-                      width: 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -78,14 +62,14 @@ class SignificanceSection extends StatelessWidget {
                         children: [
                           Icon(
                             _getSignificanceIcon(entry.key),
-                            color: _getSignificanceColor(entry.key),
+                            color: HeritageTheme.info,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               title,
                               style: HeritageTheme.headingSmall.copyWith(
-                                color: _getSignificanceColor(entry.key),
+                                color: HeritageTheme.info,
                               ),
                             ),
                           ),
@@ -96,7 +80,7 @@ class SignificanceSection extends StatelessWidget {
                         entry.value,
                         style: HeritageTheme.bodyMedium.copyWith(
                           height: 1.5,
-                          color: HeritageTheme.textMedium,
+                          color: HeritageTheme.neutral2,
                         ),
                       ),
                     ],
@@ -122,12 +106,12 @@ class SignificanceSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.star, color: HeritageTheme.secondary),
+            Icon(Icons.star, color: HeritageTheme.info),
             const SizedBox(width: 8),
             Text(
               _getLocalizedString(context, 'special_features'),
               style: HeritageTheme.headingSmall.copyWith(
-                color: HeritageTheme.secondary,
+                color: HeritageTheme.info,
               ),
             ),
           ],
@@ -136,36 +120,12 @@ class SignificanceSection extends StatelessWidget {
         ...site.significance.specialFeatures.map(
           (feature) => Container(
             margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: HeritageTheme.neutral2.withOpacity(0.2),
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: HeritageTheme.secondary.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.star,
-                    color: HeritageTheme.secondary,
-                    size: 20,
-                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(Icons.star, color: HeritageTheme.info, size: 16),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -175,14 +135,14 @@ class SignificanceSection extends StatelessWidget {
                       Text(
                         feature,
                         style: HeritageTheme.labelMedium.copyWith(
-                          color: HeritageTheme.secondary,
+                          color: HeritageTheme.info,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         _getLocalizedString(context, 'unique_characteristic'),
                         style: HeritageTheme.bodyMedium.copyWith(
-                          color: HeritageTheme.textMedium,
+                          color: HeritageTheme.neutral2,
                           height: 1.4,
                         ),
                       ),
@@ -197,7 +157,7 @@ class SignificanceSection extends StatelessWidget {
     );
   }
 
-  // Helper methods for significance icons and colors
+  // Helper methods for significance icons
   IconData _getSignificanceIcon(String key) {
     switch (key.toLowerCase()) {
       case 'religious':
@@ -214,25 +174,6 @@ class SignificanceSection extends StatelessWidget {
         return Icons.school;
       default:
         return Icons.info;
-    }
-  }
-
-  Color _getSignificanceColor(String key) {
-    switch (key.toLowerCase()) {
-      case 'religious':
-        return HeritageTheme.primary;
-      case 'architectural':
-        return HeritageTheme.primaryLight;
-      case 'cultural':
-        return HeritageTheme.secondary;
-      case 'historical':
-        return HeritageTheme.secondary;
-      case 'archaeological':
-        return HeritageTheme.primary;
-      case 'educational':
-        return HeritageTheme.primaryLight;
-      default:
-        return HeritageTheme.neutral1;
     }
   }
 }

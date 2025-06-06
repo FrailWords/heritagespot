@@ -38,13 +38,13 @@ class RitualsSection extends StatelessWidget {
             children: [
               Icon(
                 site.isChurch ? Icons.church : Icons.schedule,
-                color: HeritageTheme.primary,
+                color: HeritageTheme.info,
               ),
               const SizedBox(width: 8),
               Text(
                 _getLocalizedString(context, 'site_timings'),
                 style: HeritageTheme.headingSmall.copyWith(
-                  color: HeritageTheme.primary,
+                  color: HeritageTheme.info,
                 ),
               ),
             ],
@@ -101,79 +101,65 @@ class RitualsSection extends StatelessWidget {
             ? Icons.view_week
             : Icons.access_time;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: HeritageTheme.primaryLight.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.primaryLight.withOpacity(0.3),
-          width: 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: HeritageTheme.primary, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                '${_getLocalizedString(context, period.toLowerCase())}: $openTime - $closeTime',
-                style: HeritageTheme.labelMedium.copyWith(
-                  color: HeritageTheme.primary,
-                ),
-              ),
-            ],
-          ),
-          if (allServices.isNotEmpty) ...[
-            const SizedBox(height: 12),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, color: HeritageTheme.info, size: 20),
+            const SizedBox(width: 8),
             Text(
-              site.isChurch
-                  ? _getLocalizedString(context, 'services')
-                  : _getLocalizedString(context, 'special_rituals'),
-              style: HeritageTheme.labelSmall.copyWith(
-                color: HeritageTheme.neutral1,
-              ),
-            ),
-            const SizedBox(height: 8),
-            ...allServices.map(
-              (service) => Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  children: [
-                    Icon(
-                      service.toLowerCase().contains(
-                            _getLocalizedString(context, 'mass').toLowerCase(),
-                          )
-                          ? Icons.church
-                          : service.toLowerCase().contains(
-                            _getLocalizedString(
-                              context,
-                              'novena',
-                            ).toLowerCase(),
-                          )
-                          ? Icons.bookmark
-                          : Icons.auto_awesome,
-                      size: 14,
-                      color: HeritageTheme.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        service,
-                        style: HeritageTheme.bodySmall.copyWith(
-                          color: HeritageTheme.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              '${_getLocalizedString(context, period.toLowerCase())}: $openTime - $closeTime',
+              style: HeritageTheme.labelMedium.copyWith(
+                color: HeritageTheme.info,
               ),
             ),
           ],
+        ),
+        if (allServices.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(
+            site.isChurch
+                ? _getLocalizedString(context, 'services')
+                : _getLocalizedString(context, 'special_rituals'),
+            style: HeritageTheme.labelSmall.copyWith(
+              color: HeritageTheme.neutral1,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ...allServices.map(
+            (service) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  Icon(
+                    service.toLowerCase().contains(
+                          _getLocalizedString(context, 'mass').toLowerCase(),
+                        )
+                        ? Icons.church
+                        : service.toLowerCase().contains(
+                          _getLocalizedString(context, 'novena').toLowerCase(),
+                        )
+                        ? Icons.bookmark
+                        : Icons.auto_awesome,
+                    size: 14,
+                    color: HeritageTheme.info,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      service,
+                      style: HeritageTheme.bodySmall.copyWith(
+                        color: HeritageTheme.neutral2,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 
@@ -183,57 +169,42 @@ class RitualsSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: HeritageTheme.secondary.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.secondary.withOpacity(0.3),
-          width: 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.church, color: HeritageTheme.secondary, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                _getLocalizedString(context, 'daily_masses'),
-                style: HeritageTheme.labelMedium.copyWith(
-                  color: HeritageTheme.secondary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ...List<String>.from(masses).map(
-            (mass) => Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.access_time,
-                    size: 14,
-                    color: HeritageTheme.secondary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      mass,
-                      style: HeritageTheme.bodySmall.copyWith(
-                        color: HeritageTheme.secondary,
-                      ),
-                    ),
-                  ),
-                ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.church, color: HeritageTheme.info, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              _getLocalizedString(context, 'daily_masses'),
+              style: HeritageTheme.labelMedium.copyWith(
+                color: HeritageTheme.info,
               ),
             ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ...List<String>.from(masses).map(
+          (mass) => Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(
+              children: [
+                Icon(Icons.access_time, size: 14, color: HeritageTheme.info),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    mass,
+                    style: HeritageTheme.bodySmall.copyWith(
+                      color: HeritageTheme.neutral2,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -243,94 +214,79 @@ class RitualsSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: HeritageTheme.tertiary.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.tertiary.withOpacity(0.3),
-          width: 1,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.celebration, color: HeritageTheme.info, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              _getLocalizedString(context, 'festival_season'),
+              style: HeritageTheme.labelMedium.copyWith(
+                color: HeritageTheme.info,
+              ),
+            ),
+          ],
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        const SizedBox(height: 8),
+
+        // Festival timing
+        if (festivalSeason['timing'] != null) ...[
           Row(
             children: [
-              Icon(Icons.celebration, color: HeritageTheme.secondary, size: 20),
+              Icon(Icons.date_range, size: 14, color: HeritageTheme.info),
               const SizedBox(width: 8),
-              Text(
-                _getLocalizedString(context, 'festival_season'),
-                style: HeritageTheme.labelMedium.copyWith(
-                  color: HeritageTheme.secondary,
+              Expanded(
+                child: Text(
+                  '${_getLocalizedString(context, 'timing')}: ${festivalSeason['timing']}',
+                  style: HeritageTheme.bodySmall.copyWith(
+                    color: HeritageTheme.neutral2,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-
-          // Festival timing
-          if (festivalSeason['timing'] != null) ...[
-            Row(
-              children: [
-                Icon(
-                  Icons.date_range,
-                  size: 14,
-                  color: HeritageTheme.secondary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${_getLocalizedString(context, 'timing')}: ${festivalSeason['timing']}',
-                    style: HeritageTheme.bodySmall.copyWith(
-                      color: HeritageTheme.secondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-          ],
-
-          // Festival services
-          if (festivalSeason['services'] != null) ...[
-            Row(
-              children: [
-                Icon(Icons.event, size: 14, color: HeritageTheme.secondary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${_getLocalizedString(context, 'services')}: ${festivalSeason['services']}',
-                    style: HeritageTheme.bodySmall.copyWith(
-                      color: HeritageTheme.secondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-          ],
-
-          // Crowd advisory
-          if (festivalSeason['crowd_advisory'] != null) ...[
-            Row(
-              children: [
-                Icon(Icons.groups, size: 14, color: HeritageTheme.secondary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    festivalSeason['crowd_advisory'],
-                    style: HeritageTheme.bodySmall.copyWith(
-                      color: HeritageTheme.secondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+          const SizedBox(height: 4),
         ],
-      ),
+
+        // Festival services
+        if (festivalSeason['services'] != null) ...[
+          Row(
+            children: [
+              Icon(Icons.event, size: 14, color: HeritageTheme.info),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${_getLocalizedString(context, 'services')}: ${festivalSeason['services']}',
+                  style: HeritageTheme.bodySmall.copyWith(
+                    color: HeritageTheme.neutral2,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+        ],
+
+        // Crowd advisory
+        if (festivalSeason['crowd_advisory'] != null) ...[
+          Row(
+            children: [
+              Icon(Icons.groups, size: 14, color: HeritageTheme.info),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  festivalSeason['crowd_advisory'],
+                  style: HeritageTheme.bodySmall.copyWith(
+                    color: HeritageTheme.neutral2,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }

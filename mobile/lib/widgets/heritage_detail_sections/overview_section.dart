@@ -27,21 +27,12 @@ class OverviewSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Site name
-          Text(
-            site.name,
-            style: HeritageTheme.headingLarge.copyWith(
-              color: HeritageTheme.secondary,
-            ),
-          ),
-          const SizedBox(height: 16),
-
           // Brief description
           Text(
             site.brief,
             style: HeritageTheme.bodyLarge.copyWith(
               height: 1.5,
-              color: HeritageTheme.textMedium,
+              color: HeritageTheme.neutral2,
             ),
           ),
           const SizedBox(height: 16),
@@ -60,163 +51,130 @@ class OverviewSection extends StatelessWidget {
   }
 
   Widget _buildSignificancePreview(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: HeritageTheme.tertiaryLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.tertiary.withOpacity(0.3),
-          width: 1,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.info_outline, color: HeritageTheme.info, size: 18),
+            const SizedBox(width: 8),
+            Text(
+              _getLocalizedString(context, 'also_known_for'),
+              style: HeritageTheme.labelMedium.copyWith(
+                color: HeritageTheme.info,
+              ),
+            ),
+          ],
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.info_outline,
-                color: HeritageTheme.primary, // Primary instead of secondary
-                size: 18,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                _getLocalizedString(context, 'also_known_for'),
-                style: HeritageTheme.labelMedium.copyWith(
-                  color: HeritageTheme.primary, // Primary instead of secondary
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ...site.allSignificanceFields.entries
-              .where(
-                (entry) => entry.value != site.brief && entry.value.isNotEmpty,
-              )
-              .take(2)
-              .map(
-                (entry) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.only(top: 4),
-                        width: 4,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color:
-                              HeritageTheme
-                                  .primary, // Primary instead of secondary
-                          shape: BoxShape.circle,
+        const SizedBox(height: 12),
+        ...site.allSignificanceFields.entries
+            .where(
+              (entry) => entry.value != site.brief && entry.value.isNotEmpty,
+            )
+            .take(2)
+            .map(
+              (entry) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.only(top: 4),
+                      width: 4,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: HeritageTheme.info,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: () {
+                                String label = _getLocalizedString(
+                                  context,
+                                  entry.key,
+                                );
+                                if (label.isNotEmpty) {
+                                  label =
+                                      label[0].toUpperCase() +
+                                      label.substring(1);
+                                }
+                                return "$label: ";
+                              }(),
+                              style: HeritageTheme.labelSmall.copyWith(
+                                color: HeritageTheme.info,
+                              ),
+                            ),
+                            TextSpan(
+                              text:
+                                  entry.value.length > 120
+                                      ? '${entry.value.substring(0, 120)}...'
+                                      : entry.value,
+                              style: HeritageTheme.bodySmall.copyWith(
+                                color: HeritageTheme.neutral2,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: () {
-                                  String label = _getLocalizedString(
-                                    context,
-                                    entry.key,
-                                  );
-                                  if (label.isNotEmpty) {
-                                    label =
-                                        label[0].toUpperCase() +
-                                        label.substring(1);
-                                  }
-                                  return "$label: ";
-                                }(),
-                                style: HeritageTheme.labelSmall.copyWith(
-                                  color:
-                                      HeritageTheme
-                                          .primary, // Primary instead of secondary
-                                ),
-                              ),
-                              TextSpan(
-                                text:
-                                    entry.value.length > 120
-                                        ? '${entry.value.substring(0, 120)}...'
-                                        : entry.value,
-                                style: HeritageTheme.bodySmall.copyWith(
-                                  color: HeritageTheme.textMedium,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-        ],
-      ),
+            ),
+      ],
     );
   }
 
   Widget _buildLocationInfo(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.primary.withOpacity(0.2),
-          width: 1,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.location_on, size: 20, color: HeritageTheme.info),
+            const SizedBox(width: 8),
+            Text(
+              _getLocalizedString(context, 'location_details'),
+              style: HeritageTheme.headingSmall.copyWith(
+                color: HeritageTheme.info,
+              ),
+            ),
+          ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: HeritageTheme.primary.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.location_on, size: 20, color: HeritageTheme.primary),
-              const SizedBox(width: 8),
-              Text(
-                _getLocalizedString(context, 'location_details'),
-                style: HeritageTheme.headingSmall.copyWith(
-                  color: HeritageTheme.primary,
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Icon(Icons.map, size: 16, color: HeritageTheme.neutral2),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                site.location.address,
+                style: HeritageTheme.bodyMedium.copyWith(
+                  color: HeritageTheme.neutral2,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Icon(Icons.map, size: 16, color: HeritageTheme.neutral2),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  site.location.address,
-                  style: HeritageTheme.bodyMedium,
-                ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Icon(Icons.height, size: 16, color: HeritageTheme.neutral2),
+            const SizedBox(width: 8),
+            Text(
+              '${_getLocalizedString(context, 'elevation')}: ${site.location.elevation}${_getLocalizedString(context, 'meters')}',
+              style: HeritageTheme.bodyMedium.copyWith(
+                color: HeritageTheme.neutral2,
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Icon(Icons.height, size: 16, color: HeritageTheme.neutral2),
-              const SizedBox(width: 8),
-              Text(
-                '${_getLocalizedString(context, 'elevation')}: ${site.location.elevation}${_getLocalizedString(context, 'meters')}',
-                style: HeritageTheme.bodyMedium,
-              ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -228,12 +186,12 @@ class OverviewSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.place, size: 20, color: HeritageTheme.primary),
+            Icon(Icons.place, size: 20, color: HeritageTheme.info),
             const SizedBox(width: 8),
             Text(
               _getLocalizedString(context, 'nearby_landmarks'),
               style: HeritageTheme.headingSmall.copyWith(
-                color: HeritageTheme.primary,
+                color: HeritageTheme.info,
               ),
             ),
           ],
@@ -251,19 +209,16 @@ class OverviewSection extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color:
-                            HeritageTheme
-                                .secondary, // Using secondary (brown) for uniform badges
-                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: HeritageTheme.secondary.withOpacity(0.3),
+                          color: HeritageTheme.info, // Fixed: outline only
                           width: 1,
                         ),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(
                         landmark,
                         style: HeritageTheme.labelSmall.copyWith(
-                          color: Colors.white, // White text on brown background
+                          color: HeritageTheme.info, // Fixed: info color text
                         ),
                       ),
                     ),
