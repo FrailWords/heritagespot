@@ -2,15 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../theme/heritage_theme.dart';
 
-enum SiteTypeSelectorStyle { chips, buttons }
-
 class SiteTypeSelector extends StatelessWidget {
   final String selectedSiteType;
   final Function(String?) onSiteTypeChanged;
   final Map<String, int> siteTypeCounts;
   final String Function(String) getLocalizedString;
   final bool showCounts;
-  final SiteTypeSelectorStyle style;
+  final bool isDisabled;
   final double? height;
   final EdgeInsets? margin;
   final EdgeInsets? padding;
@@ -21,8 +19,8 @@ class SiteTypeSelector extends StatelessWidget {
     required this.onSiteTypeChanged,
     required this.siteTypeCounts,
     required this.getLocalizedString,
-    this.showCounts = true,
-    this.style = SiteTypeSelectorStyle.chips,
+    this.showCounts = false,
+    this.isDisabled = false,
     this.height,
     this.margin,
     this.padding,
@@ -30,18 +28,10 @@ class SiteTypeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double containerHeight =
-        height ?? (style == SiteTypeSelectorStyle.buttons ? 60 : 40);
-    final EdgeInsets containerMargin =
-        margin ??
-        (style == SiteTypeSelectorStyle.buttons
-            ? EdgeInsets.symmetric(vertical: 16)
-            : EdgeInsets.zero);
+    final double containerHeight = height ?? 46; // Match HomeTabScreen height
+    final EdgeInsets containerMargin = margin ?? EdgeInsets.zero;
     final EdgeInsets containerPadding =
-        padding ??
-        (style == SiteTypeSelectorStyle.buttons
-            ? EdgeInsets.symmetric(horizontal: 16)
-            : EdgeInsets.symmetric(horizontal: 8));
+        padding ?? EdgeInsets.symmetric(horizontal: 16);
 
     return Container(
       height: containerHeight,
@@ -50,101 +40,108 @@ class SiteTypeSelector extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: containerPadding,
         children: [
-          _buildSiteTypeItem(
+          _buildSiteTypeButton(
             'all',
-            'all_sites',
+            'All Sites',
             Icons.location_on_outlined,
             siteTypeCounts['all'] ?? 0,
             false,
           ),
-          _buildSiteTypeItem(
+          _buildSiteTypeButton(
             'temple',
-            'temples',
+            'Temples',
             Icons.temple_hindu_outlined,
             siteTypeCounts['temple'] ?? 0,
-            siteTypeCounts['temple'] == 0,
+            showCounts && siteTypeCounts['temple'] == 0,
           ),
-          _buildSiteTypeItem(
+          _buildSiteTypeButton(
             'mosque',
-            'mosques',
+            'Mosques',
             Icons.mosque_outlined,
             siteTypeCounts['mosque'] ?? 0,
-            siteTypeCounts['mosque'] == 0,
+            showCounts && siteTypeCounts['mosque'] == 0,
           ),
-          _buildSiteTypeItem(
+          _buildSiteTypeButton(
             'church',
-            'churches',
+            'Churches',
             Icons.church_outlined,
             siteTypeCounts['church'] ?? 0,
-            siteTypeCounts['church'] == 0,
+            showCounts && siteTypeCounts['church'] == 0,
           ),
-          _buildSiteTypeItem(
+          _buildSiteTypeButton(
             'monument',
-            'monuments',
-            Icons.account_balance_outlined,
+            'Monuments',
+            Icons.castle_outlined,
             siteTypeCounts['monument'] ?? 0,
-            siteTypeCounts['monument'] == 0,
+            showCounts && siteTypeCounts['monument'] == 0,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSiteTypeItem(
+  Widget _buildSiteTypeButton(
     String type,
-    String labelKey,
+    String label,
     IconData icon,
     int count,
     bool disabled,
   ) {
     final isSelected = selectedSiteType == type;
 
-    // Create the label text
-    final labelText =
-        showCounts
-            ? '${getLocalizedString(labelKey)} ($count)'
-            : _getDisplayLabel(labelKey);
+    // Create the label text - show count only if showCounts is true
+    final labelText = showCounts ? '$label ($count)' : label;
+
+    // Button is disabled if globally disabled OR individually disabled
+    final shouldDisable = isDisabled || disabled;
 
     return Container(
       margin: EdgeInsets.only(right: 8),
       child: ElevatedButton.icon(
-        onPressed: disabled ? null : () => onSiteTypeChanged(type),
-        icon: Icon(icon, size: 16),
-        label: Text(labelText, style: HeritageTheme.labelSmall),
+        onPressed: shouldDisable ? null : () => onSiteTypeChanged(type),
+        icon: Icon(
+          icon,
+          size: 16,
+          color:
+              shouldDisable
+                  ? HeritageTheme.neutral2.withOpacity(0.4)
+                  : HeritageTheme.primaryDark,
+        ),
+        label: Text(
+          labelText,
+          style: HeritageTheme.labelSmall.copyWith(
+            fontWeight: FontWeight.bold,
+            color:
+                shouldDisable ? HeritageTheme.neutral2.withOpacity(0.4) : null,
+          ),
+        ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: isSelected ? HeritageTheme.tertiary : Colors.white,
+          backgroundColor:
+              shouldDisable
+                  ? Colors.grey.withOpacity(0.1)
+                  : (isSelected ? HeritageTheme.tertiary : Colors.white),
           foregroundColor:
-              isSelected ? HeritageTheme.neutral1 : HeritageTheme.neutral2,
+              shouldDisable
+                  ? HeritageTheme.neutral2.withOpacity(0.4)
+                  : (isSelected
+                      ? HeritageTheme.neutral1
+                      : HeritageTheme.neutral2),
           elevation: 0,
           padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
             side: BorderSide(
               color:
-                  isSelected ? Colors.transparent : HeritageTheme.primaryDark,
+                  shouldDisable
+                      ? HeritageTheme.neutral2.withOpacity(0.2)
+                      : (isSelected
+                          ? Colors.transparent
+                          : HeritageTheme.neutral1),
               width: 1,
             ),
           ),
         ),
       ),
     );
-  }
-
-  // Helper method to get display labels for button style
-  String _getDisplayLabel(String labelKey) {
-    switch (labelKey) {
-      case 'all_sites':
-        return 'All Sites';
-      case 'temples':
-        return 'Temples';
-      case 'mosques':
-        return 'Mosques';
-      case 'churches':
-        return 'Churches';
-      case 'monuments':
-        return 'Monuments';
-      default:
-        return getLocalizedString(labelKey);
-    }
   }
 }

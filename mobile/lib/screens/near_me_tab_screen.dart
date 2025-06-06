@@ -281,6 +281,7 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
             siteTypeCounts: {},
             getLocalizedString: _getLocalizedString,
             showCounts: false,
+            isDisabled: _sites.isEmpty && !_isLoading,
             margin: EdgeInsets.symmetric(vertical: 16),
           ),
 
@@ -357,25 +358,52 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
 
   Widget _buildEmptyState() {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            _isFirstLoad ? Icons.near_me : Icons.search_off,
-            size: 64,
-            color: HeritageTheme.neutral2,
+      child: Container(
+        margin: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(32),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: HeritageTheme.neutral1.withOpacity(0.2),
+            width: 1,
           ),
-          const SizedBox(height: 16),
-          Text(
-            _isFirstLoad
-                ? _getLocalizedString('finding_nearby_sites')
-                : _getLocalizedString('no_nearby_sites_found'),
-            textAlign: TextAlign.center,
-            style: HeritageTheme.bodyLarge.copyWith(
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              _isFirstLoad ? Icons.near_me : Icons.location_off_outlined,
+              size: 64,
               color: HeritageTheme.neutral2,
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            Text(
+              _isFirstLoad
+                  ? _getLocalizedString(
+                    'no_sites_found_nearby_title',
+                  ) // "No sites found nearby"
+                  : _getLocalizedString('no_sites_found_nearby_title'),
+              textAlign: TextAlign.center,
+              style: HeritageTheme.bodyLarge.copyWith(
+                color: HeritageTheme.neutral2,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _isFirstLoad
+                  ? _getLocalizedString(
+                    'expand_search_suggestion',
+                  ) // "Try expanding your search"
+                  : _getLocalizedString('expand_search_suggestion'),
+              textAlign: TextAlign.center,
+              style: HeritageTheme.bodyMedium.copyWith(
+                color: HeritageTheme.neutral2.withOpacity(0.8),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
