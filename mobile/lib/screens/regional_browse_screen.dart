@@ -81,7 +81,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     _selectedSiteType = widget.initialSiteType;
     _checkConnectivity();
     _loadRegions();
-    _tryGetUserLocation();
+    // _tryGetUserLocation();
     _scrollController.addListener(_scrollListener);
   }
 

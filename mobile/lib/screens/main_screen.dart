@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart'; // Add this import
+import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/language_provider.dart';
@@ -18,6 +18,11 @@ import 'language_settings.dart';
 import 'near_me_tab_screen.dart';
 
 class MainScreenWithBottomNav extends StatefulWidget {
+  final int initialTabIndex;
+
+  const MainScreenWithBottomNav({Key? key, this.initialTabIndex = 0})
+    : super(key: key);
+
   @override
   _MainScreenWithBottomNavState createState() =>
       _MainScreenWithBottomNavState();
@@ -28,7 +33,7 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
   final _networkService = NetworkService();
   bool _hasScrolled = false;
 
-  int _selectedIndex = 0;
+  late int _selectedIndex;
   bool _showLoadingOverlay = true;
   bool _isOffline = false;
 
@@ -41,28 +46,10 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
   LanguageProvider? _languageProvider;
   bool _isProviderInitialized = false;
 
-  void _onItemTapped(int index) {
-    // Only update if it's actually a different tab
-    if (_selectedIndex != index) {
-      setState(() {
-        _selectedIndex = index;
-      });
-    }
-  }
-
-  // Add this method to handle menu navigation without rebuilds
-  void _navigateToTab(int index) {
-    // Only update if it's actually a different tab
-    if (_selectedIndex != index) {
-      setState(() {
-        _selectedIndex = index;
-      });
-    }
-  }
-
   @override
   void initState() {
     super.initState();
+    _selectedIndex = widget.initialTabIndex;
     _startLoadingAnimation();
     _checkConnectivity();
   }
@@ -86,6 +73,25 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
       _languageProvider!.removeLanguageChangeListener(_onLanguageChanged);
     }
     super.dispose();
+  }
+
+  void _onItemTapped(int index) {
+    // Only update if it's actually a different tab
+    if (_selectedIndex != index) {
+      setState(() {
+        _selectedIndex = index;
+      });
+    }
+  }
+
+  // Updated method to handle menu navigation without rebuilds
+  void _navigateToTab(int index) {
+    // Only update if it's actually a different tab
+    if (_selectedIndex != index) {
+      setState(() {
+        _selectedIndex = index;
+      });
+    }
   }
 
   void _checkConnectivity() async {
@@ -176,6 +182,7 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
       backgroundColor: Colors.white,
       // White background for body
       drawer: HeritageBurgerMenu(
+        currentTabIndex: _selectedIndex, // Pass current tab index
         onNavigate: _navigateToTab, // Pass the navigation callback
       ),
       appBar: AppBar(
@@ -202,7 +209,10 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
         ],
       ),
       // Use endDrawer instead of drawer for right-side menu
-      endDrawer: HeritageBurgerMenu(onNavigate: _navigateToTab),
+      endDrawer: HeritageBurgerMenu(
+        currentTabIndex: _selectedIndex, // Pass current tab index here too
+        onNavigate: _navigateToTab,
+      ),
       body: SafeArea(
         bottom: false,
         child: NotificationListener<ScrollNotification>(

@@ -7,8 +7,10 @@ import '../utils/strings.dart';
 
 class HeritageBurgerMenu extends StatelessWidget {
   final Function(int)? onNavigate;
+  final int? currentTabIndex; // Add current tab index
 
-  const HeritageBurgerMenu({Key? key, this.onNavigate}) : super(key: key);
+  const HeritageBurgerMenu({Key? key, this.onNavigate, this.currentTabIndex})
+    : super(key: key);
 
   String _getLocalizedString(BuildContext context, String key) {
     final languageProvider = Provider.of<LanguageProvider>(
@@ -17,6 +19,18 @@ class HeritageBurgerMenu extends StatelessWidget {
     );
     final languageCode = languageProvider.currentLanguage?.code ?? 'eng_Latn';
     return AppStrings.get(key, languageCode);
+  }
+
+  void _navigateToTab(BuildContext context, int tabIndex) {
+    // Only navigate if we're not already on that tab
+    if (currentTabIndex != tabIndex) {
+      if (onNavigate != null) {
+        onNavigate!(tabIndex);
+      }
+    }
+
+    // Always close the drawer
+    Navigator.of(context).pop();
   }
 
   @override
@@ -83,48 +97,32 @@ class HeritageBurgerMenu extends StatelessWidget {
                     context,
                     icon: Icons.home_outlined,
                     title: _getLocalizedString(context, 'home'),
-                    onTap: () {
-                      if (onNavigate != null) {
-                        onNavigate!(0); // Navigate to Home tab
-                      }
-                      Navigator.of(context).pop();
-                    },
+                    isSelected: currentTabIndex == 0,
+                    onTap: () => _navigateToTab(context, 0),
                   ),
                   _buildMenuDivider(),
                   _buildMenuItem(
                     context,
                     icon: Icons.place_outlined,
                     title: _getLocalizedString(context, 'regions'),
-                    onTap: () {
-                      if (onNavigate != null) {
-                        onNavigate!(1); // Navigate to Regions tab
-                      }
-                      Navigator.of(context).pop();
-                    },
+                    isSelected: currentTabIndex == 1,
+                    onTap: () => _navigateToTab(context, 1),
                   ),
                   _buildMenuDivider(),
                   _buildMenuItem(
                     context,
                     icon: Icons.near_me_outlined,
                     title: _getLocalizedString(context, 'near_me'),
-                    onTap: () {
-                      if (onNavigate != null) {
-                        onNavigate!(2); // Navigate to Near Me tab
-                      }
-                      Navigator.of(context).pop();
-                    },
+                    isSelected: currentTabIndex == 2,
+                    onTap: () => _navigateToTab(context, 2),
                   ),
                   _buildMenuDivider(),
                   _buildMenuItem(
                     context,
                     icon: Icons.translate_outlined,
                     title: _getLocalizedString(context, 'language'),
-                    onTap: () {
-                      if (onNavigate != null) {
-                        onNavigate!(3); // Navigate to Language tab
-                      }
-                      Navigator.of(context).pop();
-                    },
+                    isSelected: currentTabIndex == 3,
+                    onTap: () => _navigateToTab(context, 3),
                   ),
                 ],
               ),
@@ -140,25 +138,48 @@ class HeritageBurgerMenu extends StatelessWidget {
     required IconData icon,
     required String title,
     required VoidCallback onTap,
+    bool isSelected = false,
   }) {
     return InkWell(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        decoration:
+            isSelected
+                ? BoxDecoration(
+                  color: HeritageTheme.primary.withOpacity(0.1),
+                  border: Border(
+                    right: BorderSide(color: HeritageTheme.primary, width: 4),
+                  ),
+                )
+                : null,
         child: Row(
           children: [
-            Icon(icon, color: HeritageTheme.neutral1, size: 24),
+            Icon(
+              icon,
+              color:
+                  isSelected ? HeritageTheme.primary : HeritageTheme.neutral1,
+              size: 24,
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
                 title,
                 style: HeritageTheme.bodyLarge.copyWith(
-                  color: HeritageTheme.neutral1,
-                  fontWeight: FontWeight.bold,
+                  color:
+                      isSelected
+                          ? HeritageTheme.primary
+                          : HeritageTheme.neutral1,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                 ),
               ),
             ),
-            Icon(Icons.chevron_right, color: HeritageTheme.neutral2, size: 24),
+            if (!isSelected)
+              Icon(
+                Icons.chevron_right,
+                color: HeritageTheme.neutral2,
+                size: 24,
+              ),
           ],
         ),
       ),

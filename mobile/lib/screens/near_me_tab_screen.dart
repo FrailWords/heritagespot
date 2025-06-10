@@ -337,7 +337,7 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
                                         (context) => HeritageSiteDetailScreen(
                                           site: _sites[index],
                                           heroTag:
-                                              'site_image_${_sites[index].id}',
+                                              'site_image_${_sites[index].id}_near_me',
                                         ),
                                   ),
                                 );
