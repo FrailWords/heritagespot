@@ -244,7 +244,7 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
               bottom: 8,
             ),
             child: Text(
-              'Heritage Site Types',
+              _getLocalizedString("browse_by_type"),
               style: HeritageTheme.headingSmall,
             ),
           ),
@@ -253,7 +253,7 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
           SiteTypeSelector(
             selectedSiteType: _selectedSiteType,
             onSiteTypeChanged: _onSiteTypeChanged,
-            siteTypeCounts: {}, // Empty since we don't show counts in home
+            siteTypeCounts: {},
             getLocalizedString: _getLocalizedString,
             showCounts: false,
           ),
@@ -309,6 +309,8 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
                                     builder:
                                         (context) => HeritageSiteDetailScreen(
                                           site: _sites[index],
+                                          heroTag:
+                                              'site_image_${_sites[index].id}',
                                         ),
                                   ),
                                 );
@@ -325,36 +327,6 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildSiteTypeButton(String type, String label, IconData icon) {
-    final isSelected = _selectedSiteType == type;
-
-    return Container(
-      margin: EdgeInsets.only(right: 8),
-      child: ElevatedButton.icon(
-        onPressed: () => _onSiteTypeChanged(type),
-        icon: Icon(icon, size: 16, color: HeritageTheme.primaryDark),
-        label: Text(
-          label,
-          style: HeritageTheme.labelSmall.copyWith(fontWeight: FontWeight.bold),
-        ),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isSelected ? HeritageTheme.tertiary : Colors.white,
-          foregroundColor:
-              isSelected ? HeritageTheme.neutral1 : HeritageTheme.neutral2,
-          elevation: 0,
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(
-              color: isSelected ? Colors.transparent : HeritageTheme.neutral1,
-              width: 1,
-            ),
-          ),
-        ),
       ),
     );
   }

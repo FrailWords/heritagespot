@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heritage_spot/widgets/heritage_detail_sections/section_card.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/heritage_site.dart';
@@ -23,207 +24,126 @@ class VisitingInfoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+      padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildDressCode(context),
+          // Dress Code Section (based on screenshot)
+          SectionCard(
+            title: _getLocalizedString(context, 'dress_code'),
+            icon: Icons.checkroom_outlined,
+            child: _buildDressCodeContent(context),
+          ),
+
           const SizedBox(height: 16),
-          _buildGuidelines(context),
+
+          // Guidelines Section
+          SectionCard(
+            title: _getLocalizedString(context, 'guidelines'),
+            icon: Icons.info_outlined,
+            child: _buildGuidelinesContent(context),
+          ),
+
           const SizedBox(height: 16),
-          _buildAccessibility(context),
+
+          // Accessibility Section (based on screenshot)
+          SectionCard(
+            title: _getLocalizedString(context, 'accessibility'),
+            icon: Icons.accessible_outlined,
+            child: _buildAccessibilityContent(context),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildDressCode(BuildContext context) {
+  Widget _buildDressCodeContent(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.checkroom, color: HeritageTheme.info),
-            const SizedBox(width: 8),
-            Text(
-              _getLocalizedString(context, 'dress_code'),
-              style: HeritageTheme.headingSmall.copyWith(
-                color: HeritageTheme.info,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        ...site.visitingInfo.dressCode.entries.map(
-          (entry) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(color: HeritageTheme.info, width: 1),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  _getLocalizedString(context, entry.key.toLowerCase()),
-                  style: HeritageTheme.labelSmall.copyWith(
-                    color: HeritageTheme.info,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              ...entry.value.map(
-                (rule) => Padding(
-                  padding: const EdgeInsets.only(left: 8, bottom: 8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.check_circle,
-                        size: 16,
-                        color: HeritageTheme.success,
+      children:
+          site.visitingInfo.dressCode.entries
+              .map(
+                (entry) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Category tag (Men/Women)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          rule,
-                          style: HeritageTheme.bodyMedium.copyWith(
-                            height: 1.3,
-                            color: HeritageTheme.neutral2,
-                          ),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: HeritageTheme.primaryLight,
+                          width: 1,
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        _getLocalizedString(context, entry.key.toLowerCase()),
+                        style: HeritageTheme.labelSmall.copyWith(
+                          color: HeritageTheme.primaryLight,
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildGuidelines(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.info, color: HeritageTheme.info),
-            const SizedBox(width: 8),
-            Text(
-              _getLocalizedString(context, 'guidelines'),
-              style: HeritageTheme.headingSmall.copyWith(
-                color: HeritageTheme.info,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        ...site.visitingInfo.guidelines.map(
-          (guideline) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Icon(
-                    Icons.warning_amber,
-                    size: 14,
-                    color: HeritageTheme.error,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    guideline,
-                    style: HeritageTheme.bodyMedium.copyWith(
-                      color: HeritageTheme.neutral2,
-                      height: 1.3,
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+                    const SizedBox(height: 12),
 
-  Widget _buildAccessibility(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.accessible, color: HeritageTheme.info),
-            const SizedBox(width: 8),
-            Text(
-              _getLocalizedString(context, 'accessibility'),
-              style: HeritageTheme.headingSmall.copyWith(
-                color: HeritageTheme.info,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        ...site.visitingInfo.accessibility.entries.map(
-          (entry) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(color: HeritageTheme.info, width: 1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      _getAccessibilityIcon(entry.key),
-                      size: 16,
-                      color: HeritageTheme.info,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      _getLocalizedString(context, entry.key.toLowerCase()),
-                      style: HeritageTheme.labelSmall.copyWith(
-                        color: HeritageTheme.info,
+                    // Rules with checkmarks
+                    ...entry.value.map(
+                      (rule) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.check_circle_outlined,
+                              size: 16,
+                              color: HeritageTheme.info,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                rule,
+                                style: HeritageTheme.bodyMedium.copyWith(
+                                  height: 1.3,
+                                  color: HeritageTheme.neutral2,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
+                    const SizedBox(height: 16),
                   ],
                 ),
-              ),
-              const SizedBox(height: 12),
-              ...entry.value.map(
-                (info) => Padding(
-                  padding: const EdgeInsets.only(left: 8, bottom: 8),
+              )
+              .toList(),
+    );
+  }
+
+  Widget _buildGuidelinesContent(BuildContext context) {
+    return Column(
+      children:
+          site.visitingInfo.guidelines
+              .map(
+                (guideline) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(top: 3),
                         child: Icon(
-                          Icons.check_circle,
-                          size: 14,
-                          color: HeritageTheme.success,
+                          Icons.warning_amber,
+                          size: 16,
+                          color: HeritageTheme.error,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          info,
+                          guideline,
                           style: HeritageTheme.bodyMedium.copyWith(
                             color: HeritageTheme.neutral2,
                             height: 1.3,
@@ -233,23 +153,99 @@ class VisitingInfoSection extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        ),
-      ],
+              )
+              .toList(),
+    );
+  }
+
+  Widget _buildAccessibilityContent(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children:
+          site.visitingInfo.accessibility.entries
+              .map(
+                (entry) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Category tag (Senior Citizens, Disabled Access, etc.)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: HeritageTheme.primaryLight,
+                          width: 1,
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _getAccessibilityIcon(entry.key),
+                            size: 16,
+                            color: HeritageTheme.primaryLight,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            _getLocalizedString(
+                              context,
+                              entry.key.toLowerCase(),
+                            ),
+                            style: HeritageTheme.labelSmall.copyWith(
+                              color: HeritageTheme.primaryLight,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Accessibility features with checkmarks
+                    ...entry.value.map(
+                      (info) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.check_circle_outlined,
+                              size: 16,
+                              color: HeritageTheme.info,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                info,
+                                style: HeritageTheme.bodyMedium.copyWith(
+                                  color: HeritageTheme.neutral2,
+                                  height: 1.3,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              )
+              .toList(),
     );
   }
 
   IconData _getAccessibilityIcon(String key) {
     switch (key) {
       case 'senior_citizens':
-        return Icons.elderly;
+        return Icons.elderly_outlined;
       case 'disabled_access':
-        return Icons.accessible;
+        return Icons.accessible_outlined;
       case 'medical_facilities':
-        return Icons.medical_services;
+        return Icons.medical_services_outlined;
       default:
         return Icons.info;
     }

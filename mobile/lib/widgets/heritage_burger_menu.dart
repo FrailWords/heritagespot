@@ -43,7 +43,7 @@ class HeritageBurgerMenu extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        'Menu',
+                        _getLocalizedString(context, "menu"),
                         style: HeritageTheme.headingMedium.copyWith(
                           color: HeritageTheme.secondary,
                         ),

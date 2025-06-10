@@ -86,8 +86,7 @@ class QRCodeGenerator {
         child: Container(
           width: 350,
           decoration: BoxDecoration(
-            color:
-                HeritageTheme.tertiaryLight, // Cream background like in design
+            color: HeritageTheme.tertiaryLight,
             borderRadius: BorderRadius.circular(16),
           ),
           padding: const EdgeInsets.all(24),
@@ -154,7 +153,7 @@ class QRCodeGenerator {
                         style: TextStyle(color: Colors.white),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: HeritageTheme.primary, // Blue button
+                        backgroundColor: HeritageTheme.primaryLight,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
                         ),

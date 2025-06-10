@@ -113,7 +113,11 @@ class DeepLinkManager {
       if (site != null) {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
-            builder: (context) => HeritageSiteDetailScreen(site: site),
+            builder:
+                (context) => HeritageSiteDetailScreen(
+                  site: site,
+                  heroTag: 'site_image_${site.id}',
+                ),
           ),
           (route) => route.isFirst,
         );

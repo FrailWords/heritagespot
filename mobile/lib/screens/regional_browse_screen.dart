@@ -714,13 +714,11 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  getRegionIcon(
-                    region.getLocalizedName(context, languageProvider),
-                  ),
+                  getRegionIcon(region.id),
                   size: 40,
                   color: HeritageTheme.primaryLight,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 Flexible(
                   child: Text(
                     region.getLocalizedName(context, languageProvider),

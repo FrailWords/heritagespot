@@ -5,6 +5,7 @@ import '../../models/heritage_site.dart';
 import '../../providers/language_provider.dart';
 import '../../theme/heritage_theme.dart';
 import '../../utils/strings.dart';
+import 'content_card.dart';
 
 class SignificanceSection extends StatelessWidget {
   final HeritageSite site;
@@ -25,155 +26,168 @@ class SignificanceSection extends StatelessWidget {
     final significanceFields = site.allSignificanceFields;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+      padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // For each significance field, create a simple section
+          // Each significance type gets its own ContentCard (based on screenshot)
           ...significanceFields.entries
-              .map((entry) {
-                // Skip empty fields
-                if (entry.value.isEmpty) return const SizedBox.shrink();
+              .where((entry) => entry.value.isNotEmpty)
+              .map((entry) => _buildSignificanceCard(context, entry)),
 
-                // Get properly capitalized label with "Significance" included
-                final titleKey = entry.key;
-                String title = _getLocalizedString(context, titleKey);
-                if (title.isNotEmpty) {
-                  title = title[0].toUpperCase() + title.substring(1);
-
-                  // Add the word "Significance" if it's not already included
-                  final significanceWord = _getLocalizedString(
-                    context,
-                    'significance',
-                  );
-                  if (!title.toLowerCase().contains(
-                    significanceWord.toLowerCase(),
-                  )) {
-                    title = "$title $significanceWord";
-                  }
-                }
-
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            _getSignificanceIcon(entry.key),
-                            color: HeritageTheme.info,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: HeritageTheme.headingSmall.copyWith(
-                                color: HeritageTheme.info,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        entry.value,
-                        style: HeritageTheme.bodyMedium.copyWith(
-                          height: 1.5,
-                          color: HeritageTheme.neutral2,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              })
-              .where((widget) => widget is! SizedBox)
-              .toList(),
-
-          // Special features section
+          // Special features section (if any)
           if (site.significance.specialFeatures.isNotEmpty) ...[
             const SizedBox(height: 16),
-            _buildSpecialFeaturesSection(context),
+            ...site.significance.specialFeatures.map(
+              (feature) => _buildSpecialFeatureCard(context, feature),
+            ),
           ],
         ],
       ),
     );
   }
 
-  Widget _buildSpecialFeaturesSection(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.star, color: HeritageTheme.info),
-            const SizedBox(width: 8),
-            Text(
-              _getLocalizedString(context, 'special_features'),
-              style: HeritageTheme.headingSmall.copyWith(
-                color: HeritageTheme.info,
+  Widget _buildSignificanceCard(
+    BuildContext context,
+    MapEntry<String, String> entry,
+  ) {
+    // Get properly capitalized title
+    String title = _getLocalizedString(context, entry.key);
+    if (title.isNotEmpty) {
+      title = title[0].toUpperCase() + title.substring(1);
+
+      // Add "Significance" if not already included
+      final significanceWord = _getLocalizedString(context, 'significance');
+      if (!title.toLowerCase().contains(significanceWord.toLowerCase())) {
+        title = "$title $significanceWord";
+      }
+    }
+
+    return ContentCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Icon and title row (like in the screenshot)
+          Row(
+            children: [
+              Icon(
+                _getSignificanceIcon(entry.key),
+                color: HeritageTheme.primaryLight,
+                size: 20,
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        ...site.significance.specialFeatures.map(
-          (feature) => Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(Icons.star, color: HeritageTheme.info, size: 16),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        feature,
-                        style: HeritageTheme.labelMedium.copyWith(
-                          color: HeritageTheme.info,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _getLocalizedString(context, 'unique_characteristic'),
-                        style: HeritageTheme.bodyMedium.copyWith(
-                          color: HeritageTheme.neutral2,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: HeritageTheme.labelMedium.copyWith(
+                    color: HeritageTheme.primaryLight,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 12),
+          // Content
+          _buildFormattedParagraphs(context, entry.value),
+        ],
+      ),
     );
   }
 
-  // Helper methods for significance icons
+  Widget _buildSpecialFeatureCard(BuildContext context, String feature) {
+    return ContentCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Icon and title row
+          Row(
+            children: [
+              Icon(
+                Icons.star_outlined,
+                color: HeritageTheme.primaryLight,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  feature,
+                  style: HeritageTheme.labelMedium.copyWith(
+                    color: HeritageTheme.primaryLight,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          // Content
+          Text(
+            _getLocalizedString(context, 'unique_characteristic'),
+            style: HeritageTheme.bodyMedium.copyWith(
+              color: HeritageTheme.neutral2,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFormattedParagraphs(BuildContext context, String answer) {
+    List<String> paragraphs = [];
+
+    if (answer.contains('  ') || answer.contains('..')) {
+      paragraphs = answer.split(RegExp(r'(\s{2,}|\.\.)'));
+    } else {
+      List<String> sentences = answer.split(RegExp(r'(?<=[.!?])\s+'));
+
+      for (int i = 0; i < sentences.length; i += 3) {
+        int end = i + 3;
+        if (end > sentences.length) end = sentences.length;
+        paragraphs.add(sentences.sublist(i, end).join(' '));
+      }
+    }
+
+    paragraphs = paragraphs.where((p) => p.trim().isNotEmpty).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children:
+          paragraphs
+              .map(
+                (paragraph) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    paragraph.trim(),
+                    style: HeritageTheme.bodyLarge.copyWith(
+                      height: 1.5,
+                      color: HeritageTheme.neutral2,
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
+    );
+  }
+
+  // Helper method for significance icons
   IconData _getSignificanceIcon(String key) {
     switch (key.toLowerCase()) {
       case 'religious':
-        return Icons.temple_buddhist;
+        return Icons.temple_buddhist_outlined;
       case 'architectural':
-        return Icons.architecture;
+        return Icons.architecture_outlined;
       case 'cultural':
-        return Icons.diversity_3;
+        return Icons.diversity_3_outlined;
       case 'historical':
-        return Icons.history_edu;
+        return Icons.history_edu_outlined;
       case 'archaeological':
-        return Icons.landscape;
+        return Icons.landscape_outlined;
       case 'educational':
-        return Icons.school;
+        return Icons.school_outlined;
       default:
-        return Icons.info;
+        return Icons.star_outlined;
     }
   }
 }

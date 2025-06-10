@@ -6,10 +6,17 @@ import '../../providers/language_provider.dart';
 import '../../theme/heritage_theme.dart';
 import '../../utils/strings.dart';
 
-class FAQSection extends StatelessWidget {
+class FAQSection extends StatefulWidget {
   final HeritageSite site;
 
   const FAQSection({Key? key, required this.site}) : super(key: key);
+
+  @override
+  State<FAQSection> createState() => _FAQSectionState();
+}
+
+class _FAQSectionState extends State<FAQSection> {
+  Set<int> expandedQuestions = {};
 
   String _getLocalizedString(BuildContext context, String key) {
     final languageProvider = Provider.of<LanguageProvider>(
@@ -22,67 +29,119 @@ class FAQSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (site.commonQueries.isEmpty) return const SizedBox.shrink();
+    if (widget.site.commonQueries.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+      padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        children:
+            widget.site.commonQueries
+                .asMap()
+                .entries
+                .map((entry) => _buildFAQCard(context, entry.key, entry.value))
+                .toList(),
+      ),
+    );
+  }
+
+  Widget _buildFAQCard(BuildContext context, int index, query) {
+    final isExpanded = expandedQuestions.contains(index);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: HeritageTheme.info),
+      ),
+      child: Column(
         children: [
-          ...site.commonQueries.map(
-            (query) => Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: Theme(
-                data: Theme.of(
-                  context,
-                ).copyWith(dividerColor: Colors.transparent),
-                child: ExpansionTile(
-                  tilePadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  title: Text(
-                    query.question,
-                    style: HeritageTheme.labelMedium.copyWith(
-                      color: HeritageTheme.info,
-                    ),
-                  ),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: _getCategoryColor(query.category),
-                          width: 1,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        _getLocalizedString(
-                          context,
-                          query.category.toLowerCase(),
-                        ),
-                        style: HeritageTheme.labelSmall.copyWith(
-                          color: _getCategoryColor(query.category),
-                        ),
-                      ),
-                    ),
-                  ),
-                  childrenPadding: const EdgeInsets.only(
-                    left: 16,
-                    right: 16,
-                    bottom: 16,
-                  ),
-                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                  children: [_buildFormattedAnswer(context, query.answer)],
+          // Blue Header with Question (expandable)
+          InkWell(
+            onTap: () {
+              setState(() {
+                if (isExpanded) {
+                  expandedQuestions.remove(index);
+                } else {
+                  expandedQuestions.add(index);
+                }
+              });
+            },
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: HeritageTheme.primaryLight,
+                borderRadius: BorderRadius.only(
+                  topLeft: const Radius.circular(11),
+                  topRight: const Radius.circular(11),
+                  bottomLeft:
+                      isExpanded ? Radius.zero : const Radius.circular(11),
+                  bottomRight:
+                      isExpanded ? Radius.zero : const Radius.circular(11),
                 ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          query.question,
+                          style: HeritageTheme.labelMedium.copyWith(
+                            color: HeritageTheme.accent4,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: HeritageTheme.accent4),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _getLocalizedString(
+                              context,
+                              query.category.toLowerCase(),
+                            ),
+                            style: HeritageTheme.labelSmall.copyWith(
+                              color: HeritageTheme.accent4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    isExpanded
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    color: Colors.white,
+                  ),
+                ],
               ),
             ),
           ),
+
+          // White Answer Area (expandable)
+          if (isExpanded)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(11),
+                  bottomRight: Radius.circular(11),
+                ),
+              ),
+              child: _buildFormattedAnswer(context, query.answer),
+            ),
         ],
       ),
     );
@@ -123,22 +182,5 @@ class FAQSection extends StatelessWidget {
               )
               .toList(),
     );
-  }
-
-  Color _getCategoryColor(String category) {
-    switch (category.toLowerCase()) {
-      case 'architecture':
-        return HeritageTheme.info;
-      case 'religious':
-        return HeritageTheme.info;
-      case 'history':
-        return HeritageTheme.info;
-      case 'customs':
-        return HeritageTheme.info;
-      case 'rituals':
-        return HeritageTheme.info;
-      default:
-        return HeritageTheme.info;
-    }
   }
 }

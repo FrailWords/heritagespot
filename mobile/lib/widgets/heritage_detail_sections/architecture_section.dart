@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:heritage_spot/widgets/heritage_detail_sections/section_card.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/heritage_site.dart';
 import '../../providers/language_provider.dart';
 import '../../theme/heritage_theme.dart';
 import '../../utils/strings.dart';
+import 'content_card.dart';
 
 class ArchitectureSection extends StatelessWidget {
   final HeritageSite site;
@@ -23,71 +25,79 @@ class ArchitectureSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+      padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Architecture style header
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: HeritageTheme.tertiaryLight, // Light background
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: HeritageTheme.tertiary.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-            child: Row(
+          ContentCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.architecture,
-                  color: HeritageTheme.primaryLight, // Changed to primaryLight
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    '${_getLocalizedString(context, 'style')}: ${site.architecture.style}',
-                    style: HeritageTheme.labelMedium.copyWith(
-                      color:
-                          HeritageTheme.primaryLight, // Changed to primaryLight
+                // Icon and title row
+                Row(
+                  children: [
+                    Icon(
+                      Icons.architecture_outlined,
+                      color: HeritageTheme.primaryLight,
+                      size: 20,
                     ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _getLocalizedString(context, 'style'),
+                      style: HeritageTheme.labelMedium.copyWith(
+                        color: HeritageTheme.primaryLight,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                // Content/Description
+                Text(
+                  site.architecture.style,
+                  style: HeritageTheme.bodyMedium.copyWith(
+                    height: 1.5,
+                    color: HeritageTheme.neutral2,
                   ),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 16),
-
-          // Main structures
+          // Each main structure gets its own SectionCard (like "Main Temple (Jagat Mandir)")
           ...site.architecture.mainStructures.map(
             (structure) => _buildStructureCard(context, structure),
           ),
 
-          const SizedBox(height: 16),
-
-          // Conservation status
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: HeritageTheme.success10, // Use success10 background
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: HeritageTheme.success.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-            child: Row(
+          ContentCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.verified, color: HeritageTheme.success),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    '${_getLocalizedString(context, 'conservation_status')}: ${site.architecture.conservationStatus}',
-                    style: HeritageTheme.labelMedium.copyWith(
-                      color: HeritageTheme.success,
+                // Icon and title row
+                Row(
+                  children: [
+                    Icon(
+                      Icons.verified_outlined,
+                      color: HeritageTheme.primaryLight,
+                      size: 20,
                     ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _getLocalizedString(context, 'conservation_status'),
+                      style: HeritageTheme.labelMedium.copyWith(
+                        color: HeritageTheme.primaryLight,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                // Content/Description
+                Text(
+                  site.architecture.conservationStatus,
+                  style: HeritageTheme.bodyMedium.copyWith(
+                    height: 1.5,
+                    color: HeritageTheme.neutral2,
                   ),
                 ),
               ],
@@ -99,90 +109,57 @@ class ArchitectureSection extends StatelessWidget {
   }
 
   Widget _buildStructureCard(BuildContext context, Structure structure) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: HeritageTheme.neutral2.withOpacity(0.2),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    return SectionCard(
+      title: structure.name,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Structure name
-          Text(
-            structure.name,
-            style: HeritageTheme.headingSmall.copyWith(
-              color: HeritageTheme.primaryLight, // Changed to primaryLight
-            ),
-          ),
-          const SizedBox(height: 12),
-
           // Description
           Text(
             structure.description,
             style: HeritageTheme.bodyMedium.copyWith(
               height: 1.5,
-              color: HeritageTheme.neutral2, // Use neutral2 consistently
+              color: HeritageTheme.neutral2,
             ),
           ),
-          const SizedBox(height: 12),
 
           // Significance
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: HeritageTheme.tertiaryLight,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: HeritageTheme.tertiary.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-            child: Row(
+          if (structure.significance.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.info_outline,
-                  color: HeritageTheme.primary,
-                  size: 20,
-                ),
+                Icon(Icons.info_outlined, color: HeritageTheme.info, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    '${_getLocalizedString(context, 'significance')}: ${structure.significance}',
-                    style: HeritageTheme.bodyMedium.copyWith(
-                      color: HeritageTheme.neutral2, // Use neutral2
-                      fontStyle: FontStyle.italic,
+                  child: RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text:
+                              '${_getLocalizedString(context, 'significance')}: ',
+                          style: HeritageTheme.labelMedium.copyWith(
+                            color: HeritageTheme.neutral2,
+                          ),
+                        ),
+                        TextSpan(
+                          text: structure.significance,
+                          style: HeritageTheme.bodyMedium.copyWith(
+                            color: HeritageTheme.neutral2,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ],
             ),
-          ),
+          ],
 
-          const SizedBox(height: 12),
-
-          // Features
+          // Features as chips (like in the deity forms)
           if (structure.features.isNotEmpty) ...[
-            Text(
-              _getLocalizedString(context, 'features'),
-              style: HeritageTheme.labelSmall.copyWith(
-                color: HeritageTheme.neutral1,
-              ),
-            ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -191,34 +168,33 @@ class ArchitectureSection extends StatelessWidget {
                       .map(
                         (feature) => Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
+                            horizontal: 12,
+                            vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: HeritageTheme.primaryLight.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: HeritageTheme.primaryLight.withOpacity(
-                                0.3,
-                              ),
+                              color: HeritageTheme.primaryLight,
                               width: 1,
                             ),
+                            borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.check_circle,
+                                Icons.check_circle_outlined,
                                 size: 14,
-                                color: HeritageTheme.primary,
+                                color: HeritageTheme.primaryLight,
                               ),
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
                                   feature,
                                   style: HeritageTheme.labelSmall.copyWith(
-                                    color: HeritageTheme.primary,
+                                    color: HeritageTheme.primaryLight,
                                   ),
+                                  overflow: TextOverflow.visible,
+                                  softWrap: true,
                                 ),
                               ),
                             ],

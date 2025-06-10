@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart'; // Add this import
 import 'package:provider/provider.dart';
 
 import '../providers/language_provider.dart';
@@ -25,6 +26,7 @@ class MainScreenWithBottomNav extends StatefulWidget {
 class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
   final _heritageSiteService = HeritageSiteService();
   final _networkService = NetworkService();
+  bool _hasScrolled = false;
 
   int _selectedIndex = 0;
   bool _showLoadingOverlay = true;
@@ -171,13 +173,14 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white, // White background for body
+      backgroundColor: Colors.white,
+      // White background for body
       drawer: HeritageBurgerMenu(
         onNavigate: _navigateToTab, // Pass the navigation callback
       ),
       appBar: AppBar(
         backgroundColor: HeritageTheme.tertiaryLight,
-        elevation: 0,
+        elevation: 1,
         automaticallyImplyLeading: false,
         title: Row(
           children: [
@@ -192,10 +195,7 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
           Builder(
             builder:
                 (context) => IconButton(
-                  icon: Icon(
-                    Icons.menu,
-                    color: HeritageTheme.secondary, // Brown hamburger icon
-                  ),
+                  icon: Icon(Icons.menu, color: HeritageTheme.secondary),
                   onPressed: () => Scaffold.of(context).openEndDrawer(),
                 ),
           ),
@@ -205,21 +205,69 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
       endDrawer: HeritageBurgerMenu(onNavigate: _navigateToTab),
       body: SafeArea(
         bottom: false,
-        child: IndexedStack(
-          index: _selectedIndex,
-          children: [
-            // Home screen
-            HomeTabScreen(),
-
-            // Regions screen
-            RegionalBrowseScreen(initialSiteType: 'all'),
-
-            // Near Me screen
-            NearMeTabScreen(),
-
-            // Language screen
-            LanguageSettingsScreen(),
-          ],
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (scrollNotification) {
+            // FIXED: Defer setState to avoid build-during-build errors
+            final newScrollState = scrollNotification.metrics.pixels > 0;
+            if (_hasScrolled != newScrollState) {
+              SchedulerBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  setState(() {
+                    _hasScrolled = newScrollState;
+                  });
+                }
+              });
+            }
+            return false;
+          },
+          child: Column(
+            children: [
+              // Fixed gap with shadow
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                height: 12.0,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow:
+                      _hasScrolled
+                          ? [
+                            BoxShadow(
+                              color: HeritageTheme.primaryDark.withOpacity(
+                                0.05,
+                              ),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ]
+                          : [
+                            BoxShadow(
+                              color: HeritageTheme.primaryDark.withOpacity(
+                                0.05,
+                              ),
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                ),
+              ),
+              // Content with explicit constraints
+              Expanded(
+                child: Container(
+                  color: Colors.white,
+                  child: IndexedStack(
+                    index: _selectedIndex,
+                    children: [
+                      HomeTabScreen(),
+                      RegionalBrowseScreen(initialSiteType: 'all'),
+                      NearMeTabScreen(),
+                      LanguageSettingsScreen(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: Container(
@@ -237,10 +285,22 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _buildNavItem(0, Icons.home_outlined, 'Home'),
-            _buildNavItem(1, Icons.explore_outlined, 'Regions'),
-            _buildNavItem(2, Icons.near_me_outlined, 'Near Me'),
-            _buildNavItem(3, Icons.translate_outlined, 'Language'),
+            _buildNavItem(0, Icons.home_outlined, _getLocalizedString("home")),
+            _buildNavItem(
+              1,
+              Icons.explore_outlined,
+              _getLocalizedString("regions"),
+            ),
+            _buildNavItem(
+              2,
+              Icons.near_me_outlined,
+              _getLocalizedString("near_me"),
+            ),
+            _buildNavItem(
+              3,
+              Icons.translate_outlined,
+              _getLocalizedString("language"),
+            ),
           ],
         ),
       ),
@@ -252,23 +312,31 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
     return Expanded(
       child: InkWell(
         onTap: () => _onItemTapped(index),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? HeritageTheme.secondary : HeritageTheme.info,
-              size: 28,
-            ),
-            Text(
-              label,
-              style: HeritageTheme.labelSmall.copyWith(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
                 color:
                     isSelected ? HeritageTheme.secondary : HeritageTheme.info,
-                fontSize: 12,
+                size: 24, // Reduced from 28
               ),
-            ),
-          ],
+              const SizedBox(height: 2), // Small gap between icon and text
+              Text(
+                label,
+                style: HeritageTheme.labelSmall.copyWith(
+                  color:
+                      isSelected ? HeritageTheme.secondary : HeritageTheme.info,
+                  fontSize: 10, // Reduced from 12
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
       ),
     );

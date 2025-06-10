@@ -336,6 +336,8 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
                                     builder:
                                         (context) => HeritageSiteDetailScreen(
                                           site: _sites[index],
+                                          heroTag:
+                                              'site_image_${_sites[index].id}',
                                         ),
                                   ),
                                 );
@@ -381,9 +383,9 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
             Text(
               _isFirstLoad
                   ? _getLocalizedString(
-                    'no_sites_found_nearby_title',
+                    'no_sites_nearby',
                   ) // "No sites found nearby"
-                  : _getLocalizedString('no_sites_found_nearby_title'),
+                  : _getLocalizedString('no_sites_nearby'),
               textAlign: TextAlign.center,
               style: HeritageTheme.bodyLarge.copyWith(
                 color: HeritageTheme.neutral2,
@@ -394,9 +396,9 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
             Text(
               _isFirstLoad
                   ? _getLocalizedString(
-                    'expand_search_suggestion',
+                    'try_expanding_search',
                   ) // "Try expanding your search"
-                  : _getLocalizedString('expand_search_suggestion'),
+                  : _getLocalizedString('try_expanding_search'),
               textAlign: TextAlign.center,
               style: HeritageTheme.bodyMedium.copyWith(
                 color: HeritageTheme.neutral2.withOpacity(0.8),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heritage_spot/widgets/heritage_detail_sections/section_card.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/heritage_site.dart';
@@ -30,7 +31,7 @@ class DeitiesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+      padding: const EdgeInsets.all(16.0),
       child: Column(
         children: [
           if (showSaints)
@@ -46,29 +47,13 @@ class DeitiesSection extends StatelessWidget {
     );
   }
 
+  // Each deity gets its own SectionCard (like "Lord Dwarkadheesh (Krishna)")
   Widget _buildDeityCard(BuildContext context, Deity deity) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+    return SectionCard(
+      title: deity.name,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Deity name
-          Row(
-            children: [
-              Icon(Icons.auto_awesome, color: HeritageTheme.info),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  deity.name,
-                  style: HeritageTheme.headingSmall.copyWith(
-                    color: HeritageTheme.info,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
           // Description
           Text(
             deity.description,
@@ -77,36 +62,113 @@ class DeitiesSection extends StatelessWidget {
               color: HeritageTheme.neutral2,
             ),
           ),
-          const SizedBox(height: 12),
 
           // Significance
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.info_outline, color: HeritageTheme.neutral2, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '${_getLocalizedString(context, 'significance')}: ${deity.significance}',
-                  style: HeritageTheme.bodyMedium.copyWith(
+          if (deity.significance.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline, color: HeritageTheme.info, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text:
+                              '${_getLocalizedString(context, 'significance')}: ',
+                          style: HeritageTheme.labelMedium.copyWith(
+                            color: HeritageTheme.neutral2,
+                          ),
+                        ),
+                        TextSpan(
+                          text: deity.significance,
+                          style: HeritageTheme.bodyMedium.copyWith(
+                            color: HeritageTheme.neutral2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+
+          // Forms (as chips like in screenshot)
+          if (deity.forms.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children:
+                  deity.forms
+                      .map(
+                        (form) => Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: HeritageTheme.primaryLight,
+                              width: 1,
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            form,
+                            style: HeritageTheme.labelSmall.copyWith(
+                              color: HeritageTheme.primaryLight,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
+            ),
+          ],
+
+          // Special days (structured list like in screenshot)
+          if (deity.specialDays.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Icon(Icons.event, color: HeritageTheme.info, size: 16),
+                const SizedBox(width: 8),
+                Text(
+                  '${_getLocalizedString(context, 'special_days')}:',
+                  style: HeritageTheme.labelMedium.copyWith(
                     color: HeritageTheme.neutral2,
-                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ...deity.specialDays.entries.map(
+              (entry) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${entry.key}: ',
+                        style: HeritageTheme.labelSmall.copyWith(
+                          color: HeritageTheme.neutral2,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      TextSpan(
+                        text: entry.value,
+                        style: HeritageTheme.bodySmall.copyWith(
+                          color: HeritageTheme.neutral2,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
-          ),
-
-          // Forms
-          if (deity.forms.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            _buildDeityForms(context, deity),
-          ],
-
-          // Special days
-          if (deity.specialDays.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            _buildSpecialDays(context, deity.specialDays),
+            ),
           ],
         ],
       ),
@@ -114,37 +176,18 @@ class DeitiesSection extends StatelessWidget {
   }
 
   Widget _buildSaintCard(BuildContext context, Saint saint) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+    return SectionCard(
+      title: saint.name,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Saint name and period
-          Row(
-            children: [
-              Icon(Icons.person, color: HeritageTheme.info),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      saint.name,
-                      style: HeritageTheme.headingSmall.copyWith(
-                        color: HeritageTheme.info,
-                      ),
-                    ),
-                    Text(
-                      saint.period,
-                      style: HeritageTheme.bodySmall.copyWith(
-                        color: HeritageTheme.neutral2,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          // Period
+          Text(
+            saint.period,
+            style: HeritageTheme.bodySmall.copyWith(
+              color: HeritageTheme.neutral2,
+              fontStyle: FontStyle.italic,
+            ),
           ),
           const SizedBox(height: 12),
 
@@ -156,30 +199,79 @@ class DeitiesSection extends StatelessWidget {
               color: HeritageTheme.neutral2,
             ),
           ),
-          const SizedBox(height: 12),
 
           // Significance
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.info_outline, color: HeritageTheme.neutral2, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '${_getLocalizedString(context, 'significance')}: ${saint.significance}',
-                  style: HeritageTheme.bodyMedium.copyWith(
-                    color: HeritageTheme.neutral2,
-                    fontStyle: FontStyle.italic,
+          if (saint.significance.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline, color: HeritageTheme.info, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text:
+                              '${_getLocalizedString(context, 'significance')}: ',
+                          style: HeritageTheme.labelMedium.copyWith(
+                            color: HeritageTheme.neutral2,
+                          ),
+                        ),
+                        TextSpan(
+                          text: saint.significance,
+                          style: HeritageTheme.bodyMedium.copyWith(
+                            color: HeritageTheme.neutral2,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
 
           // Special days
           if (saint.specialDays.isNotEmpty) ...[
             const SizedBox(height: 16),
-            _buildSpecialDays(context, saint.specialDays),
+            Row(
+              children: [
+                Icon(Icons.event, color: HeritageTheme.info, size: 16),
+                const SizedBox(width: 8),
+                Text(
+                  '${_getLocalizedString(context, 'special_days')}:',
+                  style: HeritageTheme.labelMedium.copyWith(
+                    color: HeritageTheme.neutral2,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ...saint.specialDays.entries.map(
+              (entry) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${entry.key}: ',
+                        style: HeritageTheme.labelSmall.copyWith(
+                          color: HeritageTheme.neutral2,
+                        ),
+                      ),
+                      TextSpan(
+                        text: entry.value,
+                        style: HeritageTheme.bodySmall.copyWith(
+                          color: HeritageTheme.neutral2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ],
         ],
       ),
@@ -190,54 +282,32 @@ class DeitiesSection extends StatelessWidget {
     BuildContext context,
     HistoricalFigure figure,
   ) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+    return SectionCard(
+      title: figure.name,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Figure name and title
-          Row(
-            children: [
-              Icon(Icons.history_edu, color: HeritageTheme.info),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      figure.name,
-                      style: HeritageTheme.headingSmall.copyWith(
-                        color: HeritageTheme.info,
-                      ),
-                    ),
-                    Text(
-                      figure.title,
-                      style: HeritageTheme.bodySmall.copyWith(
-                        color: HeritageTheme.neutral2,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          // Title and period
+          Text(
+            figure.title,
+            style: HeritageTheme.bodySmall.copyWith(
+              color: HeritageTheme.neutral2,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
 
           // Period badge
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              border: Border.all(
-                color: HeritageTheme.info, // Fixed: outline only
-                width: 1,
-              ),
+              border: Border.all(color: HeritageTheme.primaryLight, width: 1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               figure.period,
               style: HeritageTheme.labelSmall.copyWith(
-                color: HeritageTheme.info, // Fixed: info color text
+                color: HeritageTheme.primaryLight,
               ),
             ),
           ),
@@ -251,124 +321,41 @@ class DeitiesSection extends StatelessWidget {
               color: HeritageTheme.neutral2,
             ),
           ),
-          const SizedBox(height: 12),
 
           // Significance
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.info_outline, color: HeritageTheme.neutral2, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '${_getLocalizedString(context, 'significance')}: ${figure.significance}',
-                  style: HeritageTheme.bodyMedium.copyWith(
-                    color: HeritageTheme.neutral2,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDeityForms(BuildContext context, Deity deity) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.style, size: 16, color: HeritageTheme.info),
-            const SizedBox(width: 8),
-            Text(
-              '${_getLocalizedString(context, 'forms')}:',
-              style: HeritageTheme.labelSmall.copyWith(
-                color: HeritageTheme.neutral1,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children:
-              deity.forms
-                  .map(
-                    (form) => Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: HeritageTheme.info, // Fixed: outline only
-                          width: 1,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        form,
-                        style: HeritageTheme.labelSmall.copyWith(
-                          color: HeritageTheme.info, // Fixed: info color text
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSpecialDays(
-    BuildContext context,
-    Map<String, String> specialDays,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.event, size: 16, color: HeritageTheme.info),
-            const SizedBox(width: 8),
-            Text(
-              '${_getLocalizedString(context, 'special_days')}:',
-              style: HeritageTheme.labelSmall.copyWith(
-                color: HeritageTheme.neutral1,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ...specialDays.entries.map(
-          (entry) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
+          if (figure.significance.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${entry.key}: ',
-                  style: HeritageTheme.labelSmall.copyWith(
-                    color: HeritageTheme.info,
-                  ),
-                ),
+                Icon(Icons.info_outlined, color: HeritageTheme.info, size: 20),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    entry.value,
-                    style: HeritageTheme.bodySmall.copyWith(
-                      color: HeritageTheme.neutral2,
+                  child: RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text:
+                              '${_getLocalizedString(context, 'significance')}: ',
+                          style: HeritageTheme.labelMedium.copyWith(
+                            color: HeritageTheme.neutral2,
+                          ),
+                        ),
+                        TextSpan(
+                          text: figure.significance,
+                          style: HeritageTheme.bodyMedium.copyWith(
+                            color: HeritageTheme.neutral2,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ],
             ),
-          ),
-        ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }

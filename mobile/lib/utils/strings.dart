@@ -7,7 +7,8 @@ class AppStrings {
       'app_name': 'HeritageSpot',
       'app_tagline': 'Explore our diverse heritage',
       'select_language': 'Select Your Language',
-      'choose_language_desc': 'Choose your preferred language for heritage site descriptions',
+      'choose_language_desc':
+          'Choose your preferred language for heritage site descriptions',
       'continue': 'Continue',
       'change_language_later': 'You can change the language later in settings',
       'loading': 'Loading site data...',
@@ -16,9 +17,12 @@ class AppStrings {
       'try_different_search': 'Try a different search term',
       'no_sites_nearby': 'No sites found nearby',
       'search_failed': 'Search failed',
-      'location_service_disabled': 'Location service is not enabled, please enable location',
-      'location_permission_denied': 'Location permission denied, please enable location',
-      'location_permission_permanent_denied': 'Location permission permanently denied, please enable location',
+      'location_service_disabled':
+          'Location service is not enabled, please enable location',
+      'location_permission_denied':
+          'Location permission denied, please enable location',
+      'location_permission_permanent_denied':
+          'Location permission permanently denied, please enable location',
       'location_error': 'Location error',
       'try_expanding_search': 'Try expanding your search',
       'search_sites': 'Search for sites or use nearby search',
@@ -38,7 +42,8 @@ class AppStrings {
       'special_features': 'Special Features',
       'faq': 'Frequently Asked Questions',
       'disclaimer': 'Disclaimer',
-      'disclaimer_text': 'The information provided is based on publicly available sources and may not be completely accurate or up-to-date. Site opening hours, dress codes, and other details may change without notice. Please verify critical information before your visit.',
+      'disclaimer_text':
+          'The information provided is based on publicly available sources and may not be completely accurate or up-to-date. Site opening hours, dress codes, and other details may change without notice. Please verify critical information before your visit.',
       'location_details': 'Location Details',
       'elevation': 'Elevation',
       'meters': 'meters',
@@ -94,7 +99,8 @@ class AppStrings {
       'south': 'South',
       'west': 'West',
       'browse_by_region': 'Browse by Region',
-      'explore_heritage': 'Explore heritage sites by region or find ones near you',
+      'explore_heritage':
+          'Explore heritage sites by region or find ones near you',
       'sites': 'sites',
       'states': 'states',
       'south_india': 'South India',
@@ -113,7 +119,8 @@ class AppStrings {
       'share_qr_code': 'Share QR Code',
       'scan_to_view': 'Scan to view site details',
       'close': 'Close',
-      'asset_loading_timeout': 'Loading took too long. Please check your connection.',
+      'asset_loading_timeout':
+          'Loading took too long. Please check your connection.',
       'storage_error': 'Could not load heritage sites. Please try again.',
       'no_sites_loaded': 'No heritage sites found. Please update the app.',
       'browse_by_type': 'Heritage Site Types',
@@ -132,7 +139,8 @@ class AppStrings {
       'novena': 'Novena',
       'not_specified': 'Not specified',
       'festival_season': 'Festival Season',
-      'scan_qr_details': 'Scan to view heritage site details in HeritageSpot app',
+      'scan_qr_details':
+          'Scan to view heritage site details in HeritageSpot app',
       'error_sharing_qr': 'Error sharing QR code',
       'heritage_site': 'Heritage Site',
       'all_sites': 'All Sites',
@@ -159,11 +167,18 @@ class AppStrings {
       'see_more': 'See more',
       'favorites': 'Favorites',
       'favorites_coming_soon': 'Favorites Coming Soon',
-      'save_sites_for_later': 'You will be able to save your favorite heritage sites here.',
+      'save_sites_for_later':
+          'You will be able to save your favorite heritage sites here.',
       'no_favorites_yet': 'No Favorites Yet',
-      'tap_heart_to_save': 'Tap the heart icon on any heritage site to save it here.',
+      'tap_heart_to_save':
+          'Tap the heart icon on any heritage site to save it here.',
       'saved_sites': 'saved sites',
-      'showing_nearby_sites': 'Showing heritage sites near your current location',
+      'showing_nearby_sites':
+          'Showing heritage sites near your current location',
+      'home': 'Home',
+      'regions': 'Regions',
+      'language': 'Language',
+      'menu': 'Menu',
 
       // English state translations
       'state_tamil_nadu': 'Tamil Nadu',
@@ -198,18 +213,23 @@ class AppStrings {
       'app_name': 'HeritageSpot',
       'app_tagline': 'हमारी विविध विरासत का अन्वेषण करें',
       'select_language': 'अपनी भाषा चुनें',
-      'choose_language_desc': 'ऐतिहासिक स्थलों के विवरण के लिए अपनी पसंदीदा भाषा चुनें',
+      'choose_language_desc':
+          'ऐतिहासिक स्थलों के विवरण के लिए अपनी पसंदीदा भाषा चुनें',
       'continue': 'जारी रखें',
       'change_language_later': 'आप बाद में सेटिंग में भाषा बदल सकते हैं',
       'loading': 'स्थल का डेटा लोड किया जा रहा है...',
-      'error_loading': 'स्थल का डेटा लोड करने में विफल। कृपया ऐप को फिर से शुरू करें',
+      'error_loading':
+          'स्थल का डेटा लोड करने में विफल। कृपया ऐप को फिर से शुरू करें',
       'no_sites_found': 'कोई स्थल नहीं मिला',
       'try_different_search': 'एक अलग खोज शब्द आज़माएँ',
       'no_sites_nearby': 'पास में कोई स्थल नहीं मिला',
       'search_failed': 'खोज विफल',
-      'location_service_disabled': 'स्थान सेवा सक्षम नहीं है, कृपया स्थान सक्षम करें',
-      'location_permission_denied': 'स्थान की अनुमति अस्वीकार कर दी गई है, कृपया स्थान सक्षम करें',
-      'location_permission_permanent_denied': 'स्थान की अनुमति स्थायी रूप से अस्वीकार कर दी गई है, कृपया स्थान सक्षम करें',
+      'location_service_disabled':
+          'स्थान सेवा सक्षम नहीं है, कृपया स्थान सक्षम करें',
+      'location_permission_denied':
+          'स्थान की अनुमति अस्वीकार कर दी गई है, कृपया स्थान सक्षम करें',
+      'location_permission_permanent_denied':
+          'स्थान की अनुमति स्थायी रूप से अस्वीकार कर दी गई है, कृपया स्थान सक्षम करें',
       'location_error': 'स्थान त्रुटि',
       'try_expanding_search': 'अपनी खोज का विस्तार करने का प्रयास करें',
       'search_sites': 'स्थलों की खोज करें या आस-पास की खोज का उपयोग करें',
@@ -229,7 +249,8 @@ class AppStrings {
       'special_features': 'विशेष विशेषताएँ',
       'faq': 'अक्सर पूछे जाने वाले प्रश्न',
       'disclaimer': 'अस्वीकरण',
-      'disclaimer_text': 'प्रदान की गई जानकारी सार्वजनिक रूप से उपलब्ध स्रोतों पर आधारित है और पूरी तरह से सटीक या अद्यतित नहीं हो सकती है। स्थल के खुलने के घंटे, ड्रेस कोड और अन्य विवरण बिना किसी सूचना के बदल सकते हैं। कृपया अपनी यात्रा से पहले महत्वपूर्ण जानकारी को सत्यापित करें।',
+      'disclaimer_text':
+          'प्रदान की गई जानकारी सार्वजनिक रूप से उपलब्ध स्रोतों पर आधारित है और पूरी तरह से सटीक या अद्यतित नहीं हो सकती है। स्थल के खुलने के घंटे, ड्रेस कोड और अन्य विवरण बिना किसी सूचना के बदल सकते हैं। कृपया अपनी यात्रा से पहले महत्वपूर्ण जानकारी को सत्यापित करें।',
       'location_details': 'स्थान का विवरण',
       'elevation': 'ऊंचाई',
       'meters': 'मीटर',
@@ -285,7 +306,8 @@ class AppStrings {
       'south': 'दक्षिण',
       'west': 'पश्चिम',
       'browse_by_region': 'क्षेत्र के अनुसार ब्राउज़ करें',
-      'explore_heritage': 'क्षेत्र के अनुसार ऐतिहासिक स्थलों का अन्वेषण करें या अपने पास वाले खोजें',
+      'explore_heritage':
+          'क्षेत्र के अनुसार ऐतिहासिक स्थलों का अन्वेषण करें या अपने पास वाले खोजें',
       'sites': 'स्थल',
       'states': 'राज्य',
       'south_india': 'दक्षिण भारत',
@@ -341,17 +363,25 @@ class AppStrings {
       'festival_season': 'त्योहार का मौसम',
       'monument': 'स्मारक',
       'monuments': 'स्मारक',
-      'scan_qr_details': 'HeritageSpot ऐप में विरासत स्थल विवरण देखने के लिए स्कैन करें',
+      'scan_qr_details':
+          'HeritageSpot ऐप में विरासत स्थल विवरण देखने के लिए स्कैन करें',
       'error_sharing_qr': 'क्यूआर कोड साझा करने में त्रुटि',
       'also_known_for': 'इसके लिए भी जाना जाता है',
       'see_more': 'और देखें',
       'favorites': 'पसंदीदा',
       'favorites_coming_soon': 'पसंदीदा जल्द आ रहे हैं',
-      'save_sites_for_later': 'आप अपने पसंदीदा विरासत स्थलों को यहां सहेज सकेंगे।',
+      'save_sites_for_later':
+          'आप अपने पसंदीदा विरासत स्थलों को यहां सहेज सकेंगे।',
       'no_favorites_yet': 'अभी तक कोई पसंदीदा नहीं',
-      'tap_heart_to_save': 'किसी भी विरासत स्थल पर दिल के आइकन पर टैप करके उसे यहां सहेजें।',
+      'tap_heart_to_save':
+          'किसी भी विरासत स्थल पर दिल के आइकन पर टैप करके उसे यहां सहेजें।',
       'saved_sites': 'सहेजे गए स्थल',
-      'showing_nearby_sites': 'आपके वर्तमान स्थान के पास विरासत स्थल दिखा रहा है',
+      'showing_nearby_sites':
+          'आपके वर्तमान स्थान के पास विरासत स्थल दिखा रहा है',
+      'home': 'होम',
+      'regions': 'क्षेत्र',
+      'language': 'भाषा',
+      'menu': 'मेनू',
 
       // Hindi state translations
       'state_tamil_nadu': 'तमिलनाडु',
@@ -386,18 +416,24 @@ class AppStrings {
       'app_name': 'HeritageSpot',
       'app_tagline': 'ನಮ್ಮ ವೈವಿಧ್ಯಮಯ ಪರಂಪರೆಯನ್ನು ಅನ್ವೇಷಿಸಿ',
       'select_language': 'ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ',
-      'choose_language_desc': 'ಐತಿಹಾಸಿಕ ತಾಣಗಳ ವಿವರಣೆಗಾಗಿ ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ',
+      'choose_language_desc':
+          'ಐತಿಹಾಸಿಕ ತಾಣಗಳ ವಿವರಣೆಗಾಗಿ ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ',
       'continue': 'ಮುಂದುವರಿಸಿ',
-      'change_language_later': 'ನೀವು ನಂತರ ಸೆಟ್ಟಿಂಗ್ಗಳಲ್ಲಿ ಭಾಷೆಯನ್ನು ಬದಲಾಯಿಸಬಹುದು',
+      'change_language_later':
+          'ನೀವು ನಂತರ ಸೆಟ್ಟಿಂಗ್ಗಳಲ್ಲಿ ಭಾಷೆಯನ್ನು ಬದಲಾಯಿಸಬಹುದು',
       'loading': 'ಸ್ಥಳದ ಡೇಟಾವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...',
-      'error_loading': 'ಸ್ಥಳ ಡೇಟಾವನ್ನು ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಯಿತು. ದಯವಿಟ್ಟು ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ',
+      'error_loading':
+          'ಸ್ಥಳ ಡೇಟಾವನ್ನು ಲೋಡ್ ಮಾಡಲು ವಿಫಲವಾಯಿತು. ದಯವಿಟ್ಟು ಅಪ್ಲಿಕೇಶನ್ ಅನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ',
       'no_sites_found': 'ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ',
       'try_different_search': 'ಬೇರೆ ಹುಡುಕಾಟ ಪದವನ್ನು ಪ್ರಯತ್ನಿಸಿ',
       'no_sites_nearby': 'ಹತ್ತಿರದಲ್ಲಿ ಯಾವುದೇ ಸ್ಥಳಗಳು ಕಂಡುಬಂದಿಲ್ಲ',
       'search_failed': 'ಹುಡುಕಾಟ ವಿಫಲಗೊಂಡಿದೆ',
-      'location_service_disabled': 'ಸ್ಥಳ ಸೇವೆ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿಲ್ಲ, ದಯವಿಟ್ಟು ಸ್ಥಳ ಸಕ್ರಿಯಗೊಳಿಸಿ',
-      'location_permission_denied': 'ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ, ದಯವಿಟ್ಟು ಸ್ಥಳ ಸಕ್ರಿಯಗೊಳಿಸಿ',
-      'location_permission_permanent_denied': 'ಸ್ಥಳ ಅನುಮತಿ ಶಾಶ್ವತವಾಗಿ ನಿರಾಕರಿಸಲಾಗಿದೆ, ದಯವಿಟ್ಟು ಸ್ಥಳ ಸಕ್ರಿಯಗೊಳಿಸಿ',
+      'location_service_disabled':
+          'ಸ್ಥಳ ಸೇವೆ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿಲ್ಲ, ದಯವಿಟ್ಟು ಸ್ಥಳ ಸಕ್ರಿಯಗೊಳಿಸಿ',
+      'location_permission_denied':
+          'ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ, ದಯವಿಟ್ಟು ಸ್ಥಳ ಸಕ್ರಿಯಗೊಳಿಸಿ',
+      'location_permission_permanent_denied':
+          'ಸ್ಥಳ ಅನುಮತಿ ಶಾಶ್ವತವಾಗಿ ನಿರಾಕರಿಸಲಾಗಿದೆ, ದಯವಿಟ್ಟು ಸ್ಥಳ ಸಕ್ರಿಯಗೊಳಿಸಿ',
       'location_error': 'ಸ್ಥಳ ದೋಷ',
       'try_expanding_search': 'ನಿಮ್ಮ ಹುಡುಕಾಟವನ್ನು ವಿಸ್ತರಿಸಲು ಪ್ರಯತ್ನಿಸಿ',
       'search_sites': 'ಸ್ಥಳಗಳಿಗಾಗಿ ಹುಡುಕಿ ಅಥವಾ ಹತ್ತಿರದ ಹುಡುಕಾಟವನ್ನು ಬಳಸಿ',
@@ -423,7 +459,8 @@ class AppStrings {
       'nearby_landmarks': 'ಹತ್ತಿರದ ಗುರಿಯಸ್ಥಾನಗಳು',
       'conservation_status': 'ಸಂರಕ್ಷಣಾ ಸ್ಥಿತಿ',
       'disclaimer': 'ನಿರಾಕರಣೆ ',
-      'disclaimer_text': 'ಒದಗಿಸಲಾದ ಮಾಹಿತಿಯು ಸಾರ್ವಜನಿಕವಾಗಿ ಲಭ್ಯವಿರುವ ಮೂಲಗಳನ್ನು ಆಧರಿಸಿದೆ ಮತ್ತು ಸಂಪೂರ್ಣವಾಗಿ ನಿಖರವಾಗಿಲ್ಲದಿರಬಹುದು ಅಥವಾ ನವೀಕೃತವಾಗಿಲ್ಲದಿರಬಹುದು. ದೇವಾಲಯದ ತೆರೆಯುವ ಸಮಯ, ಉಡುಗೆ ಸಂಹಿತೆಗಳು ಮತ್ತು ಇತರ ವಿವರಗಳು ಮುನ್ಸೂಚನೆಯಿಲ್ಲದೆ ಬದಲಾಗಬಹುದು. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಭೇಟಿಯ ಮೊದಲು ನಿರ್ಣಾಯಕ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ. ',
+      'disclaimer_text':
+          'ಒದಗಿಸಲಾದ ಮಾಹಿತಿಯು ಸಾರ್ವಜನಿಕವಾಗಿ ಲಭ್ಯವಿರುವ ಮೂಲಗಳನ್ನು ಆಧರಿಸಿದೆ ಮತ್ತು ಸಂಪೂರ್ಣವಾಗಿ ನಿಖರವಾಗಿಲ್ಲದಿರಬಹುದು ಅಥವಾ ನವೀಕೃತವಾಗಿಲ್ಲದಿರಬಹುದು. ದೇವಾಲಯದ ತೆರೆಯುವ ಸಮಯ, ಉಡುಗೆ ಸಂಹಿತೆಗಳು ಮತ್ತು ಇತರ ವಿವರಗಳು ಮುನ್ಸೂಚನೆಯಿಲ್ಲದೆ ಬದಲಾಗಬಹುದು. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಭೇಟಿಯ ಮೊದಲು ನಿರ್ಣಾಯಕ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ. ',
       'style': 'ಶೈಲಿ',
       'significance': 'ಪ್ರಾಮುಖ್ಯತೆ',
       'features': 'ವೈಶಿಷ್ಟ್ಯಗಳು',
@@ -473,7 +510,8 @@ class AppStrings {
       'south': 'ದಕ್ಷಿಣ',
       'west': 'ಪಶ್ಚಿಮ',
       'browse_by_region': 'ಪ್ರದೇಶದ ಮೂಲಕ ಬ್ರೌಸ್ ಮಾಡಿ',
-      'explore_heritage': 'ಪ್ರದೇಶದ ಮೂಲಕ ಐತಿಹಾಸಿಕ ಸ್ಥಳಗಳನ್ನು ಅನ್ವೇಷಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಹತ್ತಿರದಲ್ಲಿರುವವುಗಳನ್ನು ಹುಡುಕಿ',
+      'explore_heritage':
+          'ಪ್ರದೇಶದ ಮೂಲಕ ಐತಿಹಾಸಿಕ ಸ್ಥಳಗಳನ್ನು ಅನ್ವೇಷಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಹತ್ತಿರದಲ್ಲಿರುವವುಗಳನ್ನು ಹುಡುಕಿ',
       'sites': 'ಸ್ಥಳಗಳು',
       'states': 'ರಾಜ್ಯಗಳು',
       'south_india': 'ದಕ್ಷಿಣ ಭಾರತ',
@@ -529,7 +567,8 @@ class AppStrings {
       'festival_season': 'ಹಬ್ಬದ ಋತು',
       'monument': 'ಸ್ಮಾರಕ',
       'monuments': 'ಸ್ಮಾರಕಗಳು',
-      'scan_qr_details': 'HeritageSpot ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ಪರಂಪರೆಯ ತಾಣದ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
+      'scan_qr_details':
+          'HeritageSpot ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ಪರಂಪರೆಯ ತಾಣದ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
       'error_sharing_qr': 'QR ಕೋಡ್ ಹಂಚಿಕೊಳ್ಳುವಲ್ಲಿ ದೋಷ',
       'also_known_for': 'ಇದಕ್ಕಾಗಿಯೂ ಪ್ರಸಿದ್ಧವಾಗಿದೆ',
       'see_more': 'ಇನ್ನಷ್ಟು ನೋಡಿ',
@@ -537,9 +576,15 @@ class AppStrings {
       'favorites_coming_soon': 'ಮೆಚ್ಚಿನವುಗಳು ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿವೆ',
       'save_sites_for_later': 'ನಿಮ್ಮ ಮೆಚ್ಚಿನ ಪರಂಪರೆ ತಾಣಗಳನ್ನು ಇಲ್ಲಿ ಉಳಿಸಬಹುದು.',
       'no_favorites_yet': 'ಇನ್ನೂ ಯಾವುದೇ ಮೆಚ್ಚಿನವುಗಳಿಲ್ಲ',
-      'tap_heart_to_save': 'ಯಾವುದೇ ಪರಂಪರೆ ತಾಣದಲ್ಲಿ ಹೃದಯದ ಐಕಾನ್ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ ಇಲ್ಲಿ ಉಳಿಸಿ.',
+      'tap_heart_to_save':
+          'ಯಾವುದೇ ಪರಂಪರೆ ತಾಣದಲ್ಲಿ ಹೃದಯದ ಐಕಾನ್ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ ಇಲ್ಲಿ ಉಳಿಸಿ.',
       'saved_sites': 'ಉಳಿಸಿದ ತಾಣಗಳು',
-      'showing_nearby_sites': 'ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಸ್ಥಳದ ಸಮೀಪದ ಪರಂಪರೆ ತಾಣಗಳನ್ನು ತೋರಿಸುತ್ತಿದೆ',
+      'showing_nearby_sites':
+          'ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಸ್ಥಳದ ಸಮೀಪದ ಪರಂಪರೆ ತಾಣಗಳನ್ನು ತೋರಿಸುತ್ತಿದೆ',
+      'home': 'ಮುಖ್ಯ',
+      'regions': 'ಪ್ರದೇಶಗಳು',
+      'language': 'ಭಾಷೆ',
+      'menu': 'ಮೆನು',
 
       // Kannada (kan_Knda) state translations
       'state_tamil_nadu': 'ತಮಿಳುನಾಡು',
@@ -574,21 +619,27 @@ class AppStrings {
       'app_name': 'HeritageSpot',
       'app_tagline': 'നമ്മുടെ ദൈവിക പൈതൃകം പര്യവേക്ഷണം ചെയ്യുക',
       'select_language': 'നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക',
-      'choose_language_desc': 'വാസ്തവ സ്ഥലങ്ങളുടെ വിവരണത്തിനായി നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭാഷ തിരഞ്ഞെടുക്കുക',
+      'choose_language_desc':
+          'വാസ്തവ സ്ഥലങ്ങളുടെ വിവരണത്തിനായി നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭാഷ തിരഞ്ഞെടുക്കുക',
       'continue': 'തുടരുക',
       'change_language_later': 'നിങ്ങൾക്ക് പിന്നീട് സെറ്റിംഗ്സിൽ ഭാഷ മാറ്റാം',
       'loading': 'സ്ഥല ഡാറ്റ ലോഡ് ചെയ്യുന്നു...',
-      'error_loading': 'സ്ഥല ഡാറ്റ ലോഡ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു. കൃപയാലീ അപ്ലിക്കേഷൻ വീണ്ടും ആരംഭിക്കുക',
+      'error_loading':
+          'സ്ഥല ഡാറ്റ ലോഡ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു. കൃപയാലീ അപ്ലിക്കേഷൻ വീണ്ടും ആരംഭിക്കുക',
       'no_sites_found': 'യാതൊരു സ്ഥലങ്ങളും കണ്ടെത്തിയിട്ടില്ല',
       'try_different_search': 'മറ്റൊരു തിരച്ചിൽ പദം പരീക്ഷിക്കുക',
       'no_sites_nearby': 'സമീപത്ത് യാതൊരു സ്ഥലങ്ങളും കണ്ടെത്തിയിട്ടില്ല',
       'search_failed': 'തിരച്ചിൽ പരാജയപ്പെട്ടു',
-      'location_service_disabled': 'സ്ഥാന സേവനം പ്രവർത്തനരഹിതമാക്കിയിരിക്കുന്നു, ദയവായി സ്ഥാനം പ്രവർത്തനക്ഷമമാക്കുക',
-      'location_permission_denied': 'സ്ഥാന അനുമതി നിഷേധിച്ചു, ദയവായി സ്ഥാനം പ്രവർത്തനക്ഷമമാക്കുക',
-      'location_permission_permanent_denied': 'സ്ഥാന അനുമതി സ്ഥിരമായി നിഷേധിച്ചു, ദയവായി സ്ഥാനം പ്രവർത്തനക്ഷമമാക്കുക',
+      'location_service_disabled':
+          'സ്ഥാന സേവനം പ്രവർത്തനരഹിതമാക്കിയിരിക്കുന്നു, ദയവായി സ്ഥാനം പ്രവർത്തനക്ഷമമാക്കുക',
+      'location_permission_denied':
+          'സ്ഥാന അനുമതി നിഷേധിച്ചു, ദയവായി സ്ഥാനം പ്രവർത്തനക്ഷമമാക്കുക',
+      'location_permission_permanent_denied':
+          'സ്ഥാന അനുമതി സ്ഥിരമായി നിഷേധിച്ചു, ദയവായി സ്ഥാനം പ്രവർത്തനക്ഷമമാക്കുക',
       'location_error': 'സ്ഥാന പിഴവ്',
       'try_expanding_search': 'നിങ്ങളുടെ തിരച്ചിൽ വിപുലീകരിക്കാൻ ശ്രമിക്കുക',
-      'search_sites': 'സ്ഥലങ്ങൾക്കായി തിരയുക അല്ലെങ്കിൽ സമീപ തിരച്ചിൽ ഉപയോഗിക്കുക',
+      'search_sites':
+          'സ്ഥലങ്ങൾക്കായി തിരയുക അല്ലെങ്കിൽ സമീപ തിരച്ചിൽ ഉപയോഗിക്കുക',
       'search': 'തിരയുക',
       'near_me': 'എനിക്ക് സമീപം',
       'view_all': 'എല്ലാ സ്ഥലങ്ങളും കാണുക',
@@ -605,7 +656,8 @@ class AppStrings {
       'special_features': 'പ്രത്യേക സവിശേഷതകൾ',
       'faq': 'വലിയ തോതിൽ ചോദിക്കുന്ന ചോദ്യങ്ങൾ',
       'disclaimer': 'നിരാകരണം',
-      'disclaimer_text': 'നൽകിയിരിക്കുന്ന വിവരങ്ങൾ പൊതുവായി ലഭ്യമായ സ്രോതസ്സുകളെ അടിസ്ഥാനമാക്കിയുള്ളതാണ്, അവ പൂർണ്ണമായും കൃത്യമോ കാലികമോ ആയിരിക്കില്ല. ക്ഷേത്രം തുറക്കുന്ന സമയം, ഡ്രസ് കോഡുകൾ, മറ്റ് വിശദാംശങ്ങൾ എന്നിവ അറിയിപ്പില്ലാതെ മാറിയേക്കാം. നിങ്ങളുടെ സന്ദർശനത്തിന് മുമ്പ് ദയവായി നിർണായക വിവരങ്ങൾ പരിശോധിക്കുക.',
+      'disclaimer_text':
+          'നൽകിയിരിക്കുന്ന വിവരങ്ങൾ പൊതുവായി ലഭ്യമായ സ്രോതസ്സുകളെ അടിസ്ഥാനമാക്കിയുള്ളതാണ്, അവ പൂർണ്ണമായും കൃത്യമോ കാലികമോ ആയിരിക്കില്ല. ക്ഷേത്രം തുറക്കുന്ന സമയം, ഡ്രസ് കോഡുകൾ, മറ്റ് വിശദാംശങ്ങൾ എന്നിവ അറിയിപ്പില്ലാതെ മാറിയേക്കാം. നിങ്ങളുടെ സന്ദർശനത്തിന് മുമ്പ് ദയവായി നിർണായക വിവരങ്ങൾ പരിശോധിക്കുക.',
       'location_details': 'സ്ഥാന വിശദാംശങ്ങൾ',
       'elevation': 'ഉയരം',
       'meters': 'മീറ്ററുകൾ',
@@ -661,7 +713,8 @@ class AppStrings {
       'south': 'തെക്ക്',
       'west': 'പടിഞ്ഞാറ്',
       'browse_by_region': 'പ്രദേശം അനുസരിച്ച് തിരയുക',
-      'explore_heritage': 'പ്രദേശം അനുസരിച്ച് പൈതൃക സ്ഥലങ്ങൾ അന്വേഷിക്കുക അല്ലെങ്കിൽ നിങ്ങൾക്ക് സമീപമുള്ളവ കണ്ടെത്തുക',
+      'explore_heritage':
+          'പ്രദേശം അനുസരിച്ച് പൈതൃക സ്ഥലങ്ങൾ അന്വേഷിക്കുക അല്ലെങ്കിൽ നിങ്ങൾക്ക് സമീപമുള്ളവ കണ്ടെത്തുക',
       'sites': 'സ്ഥലങ്ങൾ',
       'states': 'സംസ്ഥാനങ്ങൾ',
       'south_india': 'തെക്കേ ഇന്ത്യ',
@@ -717,17 +770,25 @@ class AppStrings {
       'festival_season': 'ഉത്സവ സീസൺ',
       'monument': 'സ്മാരകം',
       'monuments': 'സ്മാരകങ്ങൾ',
-      'scan_qr_details': 'HeritageSpot ആപ്പിൽ പൈതൃക സ്ഥല വിശദാംശങ്ങൾ കാണാൻ സ്കാൻ ചെയ്യുക',
+      'scan_qr_details':
+          'HeritageSpot ആപ്പിൽ പൈതൃക സ്ഥല വിശദാംശങ്ങൾ കാണാൻ സ്കാൻ ചെയ്യുക',
       'error_sharing_qr': 'QR കോഡ് പങ്കിടുന്നതിൽ പിശക്',
       'also_known_for': 'ഇതിനും പ്രശസ്തമാണ്',
       'see_more': 'കൂടുതൽ കാണുക',
       'favorites': 'പ്രിയപ്പെട്ടവ',
       'favorites_coming_soon': 'പ്രിയപ്പെട്ടവ ഉടൻ വരുന്നു',
-      'save_sites_for_later': 'നിങ്ങളുടെ പ്രിയപ്പെട്ട പൈതൃക സ്ഥലങ്ങൾ ഇവിടെ സംരക്ഷിക്കാനാകും.',
+      'save_sites_for_later':
+          'നിങ്ങളുടെ പ്രിയപ്പെട്ട പൈതൃക സ്ഥലങ്ങൾ ഇവിടെ സംരക്ഷിക്കാനാകും.',
       'no_favorites_yet': 'ഇതുവരെ പ്രിയപ്പെട്ടവ ഇല്ല',
-      'tap_heart_to_save': 'ഏതെങ്കിലും പൈതൃക സ്ഥലത്തിലെ ഹാർട്ട് ഐക്കണിൽ ടാപ്പ് ചെയ്ത് ഇവിടെ സംരക്ഷിക്കുക.',
+      'tap_heart_to_save':
+          'ഏതെങ്കിലും പൈതൃക സ്ഥലത്തിലെ ഹാർട്ട് ഐക്കണിൽ ടാപ്പ് ചെയ്ത് ഇവിടെ സംരക്ഷിക്കുക.',
       'saved_sites': 'സംരക്ഷിച്ച സ്ഥലങ്ങൾ',
-      'showing_nearby_sites': 'നിങ്ങളുടെ നിലവിലെ സ്ഥാനത്തിനടുത്തുള്ള പൈതൃക സ്ഥലങ്ങൾ കാണിക്കുന്നു',
+      'showing_nearby_sites':
+          'നിങ്ങളുടെ നിലവിലെ സ്ഥാനത്തിനടുത്തുള്ള പൈതൃക സ്ഥലങ്ങൾ കാണിക്കുന്നു',
+      'home': 'ഹോം',
+      'regions': 'പ്രദേശങ്ങൾ',
+      'language': 'ഭാഷ',
+      'menu': 'മെനു',
 
       // Malayalam (mal_Mlym) state translations
       'state_tamil_nadu': 'തമിഴ്‌നാട്',
@@ -762,21 +823,27 @@ class AppStrings {
       'app_name': 'HeritageSpot',
       'app_tagline': 'நமது பன்முக பாரம்பரியத்தை ஆராயுங்கள்',
       'select_language': 'உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்',
-      'choose_language_desc': 'பாரம்பரிய தளங்களின் விளக்கங்களுக்கு உங்களுக்கு விருப்பமான மொழியைத் தேர்ந்தெடுக்கவும்',
+      'choose_language_desc':
+          'பாரம்பரிய தளங்களின் விளக்கங்களுக்கு உங்களுக்கு விருப்பமான மொழியைத் தேர்ந்தெடுக்கவும்',
       'continue': 'தொடருங்கள்',
       'change_language_later': 'நீங்கள் பின்னர் அமைப்புகளில் மொழியை மாற்றலாம்',
       'loading': 'தளத்தின் தரவுகளை ஏற்றுகிறது...',
-      'error_loading': 'தளத்தின் தரவை ஏற்ற முடியவில்லை. தயவுசெய்து பயன்பாட்டை மறுதொடக்கம் செய்யுங்கள்',
+      'error_loading':
+          'தளத்தின் தரவை ஏற்ற முடியவில்லை. தயவுசெய்து பயன்பாட்டை மறுதொடக்கம் செய்யுங்கள்',
       'no_sites_found': 'தளங்கள் எதுவும் கண்டுபிடிக்கப்படவில்லை',
       'try_different_search': 'வேறு தேடல் சொல்லை முயற்சிக்கவும்',
       'no_sites_nearby': 'அருகில் தளங்கள் எதுவும் காணப்படவில்லை',
       'search_failed': 'தேடல் தோல்வியடைந்தது',
-      'location_service_disabled': 'இருப்பிட சேவை செயல்படுத்தப்படவில்லை, தயவுசெய்து இருப்பிடத்தை இயக்கவும்',
-      'location_permission_denied': 'இருப்பிட அனுமதி மறுக்கப்பட்டது, தயவுசெய்து இருப்பிடத்தை இயக்கவும்',
-      'location_permission_permanent_denied': 'இருப்பிட அனுமதி நிரந்தரமாக மறுக்கப்பட்டது, தயவுசெய்து இருப்பிடத்தை இயக்கவும்',
+      'location_service_disabled':
+          'இருப்பிட சேவை செயல்படுத்தப்படவில்லை, தயவுசெய்து இருப்பிடத்தை இயக்கவும்',
+      'location_permission_denied':
+          'இருப்பிட அனுமதி மறுக்கப்பட்டது, தயவுசெய்து இருப்பிடத்தை இயக்கவும்',
+      'location_permission_permanent_denied':
+          'இருப்பிட அனுமதி நிரந்தரமாக மறுக்கப்பட்டது, தயவுசெய்து இருப்பிடத்தை இயக்கவும்',
       'location_error': 'இருப்பிடப் பிழை',
       'try_expanding_search': 'உங்கள் தேடலை விரிவுபடுத்த முயற்சிக்கவும்',
-      'search_sites': 'தளங்களைத் தேடுங்கள் அல்லது அருகிலுள்ள தேடலைப் பயன்படுத்தவும்',
+      'search_sites':
+          'தளங்களைத் தேடுங்கள் அல்லது அருகிலுள்ள தேடலைப் பயன்படுத்தவும்',
       'search': 'தேடுங்கள்',
       'near_me': 'எனக்கு அருகில்',
       'view_all': 'அனைத்து தளங்களையும் பார்க்கவும்',
@@ -793,7 +860,8 @@ class AppStrings {
       'special_features': 'சிறப்பு அம்சங்கள்',
       'faq': 'அடிக்கடி கேட்கப்படும் கேள்விகள்',
       'disclaimer': 'மறுப்பு ',
-      'disclaimer_text': 'வழங்கப்பட்ட தகவல்கள் பொதுவில் கிடைக்கும் ஆதாரங்களை அடிப்படையாகக் கொண்டவை மற்றும் முற்றிலும் துல்லியமாகவோ அல்லது புதுப்பித்ததாகவோ இருக்காது. கோயில் திறக்கும் நேரம், ஆடைக் குறியீடுகள் மற்றும் பிற விவரங்கள் அறிவிப்பு இல்லாமல் மாறக்கூடும். உங்கள் வருகைக்கு முன் முக்கியமான தகவல்களை சரிபார்க்கவும். ',
+      'disclaimer_text':
+          'வழங்கப்பட்ட தகவல்கள் பொதுவில் கிடைக்கும் ஆதாரங்களை அடிப்படையாகக் கொண்டவை மற்றும் முற்றிலும் துல்லியமாகவோ அல்லது புதுப்பித்ததாகவோ இருக்காது. கோயில் திறக்கும் நேரம், ஆடைக் குறியீடுகள் மற்றும் பிற விவரங்கள் அறிவிப்பு இல்லாமல் மாறக்கூடும். உங்கள் வருகைக்கு முன் முக்கியமான தகவல்களை சரிபார்க்கவும். ',
       'location_details': 'இருப்பிட விவரங்கள்',
       'elevation': 'உயரம்',
       'meters': 'மீட்டர்கள்',
@@ -849,7 +917,8 @@ class AppStrings {
       'south': 'தெற்கு',
       'west': 'மேற்கு',
       'browse_by_region': 'பகுதி வாரியாக உலாவு',
-      'explore_heritage': 'பகுதி வாரியாக பாரம்பரிய தளங்களை ஆராயுங்கள் அல்லது உங்களுக்கு அருகில் உள்ளவற்றைக் கண்டறியுங்கள்',
+      'explore_heritage':
+          'பகுதி வாரியாக பாரம்பரிய தளங்களை ஆராயுங்கள் அல்லது உங்களுக்கு அருகில் உள்ளவற்றைக் கண்டறியுங்கள்',
       'sites': 'தளங்கள்',
       'states': 'மாநிலங்கள்',
       'south_india': 'தென் இந்தியா',
@@ -905,17 +974,25 @@ class AppStrings {
       'festival_season': 'திருவிழா காலம்',
       'monument': 'நினைவுச்சின்னம்',
       'monuments': 'நினைவுச்சின்னங்கள்',
-      'scan_qr_details': 'HeritageSpot செயலியில் பாரம்பரிய தள விவரங்களைக் காண ஸ்கேன் செய்யவும்',
+      'scan_qr_details':
+          'HeritageSpot செயலியில் பாரம்பரிய தள விவரங்களைக் காண ஸ்கேன் செய்யவும்',
       'error_sharing_qr': 'QR குறியீட்டைப் பகிர்வதில் பிழை',
       'also_known_for': 'இதற்காகவும் அறியப்படுகிறது',
       'see_more': 'மேலும் பார்க்க',
       'favorites': 'பிடித்தவை',
       'favorites_coming_soon': 'பிடித்தவை விரைவில் வருகின்றன',
-      'save_sites_for_later': 'உங்களுக்குப் பிடித்த பாரம்பரிய தளங்களை இங்கே சேமிக்கலாம்.',
+      'save_sites_for_later':
+          'உங்களுக்குப் பிடித்த பாரம்பரிய தளங்களை இங்கே சேமிக்கலாம்.',
       'no_favorites_yet': 'இதுவரை பிடித்தவை எதுவும் இல்லை',
-      'tap_heart_to_save': 'எந்த பாரம்பரிய தளத்திலும் இதய ஐகான் மீது தட்டி இங்கே சேமிக்கவும்.',
+      'tap_heart_to_save':
+          'எந்த பாரம்பரிய தளத்திலும் இதய ஐகான் மீது தட்டி இங்கே சேமிக்கவும்.',
       'saved_sites': 'சேமித்த தளங்கள்',
-      'showing_nearby_sites': 'உங்கள் தற்போதைய இருப்பிடத்திற்கு அருகில் உள்ள பாரம்பரிய தளங்களைக் காட்டுகிறது',
+      'showing_nearby_sites':
+          'உங்கள் தற்போதைய இருப்பிடத்திற்கு அருகில் உள்ள பாரம்பரிய தளங்களைக் காட்டுகிறது',
+      'home': 'முகப்பு',
+      'regions': 'பகுதிகள்',
+      'language': 'மொழி',
+      'menu': 'மெனு',
 
       // Tamil (tam_Taml) state translations
       'state_tamil_nadu': 'தமிழ்நாடு',
@@ -950,18 +1027,23 @@ class AppStrings {
       'app_name': 'HeritageSpot',
       'app_tagline': 'మన వైవిధ్యమైన వారసత్వాన్ని అన్వేషించండి',
       'select_language': 'మీ భాషను ఎంచుకోండి',
-      'choose_language_desc': 'వారసత్వ ప్రదేశాల వివరణల కోసం మీకు ఇష్టమైన భాషను ఎంచుకోండి',
+      'choose_language_desc':
+          'వారసత్వ ప్రదేశాల వివరణల కోసం మీకు ఇష్టమైన భాషను ఎంచుకోండి',
       'continue': 'కొనసాగించండి',
       'change_language_later': 'మీరు తరువాత సెట్టింగులలో భాషను మార్చవచ్చు',
       'loading': 'సైట్ డేటాను లోడ్ చేస్తున్నారు...',
-      'error_loading': 'సైట్ డేటాను లోడ్ చేయడంలో విఫలమైంది. దయచేసి అనువర్తనాన్ని పునఃప్రారంభించండి',
+      'error_loading':
+          'సైట్ డేటాను లోడ్ చేయడంలో విఫలమైంది. దయచేసి అనువర్తనాన్ని పునఃప్రారంభించండి',
       'no_sites_found': 'ప్రదేశాలు కనుగొనబడలేదు',
       'try_different_search': 'వేరే శోధన పదాన్ని ప్రయత్నించండి',
       'no_sites_nearby': 'సమీపంలో ప్రదేశాలు కనుగొనబడలేదు',
       'search_failed': 'శోధన విఫలమైంది',
-      'location_service_disabled': 'స్థాన సేవ ప్రారంభించబడలేదు, దయచేసి స్థానాన్ని ప్రారంభించండి',
-      'location_permission_denied': 'స్థాన అనుమతి నిరాకరించబడింది, దయచేసి స్థానాన్ని ప్రారంభించండి',
-      'location_permission_permanent_denied': 'స్థాన అనుమతి శాశ్వతంగా తిరస్కరించబడింది, దయచేసి స్థానాన్ని ప్రారంభించండి',
+      'location_service_disabled':
+          'స్థాన సేవ ప్రారంభించబడలేదు, దయచేసి స్థానాన్ని ప్రారంభించండి',
+      'location_permission_denied':
+          'స్థాన అనుమతి నిరాకరించబడింది, దయచేసి స్థానాన్ని ప్రారంభించండి',
+      'location_permission_permanent_denied':
+          'స్థాన అనుమతి శాశ్వతంగా తిరస్కరించబడింది, దయచేసి స్థానాన్ని ప్రారంభించండి',
       'location_error': 'స్థాన లోపం',
       'try_expanding_search': 'మీ శోధనను విస్తరించడానికి ప్రయత్నించండి',
       'search_sites': 'ప్రదేశాల కోసం వెతకండి లేదా సమీపంలోని శోధనను ఉపయోగించండి',
@@ -981,7 +1063,8 @@ class AppStrings {
       'special_features': 'ప్రత్యేక లక్షణాలు',
       'faq': 'తరచుగా అడిగే ప్రశ్నలు',
       'disclaimer': 'నిరాకరణ ',
-      'disclaimer_text': 'అందించిన సమాచారం బహిరంగంగా లభించే వనరులపై ఆధారపడి ఉంటుంది మరియు పూర్తిగా ఖచ్చితమైనది లేదా నవీనమైనది కాకపోవచ్చు. ప్రదేశం తెరిచే గంటలు, దుస్తుల సంకేతాలు మరియు ఇతర వివరాలు నోటీసు లేకుండా మారవచ్చు. దయచేసి మీ సందర్శనకు ముందు క్లిష్టమైన సమాచారాన్ని ధృవీకరించండి. ',
+      'disclaimer_text':
+          'అందించిన సమాచారం బహిరంగంగా లభించే వనరులపై ఆధారపడి ఉంటుంది మరియు పూర్తిగా ఖచ్చితమైనది లేదా నవీనమైనది కాకపోవచ్చు. ప్రదేశం తెరిచే గంటలు, దుస్తుల సంకేతాలు మరియు ఇతర వివరాలు నోటీసు లేకుండా మారవచ్చు. దయచేసి మీ సందర్శనకు ముందు క్లిష్టమైన సమాచారాన్ని ధృవీకరించండి. ',
       'location_details': 'స్థాన వివరాలు',
       'elevation': 'ఎత్తు',
       'meters': 'మీటర్లు',
@@ -1037,7 +1120,8 @@ class AppStrings {
       'south': 'దక్షిణం',
       'west': 'పశ్చిమం',
       'browse_by_region': 'ప్రాంతం ద్వారా బ్రౌజ్ చేయండి',
-      'explore_heritage': 'ప్రాంతం ద్వారా వారసత్వ ప్రదేశాలను అన్వేషించండి లేదా మీకు దగ్గరగా ఉన్నవాటిని కనుగొనండి',
+      'explore_heritage':
+          'ప్రాంతం ద్వారా వారసత్వ ప్రదేశాలను అన్వేషించండి లేదా మీకు దగ్గరగా ఉన్నవాటిని కనుగొనండి',
       'sites': 'ప్రదేశాలు',
       'states': 'రాష్ట్రాలు',
       'south_india': 'దక్షిణ భారతదేశం',
@@ -1093,20 +1177,31 @@ class AppStrings {
       'festival_season': 'పండుగ సీజన్',
       'monument': 'స్మారక చిహ్నం',
       'monuments': 'స్మారక చిహ్నాలు',
-      'scan_qr_details': 'HeritageSpot అప్లికేషన్‌లో వారసత్వ ప్రదేశం వివరాలను చూడటానికి స్కాన్ చేయండి',
+      'scan_qr_details':
+          'HeritageSpot అప్లికేషన్‌లో వారసత్వ ప్రదేశం వివరాలను చూడటానికి స్కాన్ చేయండి',
       'error_sharing_qr': 'QR కోడ్‌ని షేర్ చేయడంలో లోపం',
-      'asset_loading_timeout': 'లోడింగ్ చాలా సమయం తీసుకుంది. దయచేసి మీ కనెక్షన్‌ని తనిఖీ చేయండి.',
-      'storage_error': 'వారసత్వ స్థలాలను లోడ్ చేయలేకపోయింది. దయచేసి మళ్లీ ప్రయత్నించండి.',
-      'no_sites_loaded': 'వారసత్వ స్థలాలు ఏవీ కనుగొనబడలేదు. దయచేసి యాప్‌ని నవీకరించండి.',
+      'asset_loading_timeout':
+          'లోడింగ్ చాలా సమయం తీసుకుంది. దయచేసి మీ కనెక్షన్‌ని తనిఖీ చేయండి.',
+      'storage_error':
+          'వారసత్వ స్థలాలను లోడ్ చేయలేకపోయింది. దయచేసి మళ్లీ ప్రయత్నించండి.',
+      'no_sites_loaded':
+          'వారసత్వ స్థలాలు ఏవీ కనుగొనబడలేదు. దయచేసి యాప్‌ని నవీకరించండి.',
       'also_known_for': 'దీని కోసం కూడా ప్రసిద్ధి చెందింది',
       'see_more': 'మరిన్ని చూడండి',
       'favorites': 'ఇష్టమైనవి',
       'favorites_coming_soon': 'ఇష్టమైనవి త్వరలో వస్తున్నాయి',
-      'save_sites_for_later': 'మీకు ఇష్టమైన వారసత్వ ప్రదేశాలను ఇక్కడ సేవ్ చేసుకోవచ్చు.',
+      'save_sites_for_later':
+          'మీకు ఇష్టమైన వారసత్వ ప్రదేశాలను ఇక్కడ సేవ్ చేసుకోవచ్చు.',
       'no_favorites_yet': 'ఇంకా ఇష్టమైనవి లేవు',
-      'tap_heart_to_save': 'ఏదైనా వారసత్వ ప్రదేశంలో హార్ట్ ఐకాన్‌పై నొక్కి దాన్ని ఇక్కడ సేవ్ చేసుకోండి.',
+      'tap_heart_to_save':
+          'ఏదైనా వారసత్వ ప్రదేశంలో హార్ట్ ఐకాన్‌పై నొక్కి దాన్ని ఇక్కడ సేవ్ చేసుకోండి.',
       'saved_sites': 'సేవ్ చేసిన ప్రదేశాలు',
-      'showing_nearby_sites': 'మీ ప్రస్తుత స్థానానికి దగ్గరలో ఉన్న వారసత్వ ప్రదేశాలను చూపిస్తోంది',
+      'showing_nearby_sites':
+          'మీ ప్రస్తుత స్థానానికి దగ్గరలో ఉన్న వారసత్వ ప్రదేశాలను చూపిస్తోంది',
+      'home': 'హోమ్',
+      'regions': 'ప్రాంతాలు',
+      'language': 'భాష',
+      'menu': 'మెనూ',
 
       // Telugu (tel_Telu) state translations
       'state_tamil_nadu': 'తమిళనాడు',
@@ -1142,18 +1237,23 @@ class AppStrings {
       'app_name': 'HeritageSpot',
       'app_tagline': 'आमचे विविध वारसा अन्वेषण करा',
       'select_language': 'आपली भाषा निवडा',
-      'choose_language_desc': 'वारसा स्थळांच्या वर्णनांसाठी आपली पसंतीची भाषा निवडा',
+      'choose_language_desc':
+          'वारसा स्थळांच्या वर्णनांसाठी आपली पसंतीची भाषा निवडा',
       'continue': 'सुरू ठेवा',
       'change_language_later': 'तुम्ही नंतर सेटिंग्जमध्ये भाषा बदलू शकता',
       'loading': 'स्थळांचे डेटा लोड करत आहे...',
-      'error_loading': 'स्थळ डेटा लोड करण्यात अयशस्वी. कृपया अॅप रीस्टार्ट करा.',
+      'error_loading':
+          'स्थळ डेटा लोड करण्यात अयशस्वी. कृपया अॅप रीस्टार्ट करा.',
       'no_sites_found': 'कोणतेही स्थळ सापडले नाही',
       'try_different_search': 'वेगळा शोध शब्द वापरून पहा',
       'no_sites_nearby': 'जवळपास कोणतेही स्थळ आढळले नाही',
       'search_failed': 'शोध अयशस्वी',
-      'location_service_disabled': 'लोकेशन सेवा सक्षम नाही, कृपया लोकेशन सक्षम करा',
-      'location_permission_denied': 'लोकेशन परवानगी नाकारली, कृपया लोकेशन सक्षम करा',
-      'location_permission_permanent_denied': 'लोकेशन परवानगी कायमस्वरूपी नाकारली, कृपया लोकेशन सक्षम करा',
+      'location_service_disabled':
+          'लोकेशन सेवा सक्षम नाही, कृपया लोकेशन सक्षम करा',
+      'location_permission_denied':
+          'लोकेशन परवानगी नाकारली, कृपया लोकेशन सक्षम करा',
+      'location_permission_permanent_denied':
+          'लोकेशन परवानगी कायमस्वरूपी नाकारली, कृपया लोकेशन सक्षम करा',
       'location_error': 'लोकेशन त्रुटी',
       'try_expanding_search': 'आपला शोध विस्तारित करण्याचा प्रयत्न करा',
       'search_sites': 'स्थळे शोधा किंवा जवळपासचा शोध वापरा',
@@ -1173,7 +1273,8 @@ class AppStrings {
       'special_features': 'विशेष वैशिष्ट्ये',
       'faq': 'वारंवार विचारले जाणारे प्रश्न',
       'disclaimer': 'अस्वीकरण',
-      'disclaimer_text': 'प्रदान केलेली माहिती सार्वजनिकरित्या उपलब्ध स्रोतांवर आधारित आहे आणि पूर्णपणे अचूक किंवा अद्ययावत नसू शकते. स्थळाच्या उघडण्याच्या वेळा, पोशाक संहिता आणि इतर तपशील सूचना न देता बदलू शकतात. कृपया आपल्या भेटीपूर्वी महत्त्वपूर्ण माहिती सत्यापित करा.',
+      'disclaimer_text':
+          'प्रदान केलेली माहिती सार्वजनिकरित्या उपलब्ध स्रोतांवर आधारित आहे आणि पूर्णपणे अचूक किंवा अद्ययावत नसू शकते. स्थळाच्या उघडण्याच्या वेळा, पोशाक संहिता आणि इतर तपशील सूचना न देता बदलू शकतात. कृपया आपल्या भेटीपूर्वी महत्त्वपूर्ण माहिती सत्यापित करा.',
       'location_details': 'स्थान तपशील',
       'elevation': 'उंची',
       'meters': 'मीटर',
@@ -1229,7 +1330,8 @@ class AppStrings {
       'south': 'दक्षिण',
       'west': 'पश्चिम',
       'browse_by_region': 'प्रदेशानुसार ब्राउझ करा',
-      'explore_heritage': 'प्रदेशानुसार वारसा स्थळे एक्सप्लोर करा किंवा तुमच्या जवळील शोधा',
+      'explore_heritage':
+          'प्रदेशानुसार वारसा स्थळे एक्सप्लोर करा किंवा तुमच्या जवळील शोधा',
       'sites': 'स्थळे',
       'states': 'राज्ये',
       'south_india': 'दक्षिण भारत',
@@ -1285,20 +1387,31 @@ class AppStrings {
       'festival_season': 'उत्सव हंगाम',
       'monument': 'स्मारक',
       'monuments': 'स्मारके',
-      'scan_qr_details': 'HeritageSpot अॅपमध्ये वारसा स्थळ तपशील पाहण्यासाठी स्कॅन करा',
+      'scan_qr_details':
+          'HeritageSpot अॅपमध्ये वारसा स्थळ तपशील पाहण्यासाठी स्कॅन करा',
       'error_sharing_qr': 'QR कोड शेअर करताना त्रुटी',
-      'asset_loading_timeout': 'लोड होण्यास खूप वेळ लागला. कृपया आपले कनेक्शन तपासा.',
-      'storage_error': 'वारसा स्थळे लोड करू शकलो नाही. कृपया पुन्हा प्रयत्न करा.',
-      'no_sites_loaded': 'कोणतीही वारसा स्थळे आढळली नाहीत. कृपया अॅप अपडेट करा.',
+      'asset_loading_timeout':
+          'लोड होण्यास खूप वेळ लागला. कृपया आपले कनेक्शन तपासा.',
+      'storage_error':
+          'वारसा स्थळे लोड करू शकलो नाही. कृपया पुन्हा प्रयत्न करा.',
+      'no_sites_loaded':
+          'कोणतीही वारसा स्थळे आढळली नाहीत. कृपया अॅप अपडेट करा.',
       'also_known_for': 'याकरिताही प्रसिद्ध आहे',
       'see_more': 'अधिक पहा',
       'favorites': 'आवडते',
       'favorites_coming_soon': 'आवडते लवकरच येत आहेत',
-      'save_sites_for_later': 'तुम्ही तुमच्या आवडत्या वारसा स्थळांना येथे जतन करू शकाल.',
+      'save_sites_for_later':
+          'तुम्ही तुमच्या आवडत्या वारसा स्थळांना येथे जतन करू शकाल.',
       'no_favorites_yet': 'अद्याप कोणतेही आवडते नाहीत',
-      'tap_heart_to_save': 'कोणत्याही वारसा स्थळावरील हृदय आयकॉनवर टॅप करून ते येथे जतन करा.',
+      'tap_heart_to_save':
+          'कोणत्याही वारसा स्थळावरील हृदय आयकॉनवर टॅप करून ते येथे जतन करा.',
       'saved_sites': 'जतन केलेली स्थळे',
-      'showing_nearby_sites': 'तुमच्या वर्तमान स्थानाजवळील वारसा स्थळे दाखवत आहे',
+      'showing_nearby_sites':
+          'तुमच्या वर्तमान स्थानाजवळील वारसा स्थळे दाखवत आहे',
+      'home': 'होम',
+      'regions': 'प्रदेश',
+      'language': 'भाषा',
+      'menu': 'मेनू',
 
       // Marathi (mar_Deva) state translations
       'state_tamil_nadu': 'तामिळनाडू',
@@ -1335,21 +1448,27 @@ class AppStrings {
       'app_name': 'HeritageSpot',
       'app_tagline': 'আমাদের ঐতিহ্যবাহী সম্পদ অন্বেষণ করুন',
       'select_language': 'আপনার ভাষা নির্বাচন করুন',
-      'choose_language_desc': 'ঐতিহ্যবাহী স্থানগুলির বিবরণের জন্য আপনার পছন্দের ভাষা বেছে নিন',
+      'choose_language_desc':
+          'ঐতিহ্যবাহী স্থানগুলির বিবরণের জন্য আপনার পছন্দের ভাষা বেছে নিন',
       'continue': 'চালিয়ে যান',
       'change_language_later': 'আপনি পরে সেটিংসে ভাষা পরিবর্তন করতে পারেন',
       'loading': 'স্থানের তথ্য লোড করা হচ্ছে...',
-      'error_loading': 'স্থানের তথ্য লোড করতে ব্যর্থ। অনুগ্রহ করে অ্যাপ্লিকেশন পুনরায় চালু করুন',
+      'error_loading':
+          'স্থানের তথ্য লোড করতে ব্যর্থ। অনুগ্রহ করে অ্যাপ্লিকেশন পুনরায় চালু করুন',
       'no_sites_found': 'কোন স্থান পাওয়া যায়নি',
       'try_different_search': 'অন্য অনুসন্ধান শব্দ ব্যবহার করুন',
       'no_sites_nearby': 'কাছাকাছি কোন স্থান পাওয়া যায়নি',
       'search_failed': 'অনুসন্ধান ব্যর্থ হয়েছে',
-      'location_service_disabled': 'অবস্থান সেবা সক্রিয় করা হয়নি, অনুগ্রহ করে অবস্থান সক্রিয় করুন',
-      'location_permission_denied': 'অবস্থান অনুমতি অস্বীকার করা হয়েছে, অনুগ্রহ করে অবস্থান সক্রিয় করুন',
-      'location_permission_permanent_denied': 'অবস্থান অনুমতি স্থায়ীভাবে অস্বীকার করা হয়েছে, অনুগ্রহ করে অবস্থান সক্রিয় করুন',
+      'location_service_disabled':
+          'অবস্থান সেবা সক্রিয় করা হয়নি, অনুগ্রহ করে অবস্থান সক্রিয় করুন',
+      'location_permission_denied':
+          'অবস্থান অনুমতি অস্বীকার করা হয়েছে, অনুগ্রহ করে অবস্থান সক্রিয় করুন',
+      'location_permission_permanent_denied':
+          'অবস্থান অনুমতি স্থায়ীভাবে অস্বীকার করা হয়েছে, অনুগ্রহ করে অবস্থান সক্রিয় করুন',
       'location_error': 'অবস্থান ত্রুটি',
       'try_expanding_search': 'আপনার অনুসন্ধান প্রসারিত করতে চেষ্টা করুন',
-      'search_sites': 'স্থানগুলি অনুসন্ধান করুন বা কাছাকাছি অনুসন্ধান ব্যবহার করুন',
+      'search_sites':
+          'স্থানগুলি অনুসন্ধান করুন বা কাছাকাছি অনুসন্ধান ব্যবহার করুন',
       'search': 'অনুসন্ধান',
       'near_me': 'আমার কাছে',
       'view_all': 'সব স্থান দেখুন',
@@ -1366,7 +1485,8 @@ class AppStrings {
       'special_features': 'বিশেষ বৈশিষ্ট্য',
       'faq': 'সচরাচর জিজ্ঞাসিত প্রশ্নাবলী',
       'disclaimer': 'দায়মুক্তি',
-      'disclaimer_text': 'প্রদত্ত তথ্য সর্বজনীনভাবে উপলব্ধ উৎস ভিত্তিক এবং সম্পূর্ণরূপে সঠিক বা আপডেট নাও হতে পারে। মন্দির খোলার সময়, পোশাক বিধি এবং অন্যান্য বিবরণ বিনা নোটিশে পরিবর্তন হতে পারে। আপনার ভ্রমণের আগে গুরুত্বপূর্ণ তথ্য যাচাই করুন।',
+      'disclaimer_text':
+          'প্রদত্ত তথ্য সর্বজনীনভাবে উপলব্ধ উৎস ভিত্তিক এবং সম্পূর্ণরূপে সঠিক বা আপডেট নাও হতে পারে। মন্দির খোলার সময়, পোশাক বিধি এবং অন্যান্য বিবরণ বিনা নোটিশে পরিবর্তন হতে পারে। আপনার ভ্রমণের আগে গুরুত্বপূর্ণ তথ্য যাচাই করুন।',
       'location_details': 'অবস্থান বিশদ',
       'elevation': 'উচ্চতা',
       'meters': 'মিটার',
@@ -1422,7 +1542,8 @@ class AppStrings {
       'south': 'দক্ষিণ',
       'west': 'পশ্চিম',
       'browse_by_region': 'অঞ্চল অনুসারে ব্রাউজ করুন',
-      'explore_heritage': 'অঞ্চল অনুসারে ঐতিহ্যবাহী স্থানগুলি অন্বেষণ করুন বা আপনার কাছাকাছি খুঁজুন',
+      'explore_heritage':
+          'অঞ্চল অনুসারে ঐতিহ্যবাহী স্থানগুলি অন্বেষণ করুন বা আপনার কাছাকাছি খুঁজুন',
       'sites': 'স্থান',
       'states': 'রাজ্য',
       'south_india': 'দক্ষিণ ভারত',
@@ -1478,20 +1599,31 @@ class AppStrings {
       'festival_season': 'উৎসব মৌসুম',
       'monument': 'স্মৃতিসৌধ',
       'monuments': 'স্মৃতিসৌধসমূহ',
-      'scan_qr_details': 'HeritageSpot অ্যাপে ঐতিহ্যবাহী স্থানের বিবরণ দেখতে স্ক্যান করুন',
+      'scan_qr_details':
+          'HeritageSpot অ্যাপে ঐতিহ্যবাহী স্থানের বিবরণ দেখতে স্ক্যান করুন',
       'error_sharing_qr': 'QR কোড শেয়ার করতে সমস্যা',
-      'asset_loading_timeout': 'লোড করতে অনেক সময় লেগেছে। অনুগ্রহ করে আপনার সংযোগ পরীক্ষা করুন।',
-      'storage_error': 'ঐতিহ্যবাহী স্থান লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
-      'no_sites_loaded': 'কোনো ঐতিহ্যবাহী স্থান পাওয়া যায়নি। অনুগ্রহ করে অ্যাপ আপডেট করুন।',
+      'asset_loading_timeout':
+          'লোড করতে অনেক সময় লেগেছে। অনুগ্রহ করে আপনার সংযোগ পরীক্ষা করুন।',
+      'storage_error':
+          'ঐতিহ্যবাহী স্থান লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
+      'no_sites_loaded':
+          'কোনো ঐতিহ্যবাহী স্থান পাওয়া যায়নি। অনুগ্রহ করে অ্যাপ আপডেট করুন।',
       'also_known_for': 'এর জন্যও পরিচিত',
       'see_more': 'আরও দেখুন',
       'favorites': 'পছন্দসই',
       'favorites_coming_soon': 'পছন্দসই শীঘ্রই আসছে',
-      'save_sites_for_later': 'আপনি এখানে আপনার প্রিয় ঐতিহ্যবাহী স্থানগুলি সংরক্ষণ করতে পারবেন।',
+      'save_sites_for_later':
+          'আপনি এখানে আপনার প্রিয় ঐতিহ্যবাহী স্থানগুলি সংরক্ষণ করতে পারবেন।',
       'no_favorites_yet': 'এখনও কোনও পছন্দসই নেই',
-      'tap_heart_to_save': 'যেকোনো ঐতিহ্যবাহী স্থানে হার্ট আইকনে ট্যাপ করে এখানে সংরক্ষণ করুন।',
+      'tap_heart_to_save':
+          'যেকোনো ঐতিহ্যবাহী স্থানে হার্ট আইকনে ট্যাপ করে এখানে সংরক্ষণ করুন।',
       'saved_sites': 'সংরক্ষিত স্থান',
-      'showing_nearby_sites': 'আপনার বর্তমান অবস্থানের কাছাকাছি ঐতিহ্যবাহী স্থান দেখাচ্ছে',
+      'showing_nearby_sites':
+          'আপনার বর্তমান অবস্থানের কাছাকাছি ঐতিহ্যবাহী স্থান দেখাচ্ছে',
+      'home': 'হোম',
+      'regions': 'অঞ্চল',
+      'language': 'ভাষা',
+      'menu': 'মেনু',
 
       // Bengali (ben_Beng) state translations
       'state_tamil_nadu': 'তামিলনাড়ু',
@@ -1528,18 +1660,23 @@ class AppStrings {
       'app_name': 'HeritageSpot',
       'app_tagline': 'આપણા દિવ્ય વારસાની શોધ કરો',
       'select_language': 'તમારી ભાષા પસંદ કરો',
-      'choose_language_desc': 'વારસાના સ્થળોની વિગતો માટે તમારી પસંદની ભાષા પસંદ કરો',
+      'choose_language_desc':
+          'વારસાના સ્થળોની વિગતો માટે તમારી પસંદની ભાષા પસંદ કરો',
       'continue': 'ચાલુ રાખો',
       'change_language_later': 'તમે પછીથી સેટિંગ્સમાં ભાષા બદલી શકો છો',
       'loading': 'સ્થળનો ડેટા લોડ થઈ રહ્યો છે...',
-      'error_loading': 'સ્થળનો ડેટા લોડ કરવામાં નિષ્ફળ. કૃપા કરીને એપ્લિકેશન ફરીથી શરૂ કરો',
+      'error_loading':
+          'સ્થળનો ડેટા લોડ કરવામાં નિષ્ફળ. કૃપા કરીને એપ્લિકેશન ફરીથી શરૂ કરો',
       'no_sites_found': 'કોઈ સ્થળો મળ્યા નથી',
       'try_different_search': 'અલગ શોધ શબ્દ પ્રયાસ કરો',
       'no_sites_nearby': 'નજીકમાં કોઈ સ્થળો મળ્યા નથી',
       'search_failed': 'શોધ નિષ્ફળ',
-      'location_service_disabled': 'સ્થાન સેવા સક્ષમ નથી, કૃપા કરીને સ્થાન સક્ષમ કરો',
-      'location_permission_denied': 'સ્થાન પરવાનગી નકારી, કૃપા કરીને સ્થાન સક્ષમ કરો',
-      'location_permission_permanent_denied': 'સ્થાન પરવાનગી કાયમી રીતે નકારી, કૃપા કરીને સ્થાન સક્ષમ કરો',
+      'location_service_disabled':
+          'સ્થાન સેવા સક્ષમ નથી, કૃપા કરીને સ્થાન સક્ષમ કરો',
+      'location_permission_denied':
+          'સ્થાન પરવાનગી નકારી, કૃપા કરીને સ્થાન સક્ષમ કરો',
+      'location_permission_permanent_denied':
+          'સ્થાન પરવાનગી કાયમી રીતે નકારી, કૃપા કરીને સ્થાન સક્ષમ કરો',
       'location_error': 'સ્થાન ભૂલ',
       'try_expanding_search': 'તમારી શોધને વિસ્તૃત કરવાનો પ્રયાસ કરો',
       'search_sites': 'સ્થળો શોધો અથવા નજીકની શોધનો ઉપયોગ કરો',
@@ -1559,7 +1696,8 @@ class AppStrings {
       'special_features': 'વિશેષ લક્ષણો',
       'faq': 'વારંવાર પૂછાતા પ્રશ્નો',
       'disclaimer': 'અસ્વીકરણ',
-      'disclaimer_text': 'આપેલી માહિતી જાહેરમાં ઉપલબ્ધ સ્ત્રોતો પર આધારિત છે અને સંપૂર્ણપણે સચોટ અથવા અપ-ટુ-ડેટ ન હોઈ શકે. મંદિર ખુલવાના કલાકો, પોશાક સંહિતા અને અન્ય વિગતો નોટિસ વગર બદલાઈ શકે છે. કૃપા કરીને તમારી મુલાકાત પહેલાં મહત્વપૂર્ણ માહિતીની ખાતરી કરો.',
+      'disclaimer_text':
+          'આપેલી માહિતી જાહેરમાં ઉપલબ્ધ સ્ત્રોતો પર આધારિત છે અને સંપૂર્ણપણે સચોટ અથવા અપ-ટુ-ડેટ ન હોઈ શકે. મંદિર ખુલવાના કલાકો, પોશાક સંહિતા અને અન્ય વિગતો નોટિસ વગર બદલાઈ શકે છે. કૃપા કરીને તમારી મુલાકાત પહેલાં મહત્વપૂર્ણ માહિતીની ખાતરી કરો.',
       'location_details': 'સ્થાન વિગતો',
       'elevation': 'ઊંચાઈ',
       'meters': 'મીટર',
@@ -1615,7 +1753,8 @@ class AppStrings {
       'south': 'દક્ષિણ',
       'west': 'પશ્ચિમ',
       'browse_by_region': 'પ્રદેશ અનુસાર બ્રાઉઝ કરો',
-      'explore_heritage': 'પ્રદેશ અનુસાર વારસા સ્થળો શોધો અથવા તમારી નજીકના શોધો',
+      'explore_heritage':
+          'પ્રદેશ અનુસાર વારસા સ્થળો શોધો અથવા તમારી નજીકના શોધો',
       'sites': 'સ્થળો',
       'states': 'રાજ્યો',
       'south_india': 'દક્ષિણ ભારત',
@@ -1671,20 +1810,30 @@ class AppStrings {
       'festival_season': 'ઉત્સવ ઋતુ',
       'monument': 'સ્મારક',
       'monuments': 'સ્મારકો',
-      'scan_qr_details': 'HeritageSpot એપ્લિકેશનમાં વારસાગત સ્થળની વિગતો જોવા માટે સ્કેન કરો',
+      'scan_qr_details':
+          'HeritageSpot એપ્લિકેશનમાં વારસાગત સ્થળની વિગતો જોવા માટે સ્કેન કરો',
       'error_sharing_qr': 'QR કોડ શેર કરવામાં ભૂલ',
-      'asset_loading_timeout': 'લોડ થવામાં ખૂબ લાંબો સમય લાગ્યો. કૃપા કરીને તમારું કનેક્શન તપાસો.',
-      'storage_error': 'વારસાગત સ્થળો લોડ કરી શકાયા નહીં. કૃપા કરીને ફરી પ્રયાસ કરો.',
-      'no_sites_loaded': 'કોઈ વારસાગત સ્થળો મળ્યા નથી. કૃપા કરીને એપ અપડેટ કરો.',
+      'asset_loading_timeout':
+          'લોડ થવામાં ખૂબ લાંબો સમય લાગ્યો. કૃપા કરીને તમારું કનેક્શન તપાસો.',
+      'storage_error':
+          'વારસાગત સ્થળો લોડ કરી શકાયા નહીં. કૃપા કરીને ફરી પ્રયાસ કરો.',
+      'no_sites_loaded':
+          'કોઈ વારસાગત સ્થળો મળ્યા નથી. કૃપા કરીને એપ અપડેટ કરો.',
       'also_known_for': 'આ માટે પણ જાણીતું છે',
       'see_more': 'વધુ જુઓ',
       'favorites': 'મનપસંદ',
       'favorites_coming_soon': 'મનપસંદ ટૂંક સમયમાં આવી રહ્યા છે',
       'save_sites_for_later': 'તમે અહીં તમારી મનપસંદ વારસાગત સ્થળો સાચવી શકશો.',
       'no_favorites_yet': 'હજુ સુધી કોઈ મનપસંદ નથી',
-      'tap_heart_to_save': 'કોઈપણ વારસાગત સ્થળ પર હૃદયના આઇકોન પર ટેપ કરીને તેને અહીં સાચવો.',
+      'tap_heart_to_save':
+          'કોઈપણ વારસાગત સ્થળ પર હૃદયના આઇકોન પર ટેપ કરીને તેને અહીં સાચવો.',
       'saved_sites': 'સાચવેલા સ્થળો',
-      'showing_nearby_sites': 'તમારા વર્તમાન સ્થાનની નજીકના વારસાગત સ્થળો બતાવી રહ્યું છે',
+      'showing_nearby_sites':
+          'તમારા વર્તમાન સ્થાનની નજીકના વારસાગત સ્થળો બતાવી રહ્યું છે',
+      'home': 'હોમ',
+      'regions': 'પ્રદેશો',
+      'language': 'ભાષા',
+      'menu': 'મેનુ',
 
       // Gujarati (guj_Gujr) state translations
       'state_tamil_nadu': 'તમિલનાડુ',
@@ -1720,18 +1869,23 @@ class AppStrings {
       'app_name': 'HeritageSpot',
       'app_tagline': 'ہماری متنوع ورثے کی کھوج کریں',
       'select_language': 'اپنی زبان منتخب کریں',
-      'choose_language_desc': 'ورثے کی جگہوں کے انتخاب کے لیے اپنی پسندیدہ زبان منتخب کریں',
+      'choose_language_desc':
+          'ورثے کی جگہوں کے انتخاب کے لیے اپنی پسندیدہ زبان منتخب کریں',
       'continue': 'جاری رکھیں',
       'change_language_later': 'آپ بعد میں ترتیبات میں زبان تبدیل کر سکتے ہیں',
       'loading': 'مقام کا ڈیٹا لوڈ ہو رہا ہے...',
-      'error_loading': 'مقام کا ڈیٹا لوڈ کرنے میں ناکام. برائے مہربانی ایپلیکیشن کو دوبارہ شروع کریں',
+      'error_loading':
+          'مقام کا ڈیٹا لوڈ کرنے میں ناکام. برائے مہربانی ایپلیکیشن کو دوبارہ شروع کریں',
       'no_sites_found': 'کوئی مقام نہیں ملے',
       'try_different_search': 'مختلف تلاش کا لفظ آزمائیں',
       'no_sites_nearby': 'آس پاس کوئی مقام نہیں ملے',
       'search_failed': 'تلاش ناکام ہوئی',
-      'location_service_disabled': 'مقام کی سروس غیر فعال ہے، برائے مہربانی مقام کو فعال کریں',
-      'location_permission_denied': 'مقام کی اجازت منظور نہیں، برائے مہربانی مقام کو فعال کریں',
-      'location_permission_permanent_denied': 'مقام کی اجازت مستقل طور پر منظور نہیں، برائے مہربانی مقام کو فعال کریں',
+      'location_service_disabled':
+          'مقام کی سروس غیر فعال ہے، برائے مہربانی مقام کو فعال کریں',
+      'location_permission_denied':
+          'مقام کی اجازت منظور نہیں، برائے مہربانی مقام کو فعال کریں',
+      'location_permission_permanent_denied':
+          'مقام کی اجازت مستقل طور پر منظور نہیں، برائے مہربانی مقام کو فعال کریں',
       'location_error': 'مقام میں خرابی',
       'try_expanding_search': 'اپنی تلاش کو وسیع کرنے کی کوشش کریں',
       'search_sites': 'مقامات کی تلاش کریں یا قریبی تلاش استعمال کریں',
@@ -1751,7 +1905,8 @@ class AppStrings {
       'special_features': 'خاص خصوصیات',
       'faq': 'اکثر پوچھے جانے والے سوالات',
       'disclaimer': 'اعلان دستبرداری',
-      'disclaimer_text': 'فراہم کردہ معلومات عوامی طور پر دستیاب ذرائع پر مبنی ہیں اور مکمل طور پر درست یا تازہ ترین نہیں ہو سکتی ہیں۔ مقامات کے کھلنے کے اوقات، لباس کے ضوابط، اور دیگر تفصیلات بغیر کسی نوٹس کے تبدیل ہو سکتی ہیں۔ اپنے دورے سے پہلے اہم معلومات کی تصدیق کریں۔',
+      'disclaimer_text':
+          'فراہم کردہ معلومات عوامی طور پر دستیاب ذرائع پر مبنی ہیں اور مکمل طور پر درست یا تازہ ترین نہیں ہو سکتی ہیں۔ مقامات کے کھلنے کے اوقات، لباس کے ضوابط، اور دیگر تفصیلات بغیر کسی نوٹس کے تبدیل ہو سکتی ہیں۔ اپنے دورے سے پہلے اہم معلومات کی تصدیق کریں۔',
       'location_details': 'مقام کی تفصیلات',
       'elevation': 'اونچائی',
       'meters': 'میٹر',
@@ -1807,7 +1962,8 @@ class AppStrings {
       'south': 'جنوب',
       'west': 'مغرب',
       'browse_by_region': 'علاقے کے حساب سے براؤز کریں',
-      'explore_heritage': 'علاقے کے حساب سے ورثے کے مقامات کی کھوج کریں یا اپنے قریب کے مقامات دریافت کریں',
+      'explore_heritage':
+          'علاقے کے حساب سے ورثے کے مقامات کی کھوج کریں یا اپنے قریب کے مقامات دریافت کریں',
       'sites': 'مقامات',
       'states': 'ریاستیں',
       'south_india': 'جنوبی بھارت',
@@ -1863,20 +2019,31 @@ class AppStrings {
       'festival_season': 'تہوار کا موسم',
       'monument': 'یادگار',
       'monuments': 'یادگاریں',
-      'scan_qr_details': 'HeritageSpot ایپ میں ورثے کی جگہ کی تفصیلات دیکھنے کے لیے اسکین کریں',
+      'scan_qr_details':
+          'HeritageSpot ایپ میں ورثے کی جگہ کی تفصیلات دیکھنے کے لیے اسکین کریں',
       'error_sharing_qr': 'QR کوڈ شیئر کرنے میں خرابی',
-      'asset_loading_timeout': 'لوڈنگ میں بہت زیادہ وقت لگا۔ براہ کرم اپنا کنکشن چیک کریں۔',
-      'storage_error': 'ورثے کے مقامات لوڈ نہیں کر سکے۔ براہ کرم دوبارہ کوشش کریں۔',
-      'no_sites_loaded': 'کوئی ورثے کا مقام نہیں ملا۔ براہ کرم ایپ کو اپڈیٹ کریں۔',
+      'asset_loading_timeout':
+          'لوڈنگ میں بہت زیادہ وقت لگا۔ براہ کرم اپنا کنکشن چیک کریں۔',
+      'storage_error':
+          'ورثے کے مقامات لوڈ نہیں کر سکے۔ براہ کرم دوبارہ کوشش کریں۔',
+      'no_sites_loaded':
+          'کوئی ورثے کا مقام نہیں ملا۔ براہ کرم ایپ کو اپڈیٹ کریں۔',
       'also_known_for': 'اس کے لیے بھی مشہور ہے',
       'see_more': 'مزید دیکھیں',
       'favorites': 'پسندیدہ',
       'favorites_coming_soon': 'پسندیدہ جلد آ رہے ہیں',
-      'save_sites_for_later': 'آپ اپنی پسندیدہ ثقافتی مقامات یہاں محفوظ کر سکیں گے۔',
+      'save_sites_for_later':
+          'آپ اپنی پسندیدہ ثقافتی مقامات یہاں محفوظ کر سکیں گے۔',
       'no_favorites_yet': 'ابھی تک کوئی پسندیدہ نہیں',
-      'tap_heart_to_save': 'کسی بھی ثقافتی مقام پر دل کے آئیکن پر ٹیپ کر کے اسے یہاں محفوظ کریں۔',
+      'tap_heart_to_save':
+          'کسی بھی ثقافتی مقام پر دل کے آئیکن پر ٹیپ کر کے اسے یہاں محفوظ کریں۔',
       'saved_sites': 'محفوظ کردہ مقامات',
-      'showing_nearby_sites': 'آپ کے موجودہ مقام کے قریب ثقافتی مقامات دکھا رہا ہے',
+      'showing_nearby_sites':
+          'آپ کے موجودہ مقام کے قریب ثقافتی مقامات دکھا رہا ہے',
+      'home': 'ہوم',
+      'regions': 'علاقے',
+      'language': 'زبان',
+      'menu': 'مینو',
 
       // Urdu state translations
       'state_tamil_nadu': 'تامل ناڈو',
@@ -1906,7 +2073,7 @@ class AppStrings {
       'state_chhattisgarh': 'چھتیس گڑھ',
       'state_meghalaya': 'میگھالیہ',
       'state_nagaland': 'ناگالینڈ',
-    }
+    },
   };
 
   static String get(String key, String languageCode) {

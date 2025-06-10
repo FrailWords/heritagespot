@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide KeyEvent;
+import 'package:heritage_spot/widgets/heritage_detail_sections/section_card.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/heritage_site.dart';
@@ -23,66 +24,104 @@ class HistorySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+      padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Origin section
-          Text(
-            site.history.origin,
-            style: HeritageTheme.bodyLarge.copyWith(
-              height: 1.5,
-              color: HeritageTheme.neutral2,
-            ),
-          ),
-
+          _buildFormattedParagraphs(context, site.history.origin),
           const SizedBox(height: 24),
 
-          // Key events header
-          Row(
-            children: [
-              Icon(Icons.timeline, color: HeritageTheme.info),
-              const SizedBox(width: 8),
-              Text(
-                _getLocalizedString(context, 'key_events'),
-                style: HeritageTheme.headingSmall.copyWith(
-                  color: HeritageTheme.info,
-                ),
+          // Key events as a SectionCard (based on screenshot showing timeline)
+          if (site.history.keyEvents.isNotEmpty)
+            SectionCard(
+              title: _getLocalizedString(context, 'key_events'),
+              icon: Icons.timeline_outlined,
+              child: Column(
+                children:
+                    site.history.keyEvents
+                        .map((event) => _buildEventItem(context, event))
+                        .toList(),
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
+            ),
 
-          // Key events list
-          ...site.history.keyEvents.map(
-            (event) => _buildEventCard(context, event),
-          ),
+          const SizedBox(height: 16),
 
-          const SizedBox(height: 24),
-
-          // Mythology/Legends section
+          // Mythology/Legends section (based on screenshot)
           if (site.history.mythology.isNotEmpty)
-            _buildMythologySection(context),
+            SectionCard(
+              title: _getLocalizedString(
+                context,
+                site.isTemple ? 'mythology' : 'legends_and_stories',
+              ),
+              icon: Icons.auto_stories_outlined,
+              child: Column(
+                children:
+                    site.history.mythology
+                        .map((myth) => _buildMythologyItem(context, myth))
+                        .toList(),
+              ),
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildEventCard(BuildContext context, HistoricalKeyEvent event) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+  Widget _buildFormattedParagraphs(BuildContext context, String answer) {
+    List<String> paragraphs = [];
+
+    if (answer.contains('  ') || answer.contains('..')) {
+      paragraphs = answer.split(RegExp(r'(\s{2,}|\.\.)'));
+    } else {
+      List<String> sentences = answer.split(RegExp(r'(?<=[.!?])\s+'));
+
+      for (int i = 0; i < sentences.length; i += 3) {
+        int end = i + 3;
+        if (end > sentences.length) end = sentences.length;
+        paragraphs.add(sentences.sublist(i, end).join(' '));
+      }
+    }
+
+    paragraphs = paragraphs.where((p) => p.trim().isNotEmpty).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children:
+          paragraphs
+              .map(
+                (paragraph) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    paragraph.trim(),
+                    style: HeritageTheme.bodyLarge.copyWith(
+                      height: 1.5,
+                      color: HeritageTheme.neutral2,
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
+    );
+  }
+
+  Widget _buildEventItem(BuildContext context, HistoricalKeyEvent event) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Event icon
           Container(
-            width: 40,
-            height: 40,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              border: Border.all(color: HeritageTheme.info, width: 2),
+              border: Border.all(color: HeritageTheme.primaryLight, width: 2),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.history, color: HeritageTheme.info, size: 20),
+            child: Icon(
+              Icons.history_outlined,
+              color: HeritageTheme.info,
+              size: 18,
+            ),
           ),
           const SizedBox(width: 12),
 
@@ -94,7 +133,7 @@ class HistorySection extends StatelessWidget {
                 Text(
                   event.event,
                   style: HeritageTheme.labelMedium.copyWith(
-                    color: HeritageTheme.info,
+                    color: HeritageTheme.primaryLight,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -121,61 +160,32 @@ class HistorySection extends StatelessWidget {
     );
   }
 
-  Widget _buildMythologySection(BuildContext context) {
-    // Use appropriate title based on site type
-    final mythologyTitle = site.isTemple ? 'mythology' : 'legends_and_stories';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.auto_stories, color: HeritageTheme.info),
-            const SizedBox(width: 8),
-            Text(
-              _getLocalizedString(context, mythologyTitle),
-              style: HeritageTheme.headingSmall.copyWith(
-                color: HeritageTheme.info,
+  Widget _buildMythologyItem(BuildContext context, String myth) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Icon(
+              Icons.auto_stories_outlined,
+              size: 18,
+              color: HeritageTheme.info,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              myth,
+              style: HeritageTheme.bodyMedium.copyWith(
+                color: HeritageTheme.neutral2,
+                height: 1.5,
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 12),
-
-        Column(
-          children:
-              site.history.mythology
-                  .map(
-                    (myth) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Icon(
-                              Icons.auto_stories,
-                              size: 18,
-                              color: HeritageTheme.info,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              myth,
-                              style: HeritageTheme.bodyMedium.copyWith(
-                                color: HeritageTheme.neutral2,
-                                height: 1.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                  .toList(),
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }
