@@ -1,16 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
+import '../mixins/language_change_handler_mixin.dart';
 import '../models/heritage_site.dart';
-import '../providers/language_provider.dart';
 import '../services/deep_link_manager.dart';
 import '../services/heritage_site_service.dart';
 import '../services/qr_code_generator.dart';
 import '../theme/heritage_theme.dart';
 import '../utils/map_launcher.dart';
-import '../utils/strings.dart';
 import '../widgets/cached_image_widget.dart';
 import '../widgets/heritage_detail_sections/architecture_section.dart';
 import '../widgets/heritage_detail_sections/deities_section.dart';
@@ -165,17 +163,14 @@ class HeritageSiteDetailScreen extends StatefulWidget {
       _HeritageSiteDetailScreenState();
 }
 
-class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
+class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen>
+    with LanguageChangeHandlerMixin {
   final ScrollController _scrollController = ScrollController();
   final double _imageHeight = 250.0;
   bool _showTitle = false;
   bool _isLoading = false;
   HeritageSite? _currentSite;
   final _heritageSiteService = HeritageSiteService();
-
-  // Safe provider handling
-  LanguageProvider? _languageProvider;
-  bool _isProviderInitialized = false;
 
   // Cached strings for performance
   late Map<String, String> _cachedStrings;
@@ -198,13 +193,30 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Safe way to access provider
-    if (!_isProviderInitialized) {
-      _languageProvider = Provider.of<LanguageProvider>(context, listen: false);
-      _languageProvider?.addLanguageChangeListener(_onLanguageChanged);
-      _isProviderInitialized = true;
-      _cacheLocalizedStrings();
-    }
+
+    // Initialize the language handler
+    initializeLanguageHandler();
+
+    // Cache localized strings
+    _cacheLocalizedStrings();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    _scrollThrottleTimer?.cancel();
+
+    // Clean up language handler
+    disposeLanguageHandler();
+
+    super.dispose();
+  }
+
+  @override
+  void onLanguageChanged(String newLanguageCode) {
+    _cacheLocalizedStrings(); // Recache strings
+    _loadSiteInLanguage(newLanguageCode);
   }
 
   void _cacheLocalizedStrings() {
@@ -234,7 +246,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
 
     _cachedStrings = {};
     for (String key in keys) {
-      _cachedStrings[key] = _getLocalizedString(key);
+      _cachedStrings[key] = getLocalizedString(key);
     }
   }
 
@@ -259,20 +271,6 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
     }
   }
 
-  @override
-  void dispose() {
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
-    _scrollThrottleTimer?.cancel();
-
-    // Safe cleanup
-    if (_isProviderInitialized && _languageProvider != null) {
-      _languageProvider!.removeLanguageChangeListener(_onLanguageChanged);
-    }
-
-    super.dispose();
-  }
-
   void _onScroll() {
     // Throttle scroll events for performance
     _scrollThrottleTimer?.cancel();
@@ -286,21 +284,6 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
         setState(() => _showTitle = shouldShowTitle);
       }
     });
-  }
-
-  String _getLocalizedString(String key) {
-    final languageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
-    return AppStrings.get(key, languageCode);
-  }
-
-  void _onLanguageChanged() {
-    if (_languageProvider != null && mounted) {
-      final currentLangCode = _languageProvider!.currentLanguage?.code;
-      if (currentLangCode != null) {
-        _cacheLocalizedStrings(); // Recache strings
-        _loadSiteInLanguage(currentLangCode);
-      }
-    }
   }
 
   @override
@@ -646,7 +629,7 @@ class _HeritageSiteDetailScreenState extends State<HeritageSiteDetailScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  _getLocalizedString(site.type),
+                  getLocalizedString(site.type),
                   style: HeritageTheme.labelSmall,
                 ),
               ],

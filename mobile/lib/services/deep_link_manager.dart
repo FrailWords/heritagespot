@@ -116,7 +116,7 @@ class DeepLinkManager {
             builder:
                 (context) => HeritageSiteDetailScreen(
                   site: site,
-                  heroTag: 'site_image_${site.id}',
+                  heroTag: 'site_image_${site.id}_deep_link',
                 ),
           ),
           (route) => route.isFirst,

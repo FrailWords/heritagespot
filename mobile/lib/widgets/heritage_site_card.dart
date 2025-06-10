@@ -12,12 +12,16 @@ class HeritageSiteCard extends StatelessWidget {
   final HeritageSite site;
   final Position? userLocation;
   final bool showDistance;
+  final String? heroTag; // Add this parameter
+  final VoidCallback? onTap; // Add this parameter for custom navigation
 
   const HeritageSiteCard({
     Key? key,
     required this.site,
     this.userLocation,
     this.showDistance = false,
+    this.heroTag, // Add this parameter
+    this.onTap, // Add this parameter
   }) : super(key: key);
 
   String _formatDistance() {
@@ -45,6 +49,9 @@ class HeritageSiteCard extends StatelessWidget {
     // Get site-specific icon
     final siteIcon = HeritageTheme.getSiteIcon(site.type);
 
+    // Use provided heroTag or create a unique fallback
+    final effectiveHeroTag = heroTag ?? 'site_image_${site.id}_${hashCode}';
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16), // Remove horizontal margin
       decoration: BoxDecoration(
@@ -60,15 +67,16 @@ class HeritageSiteCard extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16), // Match container radius
+        onTap: onTap, // Use provided onTap callback
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Image and badges
             Stack(
               children: [
-                // Image
+                // Image - NOW USING THE CORRECT HERO TAG
                 Hero(
-                  tag: 'site_image_${site.id}',
+                  tag: effectiveHeroTag, // Use the effective hero tag
                   child: ClipRRect(
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(16), // Match container radius

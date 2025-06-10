@@ -3,15 +3,13 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:provider/provider.dart';
 
-import '../providers/language_provider.dart';
+import '../mixins/language_change_handler_mixin.dart';
 import '../screens/regional_browse_screen.dart';
 import '../screens/splash_screen.dart';
 import '../services/heritage_site_service.dart';
 import '../services/network_service.dart';
 import '../theme/heritage_theme.dart';
-import '../utils/strings.dart';
 import '../widgets/heritage_burger_menu.dart';
 import 'home_tab_screen.dart';
 import 'language_settings.dart';
@@ -28,7 +26,8 @@ class MainScreenWithBottomNav extends StatefulWidget {
       _MainScreenWithBottomNavState();
 }
 
-class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
+class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav>
+    with LanguageChangeHandlerMixin {
   final _heritageSiteService = HeritageSiteService();
   final _networkService = NetworkService();
   bool _hasScrolled = false;
@@ -42,10 +41,6 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
   String _loadingMessage = "Loading data...";
   Timer? _progressTimer;
 
-  // Store provider reference
-  LanguageProvider? _languageProvider;
-  bool _isProviderInitialized = false;
-
   @override
   void initState() {
     super.initState();
@@ -58,10 +53,11 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    if (!_isProviderInitialized) {
-      _languageProvider = Provider.of<LanguageProvider>(context, listen: false);
-      _languageProvider?.addLanguageChangeListener(_onLanguageChanged);
-      _isProviderInitialized = true;
+    // Initialize the language handler
+    initializeLanguageHandler();
+
+    // Load initial data only once
+    if (_showLoadingOverlay) {
       _loadInitialData();
     }
   }
@@ -69,10 +65,18 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
   @override
   void dispose() {
     _progressTimer?.cancel();
-    if (_isProviderInitialized && _languageProvider != null) {
-      _languageProvider!.removeLanguageChangeListener(_onLanguageChanged);
-    }
+
+    // Clean up language handler
+    disposeLanguageHandler();
+
     super.dispose();
+  }
+
+  @override
+  void onLanguageChanged(String newLanguageCode) {
+    // Clear search cache when language changes
+    _heritageSiteService.clearSearchCache();
+    // Language change will be handled by individual tab screens via their own mixins
   }
 
   void _onItemTapped(int index) {
@@ -156,17 +160,6 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
         });
       }
     }
-  }
-
-  String _getLocalizedString(String key) {
-    final languageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
-    return AppStrings.get(key, languageCode);
-  }
-
-  void _onLanguageChanged() {
-    final newLanguage = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
-    _heritageSiteService.clearSearchCache();
-    // Language change will be handled by individual tab screens
   }
 
   @override
@@ -295,21 +288,21 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _buildNavItem(0, Icons.home_outlined, _getLocalizedString("home")),
+            _buildNavItem(0, Icons.home_outlined, getLocalizedString("home")),
             _buildNavItem(
               1,
               Icons.explore_outlined,
-              _getLocalizedString("regions"),
+              getLocalizedString("regions"),
             ),
             _buildNavItem(
               2,
               Icons.near_me_outlined,
-              _getLocalizedString("near_me"),
+              getLocalizedString("near_me"),
             ),
             _buildNavItem(
               3,
               Icons.translate_outlined,
-              _getLocalizedString("language"),
+              getLocalizedString("language"),
             ),
           ],
         ),

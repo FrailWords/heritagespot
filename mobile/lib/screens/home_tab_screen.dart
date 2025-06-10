@@ -3,17 +3,15 @@ import 'dart:math' show min;
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:provider/provider.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 
 import '../config/dev_config.dart';
+import '../mixins/language_change_handler_mixin.dart';
 import '../models/heritage_site.dart';
-import '../providers/language_provider.dart';
 import '../screens/heritage_site_detail_screen.dart';
 import '../services/heritage_site_service.dart';
 import '../services/location_service.dart';
 import '../theme/heritage_theme.dart';
-import '../utils/strings.dart';
 import '../widgets/heritage_site_card.dart';
 import '../widgets/site_card_skeleton.dart';
 import '../widgets/site_type/site_type_selector.dart';
@@ -23,7 +21,8 @@ class HomeTabScreen extends StatefulWidget {
   _HomeTabScreenState createState() => _HomeTabScreenState();
 }
 
-class _HomeTabScreenState extends State<HomeTabScreen> {
+class _HomeTabScreenState extends State<HomeTabScreen>
+    with LanguageChangeHandlerMixin {
   final _heritageSiteService = HeritageSiteService();
   final _locationService = LocationService();
   final RefreshController _refreshController = RefreshController();
@@ -41,9 +40,6 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
   bool _hasMoreItems = true;
   List<HeritageSite> _allLoadedSites = [];
 
-  // Provider reference
-  LanguageProvider? _languageProvider;
-
   @override
   void initState() {
     super.initState();
@@ -54,10 +50,11 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    // Only initialize once to prevent multiple listeners
-    if (_languageProvider == null) {
-      _languageProvider = Provider.of<LanguageProvider>(context, listen: false);
-      _languageProvider?.addLanguageChangeListener(_onLanguageChanged);
+    // Initialize the language handler
+    initializeLanguageHandler();
+
+    // Load sites only once
+    if (_sites.isEmpty) {
       _loadAllSites();
     }
   }
@@ -66,8 +63,21 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
   void dispose() {
     _refreshController.dispose();
     _scrollController.dispose();
-    _languageProvider?.removeLanguageChangeListener(_onLanguageChanged);
+
+    // Clean up language handler
+    disposeLanguageHandler();
+
     super.dispose();
+  }
+
+  @override
+  void onLanguageChanged(String newLanguageCode) {
+    setState(() {
+      _isFirstLoad = true;
+      _isLoading = true;
+      _sites = [];
+    });
+    _loadAllSites();
   }
 
   void _setupScrollListener() {
@@ -113,8 +123,7 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
   Future<void> _loadAllSites() async {
     FocusScope.of(context).unfocus();
 
-    final currentLanguageCode =
-        _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+    final currentLanguageCode = getCurrentLanguageCode();
 
     if (mounted) {
       setState(() => _isLoading = true);
@@ -159,7 +168,7 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
       }
     } catch (e) {
       if (mounted) {
-        _showError(_getLocalizedString('error_loading'));
+        _showError(getLocalizedString('error_loading'));
       }
     } finally {
       if (mounted) {
@@ -200,33 +209,12 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
     }
   }
 
-  void _onLanguageChanged() {
-    if (mounted) {
-      setState(() {
-        _isFirstLoad = true;
-        _isLoading = true;
-        _sites = [];
-      });
-
-      Future.delayed(Duration(milliseconds: 100), () {
-        if (mounted) {
-          _loadAllSites();
-        }
-      });
-    }
-  }
-
   void _showError(String message) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
       );
     }
-  }
-
-  String _getLocalizedString(String key) {
-    final languageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
-    return AppStrings.get(key, languageCode);
   }
 
   @override
@@ -244,7 +232,7 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
               bottom: 8,
             ),
             child: Text(
-              _getLocalizedString("browse_by_type"),
+              getLocalizedString("browse_by_type"),
               style: HeritageTheme.headingSmall,
             ),
           ),
@@ -254,7 +242,7 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
             selectedSiteType: _selectedSiteType,
             onSiteTypeChanged: _onSiteTypeChanged,
             siteTypeCounts: {},
-            getLocalizedString: _getLocalizedString,
+            getLocalizedString: getLocalizedString,
             showCounts: false,
           ),
 
@@ -299,27 +287,28 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
                             );
                           }
 
+                          final site = _sites[index];
+                          final heroTag = 'site_image_${site.id}_home_tab';
+
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 16),
-                            child: GestureDetector(
+                            child: HeritageSiteCard(
+                              site: site,
+                              userLocation: _userLocation,
+                              showDistance: true,
+                              heroTag: heroTag,
                               onTap: () {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder:
                                         (context) => HeritageSiteDetailScreen(
-                                          site: _sites[index],
-                                          heroTag:
-                                              'site_image_${_sites[index].id}_home_tab',
+                                          site: site,
+                                          heroTag: heroTag,
                                         ),
                                   ),
                                 );
                               },
-                              child: HeritageSiteCard(
-                                site: _sites[index],
-                                userLocation: _userLocation,
-                                showDistance: true,
-                              ),
                             ),
                           );
                         },
@@ -346,8 +335,8 @@ class _HomeTabScreenState extends State<HomeTabScreen> {
           const SizedBox(height: 16),
           Text(
             _isFirstLoad
-                ? _getLocalizedString('explore_heritage')
-                : _getLocalizedString('no_sites_found'),
+                ? getLocalizedString('explore_heritage')
+                : getLocalizedString('no_sites_found'),
             textAlign: TextAlign.center,
             style: HeritageTheme.bodyLarge.copyWith(
               color: HeritageTheme.neutral2,

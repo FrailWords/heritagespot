@@ -3,16 +3,14 @@ import 'dart:math' show min;
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:provider/provider.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 
 import '../config/dev_config.dart';
+import '../mixins/language_change_handler_mixin.dart';
 import '../models/heritage_site.dart';
-import '../providers/language_provider.dart';
 import '../screens/heritage_site_detail_screen.dart';
 import '../services/heritage_site_service.dart';
 import '../theme/heritage_theme.dart';
-import '../utils/strings.dart';
 import '../widgets/heritage_site_card.dart';
 import '../widgets/site_card_skeleton.dart';
 import '../widgets/site_type/site_type_selector.dart';
@@ -22,7 +20,8 @@ class NearMeTabScreen extends StatefulWidget {
   _NearMeTabScreenState createState() => _NearMeTabScreenState();
 }
 
-class _NearMeTabScreenState extends State<NearMeTabScreen> {
+class _NearMeTabScreenState extends State<NearMeTabScreen>
+    with LanguageChangeHandlerMixin {
   final _heritageSiteService = HeritageSiteService();
   final RefreshController _refreshController = RefreshController();
   final ScrollController _scrollController = ScrollController();
@@ -39,9 +38,6 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
   bool _hasMoreItems = true;
   List<HeritageSite> _allLoadedSites = [];
 
-  // Provider reference
-  LanguageProvider? _languageProvider;
-
   @override
   void initState() {
     super.initState();
@@ -51,17 +47,35 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _languageProvider = Provider.of<LanguageProvider>(context, listen: false);
-    _languageProvider?.addLanguageChangeListener(_onLanguageChanged);
-    _loadNearbySites();
+
+    // Initialize the language handler
+    initializeLanguageHandler();
+
+    // Load sites only once
+    if (_sites.isEmpty) {
+      _loadNearbySites();
+    }
   }
 
   @override
   void dispose() {
     _refreshController.dispose();
     _scrollController.dispose();
-    _languageProvider?.removeLanguageChangeListener(_onLanguageChanged);
+
+    // Clean up language handler
+    disposeLanguageHandler();
+
     super.dispose();
+  }
+
+  @override
+  void onLanguageChanged(String newLanguageCode) {
+    setState(() {
+      _isFirstLoad = true;
+      _isLoading = true;
+      _sites = [];
+    });
+    _loadNearbySites();
   }
 
   void _setupScrollListener() {
@@ -107,8 +121,7 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
   Future<void> _loadNearbySites() async {
     FocusScope.of(context).unfocus();
 
-    final currentLanguageCode =
-        _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
+    final currentLanguageCode = getCurrentLanguageCode();
 
     setState(() => _isLoading = true);
     try {
@@ -119,7 +132,7 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
       } else {
         bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
         if (!serviceEnabled) {
-          _showError(_getLocalizedString('location_service_disabled'));
+          _showError(getLocalizedString('location_service_disabled'));
           return;
         }
 
@@ -127,21 +140,23 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
         if (permission == LocationPermission.denied) {
           permission = await Geolocator.requestPermission();
           if (permission == LocationPermission.denied) {
-            _showError(_getLocalizedString('location_permission_denied'));
+            _showError(getLocalizedString('location_permission_denied'));
             return;
           }
         }
 
         if (permission == LocationPermission.deniedForever) {
           _showError(
-            _getLocalizedString('location_permission_permanent_denied'),
+            getLocalizedString('location_permission_permanent_denied'),
           );
           return;
         }
 
         position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.low,
-          timeLimit: const Duration(seconds: 10),
+          locationSettings: LocationSettings(
+            accuracy: LocationAccuracy.low,
+            timeLimit: const Duration(seconds: 10),
+          ),
         );
       }
 
@@ -179,7 +194,7 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
         });
       }
     } catch (e) {
-      _showError('${_getLocalizedString('location_error')}: ${e.toString()}');
+      _showError('${getLocalizedString('location_error')}: ${e.toString()}');
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -219,33 +234,12 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
     }
   }
 
-  void _onLanguageChanged() {
-    if (mounted) {
-      setState(() {
-        _isFirstLoad = true;
-        _isLoading = true;
-        _sites = [];
-      });
-
-      Future.delayed(Duration(milliseconds: 100), () {
-        if (mounted) {
-          _loadNearbySites();
-        }
-      });
-    }
-  }
-
   void _showError(String message) {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
       );
     }
-  }
-
-  String _getLocalizedString(String key) {
-    final languageCode = _languageProvider?.currentLanguage?.code ?? 'eng_Latn';
-    return AppStrings.get(key, languageCode);
   }
 
   @override
@@ -263,12 +257,12 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _getLocalizedString('near_me'),
+                  getLocalizedString('near_me'),
                   style: HeritageTheme.headingSmall,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  _getLocalizedString('showing_nearby_sites'),
+                  getLocalizedString('showing_nearby_sites'),
                   style: HeritageTheme.bodyMedium,
                 ),
               ],
@@ -279,7 +273,7 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
             selectedSiteType: _selectedSiteType,
             onSiteTypeChanged: _onSiteTypeChanged,
             siteTypeCounts: {},
-            getLocalizedString: _getLocalizedString,
+            getLocalizedString: getLocalizedString,
             showCounts: false,
             isDisabled: _sites.isEmpty && !_isLoading,
             margin: EdgeInsets.symmetric(vertical: 16),
@@ -326,27 +320,28 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
                             );
                           }
 
+                          final site = _sites[index];
+                          final heroTag = 'site_image_${site.id}_near_me';
+
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 16),
-                            child: GestureDetector(
+                            child: HeritageSiteCard(
+                              site: site,
+                              userLocation: _userLocation,
+                              showDistance: true,
+                              heroTag: heroTag,
                               onTap: () {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder:
                                         (context) => HeritageSiteDetailScreen(
-                                          site: _sites[index],
-                                          heroTag:
-                                              'site_image_${_sites[index].id}_near_me',
+                                          site: site,
+                                          heroTag: heroTag,
                                         ),
                                   ),
                                 );
                               },
-                              child: HeritageSiteCard(
-                                site: _sites[index],
-                                userLocation: _userLocation,
-                                showDistance: true,
-                              ),
                             ),
                           );
                         },
@@ -382,10 +377,10 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
             const SizedBox(height: 16),
             Text(
               _isFirstLoad
-                  ? _getLocalizedString(
+                  ? getLocalizedString(
                     'no_sites_nearby',
                   ) // "No sites found nearby"
-                  : _getLocalizedString('no_sites_nearby'),
+                  : getLocalizedString('no_sites_nearby'),
               textAlign: TextAlign.center,
               style: HeritageTheme.bodyLarge.copyWith(
                 color: HeritageTheme.neutral2,
@@ -395,10 +390,10 @@ class _NearMeTabScreenState extends State<NearMeTabScreen> {
             const SizedBox(height: 8),
             Text(
               _isFirstLoad
-                  ? _getLocalizedString(
+                  ? getLocalizedString(
                     'try_expanding_search',
                   ) // "Try expanding your search"
-                  : _getLocalizedString('try_expanding_search'),
+                  : getLocalizedString('try_expanding_search'),
               textAlign: TextAlign.center,
               style: HeritageTheme.bodyMedium.copyWith(
                 color: HeritageTheme.neutral2.withOpacity(0.8),

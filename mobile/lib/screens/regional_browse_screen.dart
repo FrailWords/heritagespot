@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 
 import '../config/dev_config.dart';
+import '../mixins/language_change_handler_mixin.dart';
 import '../models/heritage_site.dart';
 import '../models/region.dart' as app_region;
 import '../providers/language_provider.dart';
@@ -13,7 +14,6 @@ import '../services/heritage_site_service.dart';
 import '../services/location_service.dart';
 import '../services/network_service.dart';
 import '../theme/heritage_theme.dart';
-import '../utils/strings.dart';
 import '../widgets/heritage_site_card.dart';
 import '../widgets/site_card_skeleton.dart';
 import '../widgets/site_type/site_type_selector.dart';
@@ -32,7 +32,7 @@ class RegionalBrowseScreen extends StatefulWidget {
 }
 
 class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
-    with AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin, LanguageChangeHandlerMixin {
   final _heritageSiteService = HeritageSiteService();
   final _locationService = LocationService();
   final _networkService = NetworkService();
@@ -81,8 +81,44 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     _selectedSiteType = widget.initialSiteType;
     _checkConnectivity();
     _loadRegions();
-    // _tryGetUserLocation();
     _scrollController.addListener(_scrollListener);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    // Initialize the language handler
+    initializeLanguageHandler();
+  }
+
+  @override
+  void dispose() {
+    _refreshController.dispose();
+    _scrollController.removeListener(_scrollListener);
+    _scrollController.dispose();
+
+    // Clean up language handler
+    disposeLanguageHandler();
+
+    super.dispose();
+  }
+
+  @override
+  void onLanguageChanged(String newLanguageCode) {
+    // Clear caches and reload based on current browse mode
+    setState(() {
+      _regionSitesCache.clear();
+      _stateSitesCache.clear();
+    });
+
+    if (_browseMode == BrowseMode.regions) {
+      _loadRegions(forceRefresh: true);
+    } else if (_browseMode == BrowseMode.states && _selectedRegionId != null) {
+      _loadSitesByRegion(_selectedRegionId!, forceRefresh: true);
+    } else if (_browseMode == BrowseMode.sites && _selectedStateId != null) {
+      _loadSitesByState(_selectedStateId!, forceRefresh: true);
+    }
   }
 
   void _checkConnectivity() async {
@@ -112,7 +148,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(_getLocalizedString('updating_data')),
+              content: Text(getLocalizedString('updating_data')),
               duration: Duration(seconds: 2),
               backgroundColor: HeritageTheme.primary,
             ),
@@ -274,14 +310,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     }
   }
 
-  @override
-  void dispose() {
-    _refreshController.dispose();
-    _scrollController.removeListener(_scrollListener);
-    _scrollController.dispose();
-    super.dispose();
-  }
-
   Future<void> _onRefresh() async {
     try {
       if (_browseMode == BrowseMode.regions) {
@@ -368,11 +396,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
         debugPrint('Using cached all sites for state: $stateId');
         allSites = _stateSitesCache[allSitesCacheKey]!;
       } else {
-        final languageProvider = Provider.of<LanguageProvider>(
-          context,
-          listen: false,
-        );
-        final languageCode = languageProvider.currentLanguage?.code;
+        final languageCode = getCurrentLanguageCode();
 
         allSites = await _heritageSiteService.getSitesByState(
           stateId,
@@ -509,7 +533,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
       selectedSiteType: _selectedSiteType,
       onSiteTypeChanged: _onSiteTypeChanged,
       siteTypeCounts: _siteTypeCounts,
-      getLocalizedString: _getLocalizedString,
+      getLocalizedString: getLocalizedString,
       showCounts: true,
       padding: EdgeInsets.symmetric(horizontal: 8),
     );
@@ -523,12 +547,12 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
 
     final appBarTitle =
         _browseMode == BrowseMode.regions
-            ? _getLocalizedString('browse_by_region')
+            ? getLocalizedString('browse_by_region')
             : _browseMode == BrowseMode.states && _currentRegion != null
             ? _currentRegion!.getLocalizedName(context, languageProvider)
             : _browseMode == BrowseMode.sites && _currentState != null
             ? _currentState!.getLocalizedName(context, languageProvider)
-            : _getLocalizedString('browse_by_region');
+            : getLocalizedString('browse_by_region');
 
     return Scaffold(
       backgroundColor: Colors.white, // White background
@@ -580,7 +604,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        _getLocalizedString('offline_mode'),
+                        getLocalizedString('offline_mode'),
                         style: HeritageTheme.bodyMedium.copyWith(
                           color: HeritageTheme.secondary, // Brown text
                         ),
@@ -620,7 +644,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
           const CircularProgressIndicator(color: HeritageTheme.primary),
           const SizedBox(height: 16),
           Text(
-            _getLocalizedString('loading'),
+            getLocalizedString('loading'),
             style: HeritageTheme.bodyMedium.copyWith(
               color: HeritageTheme.neutral2,
             ),
@@ -643,14 +667,14 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
           Icon(iconData, size: 64, color: HeritageTheme.neutral2),
           const SizedBox(height: 16),
           Text(
-            _getLocalizedString('no_sites_found'),
+            getLocalizedString('no_sites_found'),
             style: HeritageTheme.headingMedium.copyWith(
               color: HeritageTheme.neutral2,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            _getLocalizedString('try_different_filter'),
+            getLocalizedString('try_different_filter'),
             style: HeritageTheme.bodyMedium.copyWith(
               color: HeritageTheme.neutral2,
             ),
@@ -746,7 +770,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
                     ),
                   ),
                   child: Text(
-                    '$totalSites ${_getLocalizedString('sites')}',
+                    '$totalSites ${getLocalizedString('sites')}',
                     style: HeritageTheme.labelMedium.copyWith(
                       color: HeritageTheme.primaryLight,
                       fontWeight: FontWeight.bold,
@@ -823,7 +847,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
                     ),
                   ),
                   child: Text(
-                    '$siteCount ${_getLocalizedString('sites')}',
+                    '$siteCount ${getLocalizedString('sites')}',
                     style: HeritageTheme.bodySmall.copyWith(
                       color: HeritageTheme.primaryLight,
                       fontWeight: FontWeight.bold,
@@ -869,37 +893,32 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
           );
         }
 
+        final site = _displaySites[index];
+        final heroTag =
+            'site_image_${site.id}_regional_${_selectedStateId}_$index';
+
         return Padding(
           padding: const EdgeInsets.only(bottom: 16),
-          child: GestureDetector(
+          child: HeritageSiteCard(
+            site: site,
+            userLocation: _userLocation,
+            showDistance: _userLocation != null,
+            heroTag: heroTag,
             onTap: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder:
-                      (context) =>
-                          HeritageSiteDetailScreen(site: _displaySites[index]),
+                      (context) => HeritageSiteDetailScreen(
+                        site: site,
+                        heroTag: heroTag,
+                      ),
                 ),
               );
             },
-            child: HeritageSiteCard(
-              site: _displaySites[index],
-              userLocation: _userLocation,
-              showDistance: _userLocation != null,
-            ),
           ),
         );
       },
     );
-  }
-
-  String _getLocalizedString(String key) {
-    final languageCode =
-        Provider.of<LanguageProvider>(
-          context,
-          listen: false,
-        ).currentLanguage?.code ??
-        'eng_Latn';
-    return AppStrings.get(key, languageCode);
   }
 }
