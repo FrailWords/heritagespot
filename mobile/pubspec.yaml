@@ -4,7 +4,7 @@ description: Explore heritage sites across India
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.3+4
+version: 2.0.0+0
 
 environment:
   sdk: ^3.7.0
@@ -29,7 +29,7 @@ dependencies:
   path: ^1.9.1
 
   # Supabase dependencies
-  supabase_flutter: ^2.8.4
+  supabase_flutter: ^2.9.0
   flutter_dotenv: ^5.2.1
   connectivity_plus: ^6.1.3
 
@@ -37,7 +37,7 @@ dependencies:
   app_links: ^6.4.0
 
   # Sharing
-  share_plus: ^10.1.4
+  share_plus: ^11.0.0
 
   # QR code generation
   qr_flutter: ^4.1.0
@@ -61,7 +61,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
 
 # The following section is specific to Flutter packages.
 flutter:
