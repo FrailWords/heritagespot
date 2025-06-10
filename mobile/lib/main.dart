@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:heritage_spot/providers/favorites_provider.dart';
 import 'package:heritage_spot/screens/main_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -239,12 +238,7 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => LanguageProvider()),
-        ChangeNotifierProvider(
-          create: (_) => FavoritesProvider()..loadFavorites(),
-        ),
-      ],
+      providers: [ChangeNotifierProvider(create: (_) => LanguageProvider())],
       child: Consumer<LanguageProvider>(
         builder: (context, languageProvider, _) {
           return MaterialApp(
