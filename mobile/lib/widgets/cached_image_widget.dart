@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../services/cached_image_manager.dart';
-import '../services/supabase_service.dart';
 import '../theme/heritage_theme.dart';
 
 class CachedImageWidget extends StatefulWidget {
@@ -30,7 +29,6 @@ class CachedImageWidget extends StatefulWidget {
 
 class _CachedImageWidgetState extends State<CachedImageWidget> {
   final _imageManager = CachedImageManager();
-  final _supabaseService = SupabaseService();
   String? _imagePath;
   bool _isLoading = true;
   bool _hasError = false;
