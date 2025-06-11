@@ -6,6 +6,7 @@ class Assets {
       'assets/images/common/placeholder.jpg';
   static const String fontsPoppinsBold = 'assets/fonts/Poppins-Bold.ttf';
   static const String fontsPoppinsRegular = 'assets/fonts/Poppins-Regular.ttf';
+  static const String iconIcon = 'assets/icon/icon.png';
   static const String logosHorizontal = 'assets/images/logos/horizontal.png';
   static const String logosVertical = 'assets/images/logos/vertical.png';
   static const String mobile = '.env';

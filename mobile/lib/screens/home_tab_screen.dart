@@ -1,20 +1,7 @@
-import 'dart:async';
-import 'dart:math' show min;
-
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:pull_to_refresh/pull_to_refresh.dart';
 
-import '../config/dev_config.dart';
 import '../mixins/language_change_handler_mixin.dart';
-import '../models/heritage_site.dart';
-import '../screens/heritage_site_detail_screen.dart';
-import '../services/heritage_site_service.dart';
-import '../services/location_service.dart';
-import '../theme/heritage_theme.dart';
-import '../widgets/heritage_site_card.dart';
-import '../widgets/site_card_skeleton.dart';
-import '../widgets/site_type/site_type_selector.dart';
+import '../widgets/heritage_sites_list_view.dart';
 
 class HomeTabScreen extends StatefulWidget {
   @override
@@ -23,327 +10,29 @@ class HomeTabScreen extends StatefulWidget {
 
 class _HomeTabScreenState extends State<HomeTabScreen>
     with LanguageChangeHandlerMixin {
-  final _heritageSiteService = HeritageSiteService();
-  final _locationService = LocationService();
-  final RefreshController _refreshController = RefreshController();
-  final ScrollController _scrollController = ScrollController();
-
-  List<HeritageSite> _sites = [];
-  bool _isLoading = true;
-  bool _isFirstLoad = true;
-  Position? _userLocation;
-  String _selectedSiteType = 'all';
-
-  // Pagination
-  final int _initialPageSize = 5;
-  bool _isLoadingMore = false;
-  bool _hasMoreItems = true;
-  List<HeritageSite> _allLoadedSites = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _setupScrollListener();
-  }
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-
-    // Initialize the language handler
     initializeLanguageHandler();
-
-    // Load sites only once
-    if (_sites.isEmpty) {
-      _loadAllSites();
-    }
   }
 
   @override
   void dispose() {
-    _refreshController.dispose();
-    _scrollController.dispose();
-
-    // Clean up language handler
     disposeLanguageHandler();
-
     super.dispose();
   }
 
   @override
   void onLanguageChanged(String newLanguageCode) {
-    setState(() {
-      _isFirstLoad = true;
-      _isLoading = true;
-      _sites = [];
-    });
-    _loadAllSites();
-  }
-
-  void _setupScrollListener() {
-    _scrollController.addListener(() {
-      if (_scrollController.hasClients &&
-          _scrollController.position.extentAfter < 500 &&
-          !_isLoadingMore &&
-          _hasMoreItems) {
-        _loadMoreSites();
-      }
-    });
-  }
-
-  Future<void> _onRefresh() async {
-    try {
-      _heritageSiteService.clearSearchCache();
-      await _loadAllSites();
-      _refreshController.refreshCompleted();
-    } catch (e) {
-      _refreshController.refreshFailed();
-      print('Home tab refresh error: $e');
-    }
-  }
-
-  void _loadMoreSites() {
-    if (_allLoadedSites.isEmpty || _isLoadingMore || !_hasMoreItems) return;
-
-    setState(() {
-      _isLoadingMore = true;
-    });
-
-    final currentCount = _sites.length;
-    final nextBatchSize = 10;
-    final endIndex = min(currentCount + nextBatchSize, _allLoadedSites.length);
-
-    setState(() {
-      _sites = _allLoadedSites.sublist(0, endIndex);
-      _isLoadingMore = false;
-      _hasMoreItems = endIndex < _allLoadedSites.length;
-    });
-  }
-
-  Future<void> _loadAllSites() async {
-    FocusScope.of(context).unfocus();
-
-    final currentLanguageCode = getCurrentLanguageCode();
-
-    if (mounted) {
-      setState(() => _isLoading = true);
-    }
-
-    try {
-      Position? position;
-      if (DevConfig.isDevelopmentMode) {
-        position = DevConfig.devLocation;
-      } else {
-        try {
-          position = await _locationService.getCurrentLocation();
-        } catch (e) {
-          print('Location error (non-critical): $e');
-        }
-      }
-
-      List<HeritageSite> allSites = await _heritageSiteService.getAllSites(
-        languageCode: currentLanguageCode,
-        siteType: _selectedSiteType != 'all' ? _selectedSiteType : null,
-      );
-
-      final sortedSites =
-          position != null
-              ? _sortSitesByDistance(allSites, position)
-              : allSites;
-      _allLoadedSites = sortedSites;
-
-      final initialSites =
-          sortedSites.length > _initialPageSize
-              ? sortedSites.sublist(0, _initialPageSize)
-              : sortedSites;
-
-      if (mounted) {
-        setState(() {
-          _sites = initialSites;
-          _isFirstLoad = false;
-          _userLocation = position;
-          _hasMoreItems = sortedSites.length > _initialPageSize;
-          _heritageSiteService.cacheSearchResults(sortedSites);
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        _showError(getLocalizedString('error_loading'));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
-  List<HeritageSite> _sortSitesByDistance(
-    List<HeritageSite> sites,
-    Position? fromPosition,
-  ) {
-    if (fromPosition == null) return sites;
-
-    return List.from(sites)..sort((a, b) {
-      final distanceA = Geolocator.distanceBetween(
-        fromPosition.latitude,
-        fromPosition.longitude,
-        a.location.latitude,
-        a.location.longitude,
-      );
-      final distanceB = Geolocator.distanceBetween(
-        fromPosition.latitude,
-        fromPosition.longitude,
-        b.location.latitude,
-        b.location.longitude,
-      );
-      return distanceA.compareTo(distanceB);
-    });
-  }
-
-  void _onSiteTypeChanged(String? newType) {
-    if (newType != null && newType != _selectedSiteType) {
-      setState(() {
-        _selectedSiteType = newType;
-      });
-      _loadAllSites();
-    }
-  }
-
-  void _showError(String message) {
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
-      );
-    }
+    // The HeritageSitesListView will handle its own language changes
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(
-              left: 16,
-              right: 16,
-              top: 16,
-              bottom: 8,
-            ),
-            child: Text(
-              getLocalizedString("browse_by_type"),
-              style: HeritageTheme.headingSmall,
-            ),
-          ),
-
-          // Site type filters
-          SiteTypeSelector(
-            selectedSiteType: _selectedSiteType,
-            onSiteTypeChanged: _onSiteTypeChanged,
-            siteTypeCounts: {},
-            getLocalizedString: getLocalizedString,
-            showCounts: false,
-          ),
-
-          // Content Area
-          Expanded(
-            child: SmartRefresher(
-              controller: _refreshController,
-              onRefresh: _onRefresh,
-              child:
-                  _isLoading
-                      ? ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: 5,
-                        itemBuilder: (context, index) {
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: SiteCardSkeleton(),
-                          );
-                        },
-                      )
-                      : _sites.isEmpty
-                      ? _buildEmptyState()
-                      : ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.all(16),
-                        itemCount: _sites.length + (_hasMoreItems ? 1 : 0),
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        itemBuilder: (context, index) {
-                          // Show loading indicator at the end
-                          if (index == _sites.length) {
-                            return Center(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                ),
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.0,
-                                  color: HeritageTheme.primary,
-                                ),
-                              ),
-                            );
-                          }
-
-                          final site = _sites[index];
-                          final heroTag = 'site_image_${site.id}_home_tab';
-
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: HeritageSiteCard(
-                              site: site,
-                              userLocation: _userLocation,
-                              showDistance: true,
-                              heroTag: heroTag,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder:
-                                        (context) => HeritageSiteDetailScreen(
-                                          site: site,
-                                          heroTag: heroTag,
-                                        ),
-                                  ),
-                                );
-                              },
-                            ),
-                          );
-                        },
-                      ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            _isFirstLoad
-                ? HeritageTheme.getSiteIcon(_selectedSiteType)
-                : Icons.search_off,
-            size: 64,
-            color: HeritageTheme.neutral2,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            _isFirstLoad
-                ? getLocalizedString('explore_heritage')
-                : getLocalizedString('no_sites_found'),
-            textAlign: TextAlign.center,
-            style: HeritageTheme.bodyLarge.copyWith(
-              color: HeritageTheme.neutral2,
-            ),
-          ),
-        ],
-      ),
+    return HeritageSitesListView(
+      mode: SiteListMode.all,
+      heroTagPrefix: 'home_tab',
     );
   }
 }

@@ -246,8 +246,6 @@ class _MyAppState extends State<MyApp> {
             title: 'HeritageSpot',
             theme: HeritageTheme.lightTheme,
             home: MainScreenWithBottomNav(),
-            routes: {'/main': (context) => MainScreenWithBottomNav()},
-            // This ensures the language change is propagated throughout the app
             builder: (context, child) {
               return MediaQuery(
                 // Force rebuild when language changes

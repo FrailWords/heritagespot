@@ -1,19 +1,8 @@
-import 'dart:async';
-import 'dart:math' show min;
-
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:pull_to_refresh/pull_to_refresh.dart';
 
-import '../config/dev_config.dart';
 import '../mixins/language_change_handler_mixin.dart';
-import '../models/heritage_site.dart';
-import '../screens/heritage_site_detail_screen.dart';
-import '../services/heritage_site_service.dart';
 import '../theme/heritage_theme.dart';
-import '../widgets/heritage_site_card.dart';
-import '../widgets/site_card_skeleton.dart';
-import '../widgets/site_type/site_type_selector.dart';
+import '../widgets/heritage_sites_list_view.dart';
 
 class NearMeTabScreen extends StatefulWidget {
   @override
@@ -22,382 +11,43 @@ class NearMeTabScreen extends StatefulWidget {
 
 class _NearMeTabScreenState extends State<NearMeTabScreen>
     with LanguageChangeHandlerMixin {
-  final _heritageSiteService = HeritageSiteService();
-  final RefreshController _refreshController = RefreshController();
-  final ScrollController _scrollController = ScrollController();
-
-  List<HeritageSite> _sites = [];
-  bool _isLoading = true;
-  bool _isFirstLoad = true;
-  Position? _userLocation;
-  String _selectedSiteType = 'all';
-
-  // Pagination
-  final int _initialPageSize = 5;
-  bool _isLoadingMore = false;
-  bool _hasMoreItems = true;
-  List<HeritageSite> _allLoadedSites = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _setupScrollListener();
-  }
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-
-    // Initialize the language handler
     initializeLanguageHandler();
-
-    // Load sites only once
-    if (_sites.isEmpty) {
-      _loadNearbySites();
-    }
   }
 
   @override
   void dispose() {
-    _refreshController.dispose();
-    _scrollController.dispose();
-
-    // Clean up language handler
     disposeLanguageHandler();
-
     super.dispose();
   }
 
   @override
   void onLanguageChanged(String newLanguageCode) {
-    setState(() {
-      _isFirstLoad = true;
-      _isLoading = true;
-      _sites = [];
-    });
-    _loadNearbySites();
-  }
-
-  void _setupScrollListener() {
-    _scrollController.addListener(() {
-      if (_scrollController.hasClients &&
-          _scrollController.position.extentAfter < 500 &&
-          !_isLoadingMore &&
-          _hasMoreItems) {
-        _loadMoreSites();
-      }
-    });
-  }
-
-  Future<void> _onRefresh() async {
-    try {
-      _heritageSiteService.clearSearchCache();
-      await _loadNearbySites();
-      _refreshController.refreshCompleted();
-    } catch (e) {
-      _refreshController.refreshFailed();
-      print('Near me tab refresh error: $e');
-    }
-  }
-
-  void _loadMoreSites() {
-    if (_allLoadedSites.isEmpty || _isLoadingMore || !_hasMoreItems) return;
-
-    setState(() {
-      _isLoadingMore = true;
-    });
-
-    final currentCount = _sites.length;
-    final nextBatchSize = 10;
-    final endIndex = min(currentCount + nextBatchSize, _allLoadedSites.length);
-
-    setState(() {
-      _sites = _allLoadedSites.sublist(0, endIndex);
-      _isLoadingMore = false;
-      _hasMoreItems = endIndex < _allLoadedSites.length;
-    });
-  }
-
-  Future<void> _loadNearbySites() async {
-    FocusScope.of(context).unfocus();
-
-    final currentLanguageCode = getCurrentLanguageCode();
-
-    setState(() => _isLoading = true);
-    try {
-      Position position;
-
-      if (DevConfig.isDevelopmentMode) {
-        position = DevConfig.devLocation;
-      } else {
-        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-        if (!serviceEnabled) {
-          _showError(getLocalizedString('location_service_disabled'));
-          return;
-        }
-
-        LocationPermission permission = await Geolocator.checkPermission();
-        if (permission == LocationPermission.denied) {
-          permission = await Geolocator.requestPermission();
-          if (permission == LocationPermission.denied) {
-            _showError(getLocalizedString('location_permission_denied'));
-            return;
-          }
-        }
-
-        if (permission == LocationPermission.deniedForever) {
-          _showError(
-            getLocalizedString('location_permission_permanent_denied'),
-          );
-          return;
-        }
-
-        position = await Geolocator.getCurrentPosition(
-          locationSettings: LocationSettings(
-            accuracy: LocationAccuracy.low,
-            timeLimit: const Duration(seconds: 10),
-          ),
-        );
-      }
-
-      _userLocation = position;
-
-      List<HeritageSite> nearbySites = await _heritageSiteService
-          .getNearbyHeritageSites(
-            position.latitude,
-            position.longitude,
-            50.0,
-            languageCode: currentLanguageCode,
-          );
-
-      if (_selectedSiteType != 'all') {
-        nearbySites =
-            nearbySites
-                .where((site) => site.type == _selectedSiteType)
-                .toList();
-      }
-
-      final sortedSites = _sortSitesByDistance(nearbySites, position);
-      _allLoadedSites = sortedSites;
-
-      final initialSites =
-          sortedSites.length > _initialPageSize
-              ? sortedSites.sublist(0, _initialPageSize)
-              : sortedSites;
-
-      if (mounted) {
-        setState(() {
-          _sites = initialSites;
-          _isFirstLoad = false;
-          _hasMoreItems = sortedSites.length > _initialPageSize;
-          _heritageSiteService.cacheSearchResults(sortedSites);
-        });
-      }
-    } catch (e) {
-      _showError('${getLocalizedString('location_error')}: ${e.toString()}');
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
-  List<HeritageSite> _sortSitesByDistance(
-    List<HeritageSite> sites,
-    Position? fromPosition,
-  ) {
-    if (fromPosition == null) return sites;
-
-    return List.from(sites)..sort((a, b) {
-      final distanceA = Geolocator.distanceBetween(
-        fromPosition.latitude,
-        fromPosition.longitude,
-        a.location.latitude,
-        a.location.longitude,
-      );
-      final distanceB = Geolocator.distanceBetween(
-        fromPosition.latitude,
-        fromPosition.longitude,
-        b.location.latitude,
-        b.location.longitude,
-      );
-      return distanceA.compareTo(distanceB);
-    });
-  }
-
-  void _onSiteTypeChanged(String? newType) {
-    if (newType != null && newType != _selectedSiteType) {
-      setState(() {
-        _selectedSiteType = newType;
-      });
-      _loadNearbySites();
-    }
-  }
-
-  void _showError(String message) {
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
-      );
-    }
+    // The HeritageSitesListView will handle its own language changes
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Header for Near Me
-          Container(
-            color: Colors.white,
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  getLocalizedString('near_me'),
-                  style: HeritageTheme.headingSmall,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  getLocalizedString('showing_nearby_sites'),
-                  style: HeritageTheme.bodyMedium,
-                ),
-              ],
-            ),
-          ),
-
-          SiteTypeSelector(
-            selectedSiteType: _selectedSiteType,
-            onSiteTypeChanged: _onSiteTypeChanged,
-            siteTypeCounts: {},
-            getLocalizedString: getLocalizedString,
-            showCounts: false,
-            isDisabled: _sites.isEmpty && !_isLoading,
-            margin: EdgeInsets.symmetric(vertical: 16),
-          ),
-
-          // Content Area
-          Expanded(
-            child: SmartRefresher(
-              controller: _refreshController,
-              onRefresh: _onRefresh,
-              child:
-                  _isLoading
-                      ? ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: 5,
-                        itemBuilder: (context, index) {
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: SiteCardSkeleton(),
-                          );
-                        },
-                      )
-                      : _sites.isEmpty
-                      ? _buildEmptyState()
-                      : ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.all(16),
-                        itemCount: _sites.length + (_hasMoreItems ? 1 : 0),
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        itemBuilder: (context, index) {
-                          // Show loading indicator at the end
-                          if (index == _sites.length) {
-                            return Center(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                ),
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.0,
-                                  color: HeritageTheme.primary,
-                                ),
-                              ),
-                            );
-                          }
-
-                          final site = _sites[index];
-                          final heroTag = 'site_image_${site.id}_near_me';
-
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: HeritageSiteCard(
-                              site: site,
-                              userLocation: _userLocation,
-                              showDistance: true,
-                              heroTag: heroTag,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder:
-                                        (context) => HeritageSiteDetailScreen(
-                                          site: site,
-                                          heroTag: heroTag,
-                                        ),
-                                  ),
-                                );
-                              },
-                            ),
-                          );
-                        },
-                      ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.all(16),
-        padding: const EdgeInsets.all(32),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: HeritageTheme.neutral1.withOpacity(0.2),
-            width: 1,
-          ),
-        ),
+    return HeritageSitesListView(
+      mode: SiteListMode.nearby,
+      heroTagPrefix: 'near_me',
+      header: Container(
+        color: Colors.white,
+        padding: const EdgeInsets.all(16),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              _isFirstLoad ? Icons.near_me : Icons.location_off_outlined,
-              size: 64,
-              color: HeritageTheme.neutral2,
-            ),
-            const SizedBox(height: 16),
             Text(
-              _isFirstLoad
-                  ? getLocalizedString(
-                    'no_sites_nearby',
-                  ) // "No sites found nearby"
-                  : getLocalizedString('no_sites_nearby'),
-              textAlign: TextAlign.center,
-              style: HeritageTheme.bodyLarge.copyWith(
-                color: HeritageTheme.neutral2,
-                fontWeight: FontWeight.w600,
-              ),
+              getLocalizedString('near_me'),
+              style: HeritageTheme.headingSmall,
             ),
             const SizedBox(height: 8),
             Text(
-              _isFirstLoad
-                  ? getLocalizedString(
-                    'try_expanding_search',
-                  ) // "Try expanding your search"
-                  : getLocalizedString('try_expanding_search'),
-              textAlign: TextAlign.center,
-              style: HeritageTheme.bodyMedium.copyWith(
-                color: HeritageTheme.neutral2.withOpacity(0.8),
-              ),
+              getLocalizedString('showing_nearby_sites'),
+              style: HeritageTheme.bodyMedium,
             ),
           ],
         ),
