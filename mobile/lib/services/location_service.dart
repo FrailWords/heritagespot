@@ -5,6 +5,23 @@ import 'package:geolocator/geolocator.dart';
 
 import '../config/dev_config.dart';
 
+class CustomLocationException implements Exception {
+  final String message;
+
+  CustomLocationException(this.message);
+
+  @override
+  String toString() => 'CustomLocationException: $message';
+}
+
+class LocationPermissionDeniedException extends CustomLocationException {
+  LocationPermissionDeniedException(String message) : super(message);
+}
+
+class LocationServiceNotEnabledException extends CustomLocationException {
+  LocationServiceNotEnabledException() : super('Location service is disabled');
+}
+
 class LocationService {
   static final LocationService _instance = LocationService._internal();
 
@@ -22,7 +39,10 @@ class LocationService {
   static const Duration _locationCacheTime = Duration(minutes: 5);
   static const Duration _locationTimeout = Duration(seconds: 30);
 
-  Future<Position?> getCurrentLocation({bool forceRefresh = false}) async {
+  Future<Position?> getCurrentLocation({
+    bool forceRefresh = false,
+    bool throwOnError = false,
+  }) async {
     // Return cached location if still valid and not forcing refresh
     if (!forceRefresh && _cachedLocation != null && _lastLocationTime != null) {
       final timeSinceLastLocation = DateTime.now().difference(
@@ -46,11 +66,11 @@ class LocationService {
     }
 
     _currentLocationCompleter = Completer<Position?>();
-    _performLocationRequest();
+    _performLocationRequest(throwOnError: throwOnError);
     return _currentLocationCompleter!.future;
   }
 
-  Future<void> _performLocationRequest() async {
+  Future<void> _performLocationRequest({bool throwOnError = false}) async {
     try {
       if (DevConfig.isDevelopmentMode) {
         print('LocationService: Development mode, returning dev location');
@@ -63,7 +83,13 @@ class LocationService {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         print('LocationService: Location service not enabled');
-        _currentLocationCompleter!.complete(null);
+        if (throwOnError) {
+          _currentLocationCompleter!.completeError(
+            LocationServiceNotEnabledException(),
+          );
+        } else {
+          _currentLocationCompleter!.complete(null);
+        }
         return;
       }
 
@@ -74,25 +100,40 @@ class LocationService {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
           print('LocationService: Location permission denied again');
-          _currentLocationCompleter!.complete(null);
+          if (throwOnError) {
+            _currentLocationCompleter!.completeError(
+              LocationPermissionDeniedException('Location permission denied'),
+            );
+          } else {
+            _currentLocationCompleter!.complete(null);
+          }
           return;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
         print('LocationService: Location permission denied forever');
-        _currentLocationCompleter!.complete(null);
+        if (throwOnError) {
+          _currentLocationCompleter!.completeError(
+            LocationPermissionDeniedException(
+              'Location permission permanently denied',
+            ),
+          );
+        } else {
+          _currentLocationCompleter!.complete(null);
+        }
         return;
       }
 
       print('LocationService: Getting current position...');
 
-      // Single timeout approach - let Geolocator handle internal timeouts
       final position = await Geolocator.getCurrentPosition(
         locationSettings: LocationSettings(
           accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 25), // Give Geolocator 25 seconds
+          timeLimit: const Duration(seconds: 25),
         ),
+        desiredAccuracy: LocationAccuracy.low,
+        timeLimit: const Duration(seconds: 25),
       ).timeout(
         _locationTimeout,
         onTimeout: () {
@@ -113,10 +154,22 @@ class LocationService {
       _currentLocationCompleter!.complete(position);
     } on TimeoutException catch (e) {
       print('LocationService: Caught TimeoutException: $e');
-      _currentLocationCompleter!.complete(null);
+      if (throwOnError) {
+        _currentLocationCompleter!.completeError(
+          CustomLocationException('Location request timed out'),
+        );
+      } else {
+        _currentLocationCompleter!.complete(null);
+      }
     } catch (e) {
       print('LocationService: Error getting location: $e');
-      _currentLocationCompleter!.complete(null);
+      if (throwOnError) {
+        _currentLocationCompleter!.completeError(
+          CustomLocationException('Failed to get location: $e'),
+        );
+      } else {
+        _currentLocationCompleter!.complete(null);
+      }
     }
   }
 
@@ -138,7 +191,7 @@ class LocationService {
     return null;
   }
 
-  // Clear cached location (useful for testing or when user moves significantly)
+  // Clear cached location
   void clearLocationCache() {
     _cachedLocation = null;
     _lastLocationTime = null;
@@ -149,7 +202,7 @@ class LocationService {
     return getCachedLocation() != null;
   }
 
-  // Your existing utility methods
+  // Utility methods
   double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
     const R = 6371.0;
     final dLat = _degreesToRadians(lat2 - lat1);

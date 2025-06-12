@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 
-import '../config/dev_config.dart';
 import '../mixins/language_change_handler_mixin.dart';
 import '../models/heritage_site.dart';
 import '../screens/heritage_site_detail_screen.dart';
@@ -133,68 +132,46 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
     FocusScope.of(context).unfocus();
 
     final currentLanguageCode = getCurrentLanguageCode();
-
     setState(() => _isLoading = true);
 
     try {
       Position? position;
       List<HeritageSite> sites;
 
-      // Get location based on mode
       if (widget.mode == SiteListMode.nearby) {
-        // For nearby mode, we need explicit location handling like the original
-        if (DevConfig.isDevelopmentMode) {
-          position = DevConfig.devLocation;
-        } else {
-          bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-          if (!serviceEnabled) {
-            _showError(getLocalizedString('location_service_disabled'));
-            return;
-          }
-
-          LocationPermission permission = await Geolocator.checkPermission();
-          if (permission == LocationPermission.denied) {
-            permission = await Geolocator.requestPermission();
-            if (permission == LocationPermission.denied) {
-              _showError(getLocalizedString('location_permission_denied'));
-              return;
-            }
-          }
-
-          if (permission == LocationPermission.deniedForever) {
+        // For nearby mode, we need location - use throwOnError to get specific error messages
+        try {
+          position = await _locationService.getCurrentLocation(
+            throwOnError: true,
+          );
+          _userLocation = position;
+        } on LocationServiceNotEnabledException {
+          _showError(getLocalizedString('location_service_disabled'));
+          return;
+        } on LocationPermissionDeniedException catch (e) {
+          if (e.message.contains('permanently')) {
             _showError(
               getLocalizedString('location_permission_permanent_denied'),
             );
-            return;
+          } else {
+            _showError(getLocalizedString('location_permission_denied'));
           }
-
-          position = await Geolocator.getCurrentPosition(
-            locationSettings: LocationSettings(
-              accuracy: LocationAccuracy.low,
-              timeLimit: const Duration(seconds: 10),
-            ),
-          );
+          return;
+        } on CustomLocationException {
+          _showError(getLocalizedString('location_error'));
+          return;
         }
-        _userLocation = position;
 
         // Get nearby sites
         sites = await _heritageSiteService.getNearbyHeritageSites(
-          position.latitude,
+          position!.latitude,
           position.longitude,
           100.0,
           languageCode: currentLanguageCode,
         );
       } else {
-        // For all sites mode, use the location service (can handle failures gracefully)
-        if (DevConfig.isDevelopmentMode) {
-          position = DevConfig.devLocation;
-        } else {
-          try {
-            position = await _locationService.getCurrentLocation();
-          } catch (e) {
-            print('Location error (non-critical): $e');
-          }
-        }
+        // For all sites mode, try to get location but don't fail if we can't
+        position = await _locationService.getCurrentLocation();
         _userLocation = position;
 
         sites = await _heritageSiteService.getAllSites(
