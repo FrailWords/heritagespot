@@ -5,8 +5,6 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 
-import 'supabase_service.dart';
-
 class CachedImageManager {
   static final CachedImageManager _instance = CachedImageManager._internal();
 
@@ -14,7 +12,8 @@ class CachedImageManager {
 
   CachedImageManager._internal();
 
-  final _supabaseService = SupabaseService();
+  static const _storageBase =
+      'https://oractcdaawvxljgdwcpt.supabase.co/storage/v1/object/public/site-images';
   Directory? _cacheDir;
 
   // Initialize cache directory
@@ -67,12 +66,7 @@ class CachedImageManager {
       String imageName,
       ) async {
     try {
-      await _supabaseService.initialize();
-
-      // Get image URL from Supabase
-      final imageUrl = _supabaseService.getImageUrl(siteId, imageName);
-
-      // Download the image
+      final imageUrl = '$_storageBase/$siteId/$imageName';
       final response = await http.get(Uri.parse(imageUrl));
       if (response.statusCode != 200) {
         throw Exception('Failed to download image: ${response.statusCode}');

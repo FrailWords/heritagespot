@@ -71,6 +71,9 @@ flutter:
     # Environment configuration
     - .env
 
+    # Offline database bundle
+    - assets/heritage_spot.db.gz
+
     # Common assets
     - assets/fonts/
     - assets/images/

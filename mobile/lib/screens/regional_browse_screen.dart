@@ -1,4 +1,3 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:heritage_spot/models/state.dart';
@@ -12,7 +11,6 @@ import '../models/region.dart' as app_region;
 import '../providers/language_provider.dart';
 import '../services/heritage_site_service.dart';
 import '../services/location_service.dart';
-import '../services/network_service.dart';
 import '../theme/heritage_theme.dart';
 import '../widgets/heritage_site_card.dart';
 import '../widgets/site_card_skeleton.dart';
@@ -35,11 +33,9 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     with AutomaticKeepAliveClientMixin, LanguageChangeHandlerMixin {
   final _heritageSiteService = HeritageSiteService();
   final _locationService = LocationService();
-  final _networkService = NetworkService();
   final RefreshController _refreshController = RefreshController();
   bool _isLoading = true;
   List<app_region.Region> _regions = [];
-  bool _isOffline = false;
 
   // Selected region and state for filtering
   String? _selectedRegionId;
@@ -79,7 +75,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
   void initState() {
     super.initState();
     _selectedSiteType = widget.initialSiteType;
-    _checkConnectivity();
     _loadRegions();
     _scrollController.addListener(_scrollListener);
   }
@@ -121,63 +116,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     }
   }
 
-  void _checkConnectivity() async {
-    final isConnected = await _networkService.isConnected();
-    setState(() {
-      _isOffline = !isConnected;
-    });
-
-    _networkService.connectivityStream.listen((result) {
-      final wasOffline = _isOffline;
-      final isNowOffline = result == ConnectivityResult.none;
-
-      setState(() {
-        _isOffline = isNowOffline;
-      });
-
-      if (wasOffline && !isNowOffline) {
-        _checkForUpdatesInBackground();
-      }
-    });
-  }
-
-  Future<void> _checkForUpdatesInBackground() async {
-    try {
-      final needsUpdate = await _heritageSiteService.needsDataUpdate();
-      if (needsUpdate) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(getLocalizedString('updating_data')),
-              duration: Duration(seconds: 2),
-              backgroundColor: HeritageTheme.primary,
-            ),
-          );
-        }
-
-        await _heritageSiteService.loadHeritageSiteDataFromSupabase(
-          forceRefresh: true,
-        );
-
-        setState(() {
-          _regionSitesCache.clear();
-          _stateSitesCache.clear();
-        });
-
-        if (_browseMode == BrowseMode.regions) {
-          _loadRegions();
-        } else if (_browseMode == BrowseMode.states &&
-            _selectedRegionId != null) {
-          _loadSitesByRegion(_selectedRegionId!);
-        } else if (_browseMode == BrowseMode.sites &&
-            _selectedStateId != null) {
-          _loadSitesByState(_selectedStateId!);
-        }
-      }
-    } catch (e) {
-      debugPrint('Error checking for updates: $e');
-    }
-  }
 
   Future<void> _tryGetUserLocation() async {
     try {
@@ -202,11 +140,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     setState(() => _isLoading = true);
 
     try {
-      final dataLoaded = await _heritageSiteService.isDataAlreadyLoaded();
-      if (!dataLoaded) {
-        await _heritageSiteService.preloadEssentialData();
-      }
-
       final regions = await _heritageSiteService.loadRegionalHeritageSiteData();
       await _updateSiteTypeCounts();
 
@@ -579,41 +512,6 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
         onRefresh: _onRefresh,
         child: Column(
           children: [
-            // Offline indicator
-            if (_isOffline)
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: HeritageTheme.tertiaryLight,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: HeritageTheme.tertiary.withOpacity(0.3),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.wifi_off,
-                      color: HeritageTheme.secondary,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        getLocalizedString('offline_mode'),
-                        style: HeritageTheme.bodyMedium.copyWith(
-                          color: HeritageTheme.secondary, // Brown text
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
             // Site type filters
             if (_browseMode == BrowseMode.sites) _buildSiteTypeSelector(),
 

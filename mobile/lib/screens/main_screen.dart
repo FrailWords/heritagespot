@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -8,7 +7,6 @@ import '../mixins/language_change_handler_mixin.dart';
 import '../screens/regional_browse_screen.dart';
 import '../screens/splash_screen.dart';
 import '../services/heritage_site_service.dart';
-import '../services/network_service.dart';
 import '../theme/heritage_theme.dart';
 import '../widgets/heritage_burger_menu.dart';
 import 'home_tab_screen.dart';
@@ -29,12 +27,10 @@ class MainScreenWithBottomNav extends StatefulWidget {
 class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav>
     with LanguageChangeHandlerMixin {
   final _heritageSiteService = HeritageSiteService();
-  final _networkService = NetworkService();
   bool _hasScrolled = false;
 
   late int _selectedIndex;
   bool _showLoadingOverlay = true;
-  bool _isOffline = false;
 
   // Loading progress
   double _loadingProgress = 0.0;
@@ -46,7 +42,6 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav>
     super.initState();
     _selectedIndex = widget.initialTabIndex;
     _startLoadingAnimation();
-    _checkConnectivity();
   }
 
   @override
@@ -96,19 +91,6 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav>
         _selectedIndex = index;
       });
     }
-  }
-
-  void _checkConnectivity() async {
-    final isConnected = await _networkService.isConnected();
-    setState(() {
-      _isOffline = !isConnected;
-    });
-
-    _networkService.connectivityStream.listen((result) {
-      setState(() {
-        _isOffline = result == ConnectivityResult.none;
-      });
-    });
   }
 
   void _startLoadingAnimation() {

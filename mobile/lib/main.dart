@@ -1,27 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:heritage_spot/screens/main_screen.dart';
 import 'package:provider/provider.dart';
 
 import './providers/language_provider.dart';
 import './screens/splash_screen.dart';
+import './services/database_service.dart';
 import './services/deep_link_manager.dart';
-import './services/heritage_site_service.dart';
-import './services/supabase_service.dart';
-import './services/version_manager.dart';
 import './theme/heritage_theme.dart';
 
 void main() async {
-  // Ensure Flutter bindings are initialized
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Initialize environment variables
-  await dotenv.load(fileName: ".env");
-
-  // Run app immediately with splash screen, then initialize in background
-  runApp(AppInitializer());
+  runApp(const AppInitializer());
 }
 
 class AppInitializer extends StatefulWidget {
@@ -76,113 +67,21 @@ class _AppInitializerState extends State<AppInitializer> {
 
   Future<void> _initializeApp() async {
     try {
-      // Pre-load basic data with status updates
-      setState(() {
-        _initializationStatus = "Checking app version...";
-      });
-
-      // Initialize Supabase early
-      final supabaseService = SupabaseService();
-      try {
-        await supabaseService.initialize();
-      } catch (e) {
-        print('Supabase initialization error: $e');
-        // Continue anyway as we might have cached data
-      }
-
-      // Version check and cache clearing
-      if (await VersionManager.shouldClearCache()) {
-        setState(() {
-          _initializationStatus = "Updating cache...";
-        });
-        await VersionManager.clearAllCaches();
-      }
-
-      // Check for data updates from Supabase
-      setState(() {
-        _initializationStatus = "Checking for data updates...";
-      });
-
-      final needsUpdate = await VersionManager.checkForDataUpdates();
-      if (needsUpdate) {
-        setState(() {
-          _initializationStatus = "New data available, updating...";
-        });
-      }
-
-      // Wait for loading animation to show initial messages
-      await Future.delayed(Duration(milliseconds: 500));
+      setState(() => _initializationStatus = "Preparing database...");
+      // Decompress the bundled DB on first launch (no-op on subsequent launches)
+      await DatabaseService().initialize();
     } catch (e) {
-      print('Error in version check: $e');
+      print('Database initialization error: $e');
+      setState(() => _initializationStatus = "Error loading database");
     }
-
-    try {
-      setState(() {
-        _initializationStatus = "Loading data...";
-      });
-
-      print("Loading heritage site data...");
-      final service = HeritageSiteService();
-
-      // Check if we need to load site data
-      bool dataLoaded = await service.isDataAlreadyLoaded();
-
-      if (!dataLoaded) {
-        setState(() {
-          _initializationStatus = "Loading heritage site data...";
-        });
-
-        // Load data from Supabase
-        try {
-          await Future.delayed(Duration.zero, () async {
-            await service.loadHeritageSiteDataFromSupabase();
-            // Removed the private method call as noted in the original code
-          }).timeout(
-            const Duration(seconds: 60),
-            // Increased timeout for network operations
-            onTimeout: () {
-              print("Heritage site data loading timed out!");
-              setState(() {
-                _initializationStatus =
-                    "Data loading taking longer than expected...";
-              });
-            },
-          );
-          print("Heritage site data loaded");
-        } catch (e) {
-          print("Data loading error: $e");
-        }
-      } else {
-        setState(() {
-          _initializationStatus = "Using cached heritage site data...";
-        });
-        print("Heritage site data already loaded, using cached data");
-      }
-
-      print("Data initialization complete");
-    } catch (e) {
-      print("Error initializing data: $e");
-      setState(() {
-        _initializationStatus = "Error: Unable to initialize data";
-      });
-    }
-
-    // Ensure the splash screen is shown for at least 2 seconds
-    await Future.delayed(Duration(seconds: 1));
 
     if (mounted) {
-      // Complete the progress bar
       setState(() {
         _loadingProgress = 1.0;
         _initializationStatus = "Ready!";
       });
-
-      // Short delay to show 100% completion
-      await Future.delayed(Duration(milliseconds: 300));
-
-      setState(() {
-        _isInitialized = true;
-      });
+      await Future.delayed(const Duration(milliseconds: 300));
+      setState(() => _isInitialized = true);
     }
   }
 
