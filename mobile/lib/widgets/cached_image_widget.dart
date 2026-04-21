@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../services/cached_image_manager.dart';
@@ -7,7 +5,7 @@ import '../theme/heritage_theme.dart';
 
 class CachedImageWidget extends StatefulWidget {
   final String siteId;
-  final String imageName;
+  final String imageName; // kept for API compatibility, not used (always main.jpg)
   final double? width;
   final double? height;
   final BoxFit fit;
@@ -29,9 +27,8 @@ class CachedImageWidget extends StatefulWidget {
 
 class _CachedImageWidgetState extends State<CachedImageWidget> {
   final _imageManager = CachedImageManager();
-  String? _imagePath;
+  ImageProvider? _provider;
   bool _isLoading = true;
-  bool _hasError = false;
 
   @override
   void initState() {
@@ -42,114 +39,50 @@ class _CachedImageWidgetState extends State<CachedImageWidget> {
   @override
   void didUpdateWidget(CachedImageWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.siteId != widget.siteId ||
-        oldWidget.imageName != widget.imageName) {
-      _loadImage();
-    }
+    if (oldWidget.siteId != widget.siteId) _loadImage();
   }
 
   Future<void> _loadImage() async {
     if (!mounted) return;
+    setState(() { _isLoading = true; _provider = null; });
 
-    setState(() {
-      _isLoading = true;
-      _hasError = false;
-      _imagePath = null;
-    });
+    final provider = await _imageManager.getImage(widget.siteId);
 
-    try {
-      final path = await _imageManager.getImagePath(
-        widget.siteId,
-        widget.imageName,
-      );
-
-      if (path != null) {
-        if (mounted) {
-          setState(() {
-            _imagePath = path;
-            _isLoading = false;
-          });
-        }
-        return;
-      }
-
-      // If not in cache, try to use placeholder
-      final placeholder = await _imageManager.getPlaceholderPath();
-
-      if (mounted) {
-        setState(() {
-          _imagePath = placeholder;
-          _isLoading = false;
-          _hasError = placeholder == null;
-        });
-      }
-    } catch (e) {
-      print('Error loading image: $e');
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _hasError = true;
-        });
-      }
-    }
+    if (mounted) setState(() { _provider = provider; _isLoading = false; });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return _buildLoadingWidget();
-    }
+    if (_isLoading) return _placeholder(showSpinner: true);
+    if (_provider == null) return _placeholder(showSpinner: false);
 
-    if (_hasError || _imagePath == null) {
-      return _buildErrorWidget();
-    }
-
-    final imageWidget = Image.file(
-      File(_imagePath!),
+    final img = Image(
+      image: _provider!,
       width: widget.width,
       height: widget.height,
       fit: widget.fit,
-      errorBuilder: (context, error, stackTrace) {
-        print('Error rendering image: $error');
-        return _buildErrorWidget();
-      },
+      errorBuilder: (_, __, ___) => _placeholder(showSpinner: false),
     );
 
-    if (widget.borderRadius != null) {
-      return ClipRRect(borderRadius: widget.borderRadius!, child: imageWidget);
-    }
-
-    return imageWidget;
+    return widget.borderRadius != null
+        ? ClipRRect(borderRadius: widget.borderRadius!, child: img)
+        : img;
   }
 
-  Widget _buildLoadingWidget() {
+  Widget _placeholder({required bool showSpinner}) {
     return Container(
       width: widget.width,
       height: widget.height,
       decoration: BoxDecoration(
-        color: HeritageTheme.divider,
-        borderRadius: widget.borderRadius,
-      ),
-      child: const Center(
-        child: CircularProgressIndicator(color: HeritageTheme.primary),
-      ),
-    );
-  }
-
-  Widget _buildErrorWidget() {
-    return Container(
-      width: widget.width,
-      height: widget.height,
-      decoration: BoxDecoration(
-        color: HeritageTheme.divider,
+        color: HeritageTheme.tertiaryLight,
         borderRadius: widget.borderRadius,
       ),
       child: Center(
-        child: Icon(
-          Icons.image_not_supported,
-          color: HeritageTheme.textLight,
-          size: 24,
-        ),
+        child: showSpinner
+            ? const CircularProgressIndicator(
+                color: HeritageTheme.secondary, strokeWidth: 2)
+            : Icon(Icons.image_not_supported,
+                color: HeritageTheme.primaryLight, size: 24),
       ),
     );
   }

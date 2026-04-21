@@ -74,6 +74,9 @@ flutter:
     # Offline database bundle
     - assets/heritage_spot.db.gz
 
+    # Bundled site cover images
+    - assets/images/sites/
+
     # Common assets
     - assets/fonts/
     - assets/images/
