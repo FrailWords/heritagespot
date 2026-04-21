@@ -46,6 +46,10 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
   Position? _userLocation;
   String _selectedSiteType = 'all';
 
+  // Search
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
   // Pagination
   final int _initialPageSize = 5;
   bool _isLoadingMore = false;
@@ -72,13 +76,16 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
   void dispose() {
     _refreshController.dispose();
     _scrollController.dispose();
+    _searchController.dispose();
     disposeLanguageHandler();
     super.dispose();
   }
 
   @override
   void onLanguageChanged(String newLanguageCode) {
+    _searchController.clear();
     setState(() {
+      _searchQuery = '';
       _isFirstLoad = true;
       _isLoading = true;
       _sites = [];
@@ -110,6 +117,23 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
     }
   }
 
+  List<HeritageSite> get _filteredSites {
+    if (_searchQuery.isEmpty) return _allLoadedSites;
+    final q = _searchQuery.toLowerCase();
+    return _allLoadedSites.where((s) => s.name.toLowerCase().contains(q)).toList();
+  }
+
+  void _onSearchChanged(String query) {
+    setState(() {
+      _searchQuery = query.trim();
+      final filtered = _filteredSites;
+      _sites = filtered.length > _initialPageSize
+          ? filtered.sublist(0, _initialPageSize)
+          : filtered;
+      _hasMoreItems = filtered.length > _initialPageSize;
+    });
+  }
+
   void _loadMoreSites() {
     if (_allLoadedSites.isEmpty || _isLoadingMore || !_hasMoreItems) return;
 
@@ -117,14 +141,15 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
       _isLoadingMore = true;
     });
 
+    final filtered = _filteredSites;
     final currentCount = _sites.length;
-    final nextBatchSize = 10;
-    final endIndex = min(currentCount + nextBatchSize, _allLoadedSites.length);
+    const nextBatchSize = 10;
+    final endIndex = min(currentCount + nextBatchSize, filtered.length);
 
     setState(() {
-      _sites = _allLoadedSites.sublist(0, endIndex);
+      _sites = filtered.sublist(0, endIndex);
       _isLoadingMore = false;
-      _hasMoreItems = endIndex < _allLoadedSites.length;
+      _hasMoreItems = endIndex < filtered.length;
     });
   }
 
@@ -269,7 +294,6 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
           // Custom header if provided
           if (widget.header != null) widget.header!,
 
-          // Site type selector (only show for 'all' mode or when we have sites)
           if (widget.mode == SiteListMode.all)
             Padding(
               padding: const EdgeInsets.only(
@@ -278,9 +302,36 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
                 top: 16,
                 bottom: 8,
               ),
-              child: Text(
-                getLocalizedString("browse_by_type"),
-                style: HeritageTheme.headingSmall,
+              child: TextField(
+                controller: _searchController,
+                onChanged: _onSearchChanged,
+                style: HeritageTheme.bodyMedium,
+                decoration: InputDecoration(
+                  hintText: getLocalizedString('search_sites'),
+                  hintStyle: HeritageTheme.bodyMedium.copyWith(
+                    color: HeritageTheme.neutral2,
+                  ),
+                  prefixIcon: const Icon(Icons.search, size: 20,
+                      color: HeritageTheme.neutral2),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, size: 18,
+                              color: HeritageTheme.neutral2),
+                          onPressed: () {
+                            _searchController.clear();
+                            _onSearchChanged('');
+                          },
+                        )
+                      : null,
+                  contentPadding: const EdgeInsets.symmetric(
+                      vertical: 10, horizontal: 12),
+                  filled: true,
+                  fillColor: HeritageTheme.tertiaryLight,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
               ),
             ),
 
