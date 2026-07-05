@@ -28,11 +28,6 @@ dependencies:
   crypto: ^3.0.6
   path: ^1.9.1
 
-  # Supabase dependencies
-  supabase_flutter: ^2.9.0
-  flutter_dotenv: ^5.2.1
-  connectivity_plus: ^6.1.3
-
   # Deep linking
   app_links: ^6.4.0
 
@@ -46,7 +41,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
-  google_fonts: ^6.2.1
+  google_fonts: ^8.0.2
 
   icon_decoration: ^2.1.0
 
@@ -68,9 +63,6 @@ flutter:
   uses-material-design: true
 
   assets:
-    # Environment configuration
-    - .env
-
     # Offline database bundle
     - assets/heritage_spot.db.gz
 
