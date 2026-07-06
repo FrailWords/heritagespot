@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/heritage_site.dart';
@@ -345,14 +344,6 @@ class HeritageSiteService {
     } catch (_) {
       return false;
     }
-  }
-
-  Future<void> loadHeritageSiteDataFromSupabase({
-    String? languageCode,
-    String? siteType,
-    bool forceRefresh = false,
-  }) async {
-    debugPrint('loadHeritageSiteDataFromSupabase: no-op (offline SQLite mode)');
   }
 
   // ── Search cache ────────────────────────────────────────────────────────────

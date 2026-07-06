@@ -9,5 +9,4 @@ class Assets {
   static const String iconIcon = 'assets/icon/icon.png';
   static const String logosHorizontal = 'assets/images/logos/horizontal.png';
   static const String logosVertical = 'assets/images/logos/vertical.png';
-  static const String mobile = '.env';
 }

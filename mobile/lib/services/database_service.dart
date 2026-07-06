@@ -9,7 +9,7 @@ class DatabaseService {
   static const _assetPath = 'assets/heritage_spot.db.gz';
   static const _dbFileName = 'heritage_spot.db';
   // Bump this when you ship a new heritage_spot.db.gz
-  static const _dbVersion = 1;
+  static const _dbVersion = 2;
   static const _versionKey = 'db_asset_version';
 
   static Database? _db;

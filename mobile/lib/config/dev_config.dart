@@ -22,8 +22,4 @@ class DevConfig {
 
   // Enable this to show debug overlays
   static const bool showDebugOverlay = false;
-
-  // Enable this to simulate network delays
-  static const bool simulateNetworkDelay = false;
-  static const Duration networkDelay = Duration(milliseconds: 800);
 }

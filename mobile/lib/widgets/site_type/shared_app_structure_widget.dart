@@ -9,7 +9,6 @@ class SharedAppStructure extends StatelessWidget {
   final Function(int) onItemTapped;
   final Function(int) onNavigate;
   final String Function(String) getLocalizedString;
-  final bool showOfflineIndicator;
 
   const SharedAppStructure({
     Key? key,
@@ -18,7 +17,6 @@ class SharedAppStructure extends StatelessWidget {
     required this.onItemTapped,
     required this.onNavigate,
     required this.getLocalizedString,
-    this.showOfflineIndicator = false,
   }) : super(key: key);
 
   @override
@@ -52,45 +50,7 @@ class SharedAppStructure extends StatelessWidget {
       endDrawer: HeritageBurgerMenu(onNavigate: onNavigate),
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            // Offline indicator
-            if (showOfflineIndicator)
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: HeritageTheme.tertiaryLight,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: HeritageTheme.tertiary.withOpacity(0.3),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.wifi_off,
-                      color: HeritageTheme.secondary,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        getLocalizedString('offline_mode'),
-                        style: HeritageTheme.bodyMedium.copyWith(
-                          color: HeritageTheme.secondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            Expanded(child: body),
-          ],
-        ),
+        child: Column(children: [Expanded(child: body)]),
       ),
       bottomNavigationBar: Container(
         height: 80,
