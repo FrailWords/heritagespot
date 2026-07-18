@@ -68,14 +68,6 @@ flutter:
     - assets/images/sites/
 
     # Common assets
-    - assets/fonts/
     - assets/images/
     - assets/images/common/
     - assets/images/logos/
-
-  fonts:
-    - family: Poppins
-      fonts:
-        - asset: assets/fonts/Poppins-Regular.ttf
-        - asset: assets/fonts/Poppins-Bold.ttf
-          weight: 700
