@@ -43,6 +43,7 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
   List<HeritageSite> _sites = [];
   bool _isLoading = true;
   bool _isFirstLoad = true;
+  bool _isBackgroundLoading = false;
   Position? _userLocation;
   String _selectedSiteType = 'all';
 
@@ -135,7 +136,12 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
   }
 
   void _loadMoreSites() {
-    if (_allLoadedSites.isEmpty || _isLoadingMore || !_hasMoreItems) return;
+    if (_allLoadedSites.isEmpty ||
+        _isLoadingMore ||
+        _isBackgroundLoading ||
+        !_hasMoreItems) {
+      return;
+    }
 
     setState(() {
       _isLoadingMore = true;
@@ -194,40 +200,79 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
           100.0,
           languageCode: currentLanguageCode,
         );
-      } else {
-        // For all sites mode, try to get location but don't fail if we can't
-        position = await _locationService.getCurrentLocation();
-        _userLocation = position;
+        // Filter by site type if needed
+        if (_selectedSiteType != 'all') {
+          sites =
+              sites.where((site) => site.type == _selectedSiteType).toList();
+        }
 
-        sites = await _heritageSiteService.getAllSites(
+        final sortedSites = _sortSitesByDistance(sites, position);
+
+        _allLoadedSites = sortedSites;
+
+        final initialSites =
+            sortedSites.length > _initialPageSize
+                ? sortedSites.sublist(0, _initialPageSize)
+                : sortedSites;
+
+        if (mounted) {
+          setState(() {
+            _sites = initialSites;
+            _isFirstLoad = false;
+            _hasMoreItems = sortedSites.length > _initialPageSize;
+            _heritageSiteService.cacheSearchResults(sortedSites);
+          });
+        }
+      } else {
+        // Don't block the list on the GPS fix — fetch a fast first page and
+        // location concurrently, show the page immediately, then fill in the
+        // rest (which needs the full set decoded to sort correctly by
+        // distance) in the background.
+        final positionFuture = _locationService.getCurrentLocation();
+        final firstPage = await _heritageSiteService.getAllSites(
+          languageCode: currentLanguageCode,
+          siteType: _selectedSiteType != 'all' ? _selectedSiteType : null,
+          limit: _initialPageSize,
+        );
+
+        if (mounted) {
+          setState(() {
+            _sites = firstPage;
+            _allLoadedSites = firstPage;
+            _isFirstLoad = false;
+            _isLoading = false;
+            _isBackgroundLoading = true;
+            _hasMoreItems = true;
+          });
+        }
+
+        final resolvedPosition = await positionFuture;
+        _userLocation = resolvedPosition;
+
+        final allSites = await _heritageSiteService.getAllSites(
           languageCode: currentLanguageCode,
           siteType: _selectedSiteType != 'all' ? _selectedSiteType : null,
         );
-      }
 
-      // Filter by site type if needed
-      if (_selectedSiteType != 'all') {
-        sites = sites.where((site) => site.type == _selectedSiteType).toList();
-      }
+        final sortedSites = resolvedPosition != null
+            ? _sortSitesByDistance(allSites, resolvedPosition)
+            : allSites;
 
-      // Sort by distance if we have location
-      final sortedSites =
-          position != null ? _sortSitesByDistance(sites, position) : sites;
+        _allLoadedSites = sortedSites;
 
-      _allLoadedSites = sortedSites;
+        final initialSites = sortedSites.length > _initialPageSize
+            ? sortedSites.sublist(0, _initialPageSize)
+            : sortedSites;
 
-      final initialSites =
-          sortedSites.length > _initialPageSize
-              ? sortedSites.sublist(0, _initialPageSize)
-              : sortedSites;
-
-      if (mounted) {
-        setState(() {
-          _sites = initialSites;
-          _isFirstLoad = false;
-          _hasMoreItems = sortedSites.length > _initialPageSize;
-          _heritageSiteService.cacheSearchResults(sortedSites);
-        });
+        if (mounted) {
+          setState(() {
+            _sites = initialSites;
+            _isBackgroundLoading = false;
+            _hasMoreItems = sortedSites.length > _initialPageSize;
+            _heritageSiteService.cacheSearchResults(sortedSites);
+          });
+        }
+        return;
       }
     } catch (e) {
       if (mounted) {
@@ -239,7 +284,10 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
       }
     } finally {
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() {
+          _isLoading = false;
+          _isBackgroundLoading = false;
+        });
       }
     }
   }

@@ -31,7 +31,11 @@ class LocationService {
 
   LocationService._internal();
 
-  Completer<Position?>? _currentLocationCompleter;
+  // Shared in-flight fetch. Every concurrent caller awaits the SAME future and
+  // independently decides whether to surface its error, based on its own
+  // throwOnError flag — the underlying fetch always resolves to a real
+  // position or a real exception, never silently to null.
+  Completer<Position>? _currentLocationCompleter;
   Position? _cachedLocation;
   DateTime? _lastLocationTime;
 
@@ -56,21 +60,28 @@ class LocationService {
       }
     }
 
-    // If a request is already in progress, return its future
-    if (_currentLocationCompleter != null &&
-        !_currentLocationCompleter!.isCompleted) {
+    if (_currentLocationCompleter == null ||
+        _currentLocationCompleter!.isCompleted) {
+      _currentLocationCompleter = Completer<Position>();
+      _performLocationRequest();
+    } else {
       print(
-        'LocationService: Request already in progress, returning existing future',
+        'LocationService: Request already in progress, awaiting shared future',
       );
-      return _currentLocationCompleter!.future;
     }
 
-    _currentLocationCompleter = Completer<Position?>();
-    _performLocationRequest(throwOnError: throwOnError);
-    return _currentLocationCompleter!.future;
+    try {
+      return await _currentLocationCompleter!.future;
+    } catch (e) {
+      if (throwOnError) {
+        if (e is CustomLocationException) rethrow;
+        throw CustomLocationException('Failed to get location: $e');
+      }
+      return null;
+    }
   }
 
-  Future<void> _performLocationRequest({bool throwOnError = false}) async {
+  Future<void> _performLocationRequest() async {
     try {
       if (DevConfig.isDevelopmentMode) {
         print('LocationService: Development mode, returning dev location');
@@ -83,13 +94,9 @@ class LocationService {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         print('LocationService: Location service not enabled');
-        if (throwOnError) {
-          _currentLocationCompleter!.completeError(
-            LocationServiceNotEnabledException(),
-          );
-        } else {
-          _currentLocationCompleter!.complete(null);
-        }
+        _currentLocationCompleter!.completeError(
+          LocationServiceNotEnabledException(),
+        );
         return;
       }
 
@@ -100,28 +107,20 @@ class LocationService {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
           print('LocationService: Location permission denied again');
-          if (throwOnError) {
-            _currentLocationCompleter!.completeError(
-              LocationPermissionDeniedException('Location permission denied'),
-            );
-          } else {
-            _currentLocationCompleter!.complete(null);
-          }
+          _currentLocationCompleter!.completeError(
+            LocationPermissionDeniedException('Location permission denied'),
+          );
           return;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
         print('LocationService: Location permission denied forever');
-        if (throwOnError) {
-          _currentLocationCompleter!.completeError(
-            LocationPermissionDeniedException(
-              'Location permission permanently denied',
-            ),
-          );
-        } else {
-          _currentLocationCompleter!.complete(null);
-        }
+        _currentLocationCompleter!.completeError(
+          LocationPermissionDeniedException(
+            'Location permission permanently denied',
+          ),
+        );
         return;
       }
 
@@ -154,22 +153,14 @@ class LocationService {
       _currentLocationCompleter!.complete(position);
     } on TimeoutException catch (e) {
       print('LocationService: Caught TimeoutException: $e');
-      if (throwOnError) {
-        _currentLocationCompleter!.completeError(
-          CustomLocationException('Location request timed out'),
-        );
-      } else {
-        _currentLocationCompleter!.complete(null);
-      }
+      _currentLocationCompleter!.completeError(
+        CustomLocationException('Location request timed out'),
+      );
     } catch (e) {
       print('LocationService: Error getting location: $e');
-      if (throwOnError) {
-        _currentLocationCompleter!.completeError(
-          CustomLocationException('Failed to get location: $e'),
-        );
-      } else {
-        _currentLocationCompleter!.complete(null);
-      }
+      _currentLocationCompleter!.completeError(
+        CustomLocationException('Failed to get location: $e'),
+      );
     }
   }
 

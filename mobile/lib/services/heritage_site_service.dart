@@ -80,15 +80,22 @@ class HeritageSiteService {
   Future<List<HeritageSite>> getAllSites({
     String? languageCode,
     String? siteType,
+    int? limit,
   }) async {
     final lang = languageCode ?? await getCurrentLanguageCode();
-    final sites = await _queryAllSites(lang, siteType);
+    final sites = await _queryAllSites(lang, siteType, limit: limit);
     if (sites.isNotEmpty) return sites;
-    if (lang != DEFAULT_LANGUAGE) return _queryAllSites(DEFAULT_LANGUAGE, siteType);
+    if (lang != DEFAULT_LANGUAGE) {
+      return _queryAllSites(DEFAULT_LANGUAGE, siteType, limit: limit);
+    }
     return [];
   }
 
-  Future<List<HeritageSite>> _queryAllSites(String lang, String? siteType) async {
+  Future<List<HeritageSite>> _queryAllSites(
+    String lang,
+    String? siteType, {
+    int? limit,
+  }) async {
     final db = await _db.database;
     final where = siteType != null && siteType != 'all'
         ? 'language_code = ? AND type = ?'
@@ -101,6 +108,7 @@ class HeritageSiteService {
       columns: ['data'],
       where: where,
       whereArgs: args,
+      limit: limit,
     );
     return rows.map(_siteFromRow).toList();
   }
