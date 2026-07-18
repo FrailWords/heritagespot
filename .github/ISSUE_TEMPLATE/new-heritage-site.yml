@@ -1,0 +1,117 @@
+name: New Heritage Site
+description: Propose a heritage site (temple, mosque, church, fort, monument) to add to HeritageSpot
+title: "[New Site] "
+labels: ["site-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping grow HeritageSpot! A few notes before you start:
+        - Write in **English** — we handle translation into the other 9 languages ourselves once a site is accepted.
+        - Partial submissions are fine — leave anything you don't know blank, we'll follow up.
+        - Submissions are reviewed manually before they're added to the app. See [CONTRIBUTING.md](../../blob/main/CONTRIBUTING.md#how-review-works) for how that works.
+
+  - type: input
+    id: name
+    attributes:
+      label: Site name
+    validations:
+      required: true
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Site type
+      options:
+        - temple
+        - mosque
+        - church
+        - monument (includes forts, palaces)
+        - other (describe below)
+    validations:
+      required: true
+
+  - type: input
+    id: address
+    attributes:
+      label: Address / location
+      description: Full address, city, state, PIN if known
+    validations:
+      required: true
+
+  - type: input
+    id: coordinates
+    attributes:
+      label: Coordinates (latitude, longitude)
+      description: If you know them — a Google Maps link works too, we can extract coordinates from it
+    validations:
+      required: false
+
+  - type: textarea
+    id: history
+    attributes:
+      label: History
+      description: Origin, key historical events, associated mythology or legends
+    validations:
+      required: false
+
+  - type: textarea
+    id: architecture
+    attributes:
+      label: Architecture
+      description: Style, main structures, current condition
+    validations:
+      required: false
+
+  - type: textarea
+    id: connected-figures
+    attributes:
+      label: Associated deities, saints, or historical figures
+    validations:
+      required: false
+
+  - type: textarea
+    id: visiting-info
+    attributes:
+      label: Visiting information
+      description: Opening hours, dress code, accessibility, general guidelines
+    validations:
+      required: false
+
+  - type: textarea
+    id: significance
+    attributes:
+      label: Why it matters
+      description: Religious, architectural, cultural, historical, or archaeological significance
+    validations:
+      required: true
+
+  - type: textarea
+    id: festivals
+    attributes:
+      label: Festivals or special occasions
+    validations:
+      required: false
+
+  - type: textarea
+    id: faq
+    attributes:
+      label: Common visitor questions (with answers)
+    validations:
+      required: false
+
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Where this information comes from — a website, a book, personal knowledge as a local, etc.
+    validations:
+      required: true
+
+  - type: textarea
+    id: photo
+    attributes:
+      label: Cover photo
+      description: Attach a photo directly here (drag and drop). Must be your own photo, or under a license that allows redistribution in a commercial app (CC0, CC-BY, public domain) — say which.
+    validations:
+      required: true
