@@ -236,6 +236,112 @@ SITES = [
             "common_queries": [],
         },
     },
+    {
+        "id": "qutub_minar",
+        "type": "monument",
+        "state_id": "delhi",
+        "data": {
+            "name": "Qutub Minar",
+            "type": "monument",
+            "location": {
+                "latitude": 28.5245, "longitude": 77.1855, "elevation": 238,
+                "address": "Mehrauli, New Delhi, Delhi 110030",
+                "directional_significance": {}, "nearby_landmarks": ["Mehrauli Archaeological Park"],
+            },
+            "history": {
+                "origin": "Construction started in 1192 by Qutb al-Din Aibak.",
+                "key_events": [], "mythology": [],
+            },
+            "architecture": {
+                "style": "Indo-Islamic architecture",
+                "main_structures": [{"name": "Minar", "description": "73-metre tapering tower.", "significance": "Tallest brick minaret in the world.", "features": ["Five distinct storeys"]}],
+                "conservation_status": "UNESCO World Heritage Site",
+            },
+            "deities": [], "saints": [], "historical_figures": [],
+            "visiting_info": {
+                "timings": {"daily": {"open": "07:00", "close": "17:00"}},
+                "dress_code": {"general": []}, "guidelines": [], "accessibility": {"general": []},
+            },
+            "significance": {
+                "religious": "", "architectural": "A masterpiece of Indo-Islamic Afghan architecture.",
+                "cultural": "One of the most visited monuments in Delhi.",
+                "historical": "", "archaeological": "", "educational": "",
+                "special_features": ["Unique fluted design"],
+            },
+            "festivals": [], "common_queries": [],
+        },
+    },
+    {
+        "id": "hawa_mahal",
+        "type": "monument",
+        "state_id": "rajasthan",
+        "data": {
+            "name": "Hawa Mahal",
+            "type": "monument",
+            "location": {
+                "latitude": 26.9239, "longitude": 75.8267, "elevation": 431,
+                "address": "Badi Choupad, Jaipur, Rajasthan 302002",
+                "directional_significance": {}, "nearby_landmarks": ["City Palace, Jaipur"],
+            },
+            "history": {
+                "origin": "Built in 1799 by Maharaja Sawai Pratap Singh.",
+                "key_events": [], "mythology": [],
+            },
+            "architecture": {
+                "style": "Rajput architecture",
+                "main_structures": [{"name": "Facade", "description": "Five-storey pyramidal facade with 953 small windows (jharokhas).", "significance": "Allowed royal women to observe street festivities unseen.", "features": ["Honeycomb structure"]}],
+                "conservation_status": "Actively maintained",
+            },
+            "deities": [], "saints": [], "historical_figures": [],
+            "visiting_info": {
+                "timings": {"daily": {"open": "09:00", "close": "16:30"}},
+                "dress_code": {"general": []}, "guidelines": [], "accessibility": {"general": []},
+            },
+            "significance": {
+                "religious": "", "architectural": "Iconic example of Rajput architecture, built without foundations.",
+                "cultural": "A symbol of Jaipur, the Pink City.",
+                "historical": "", "archaeological": "", "educational": "",
+                "special_features": ["953 windows for natural ventilation"],
+            },
+            "festivals": [], "common_queries": [],
+        },
+    },
+    {
+        "id": "ellora_caves",
+        "type": "monument",
+        "state_id": "maharashtra",
+        "data": {
+            "name": "Ellora Caves",
+            "type": "monument",
+            "location": {
+                "latitude": 20.0258, "longitude": 75.1780, "elevation": 588,
+                "address": "Aurangabad, Maharashtra 431102",
+                "directional_significance": {}, "nearby_landmarks": ["Ajanta Caves"],
+            },
+            "history": {
+                "origin": "Rock-cut cave complex built between the 6th and 10th centuries CE.",
+                "key_events": [], "mythology": [],
+            },
+            "architecture": {
+                "style": "Rock-cut architecture",
+                "main_structures": [{"name": "Kailasa Temple", "description": "Monolithic rock-cut Hindu temple.", "significance": "Largest single monolithic rock excavation in the world.", "features": ["Carved from a single rock"]}],
+                "conservation_status": "UNESCO World Heritage Site",
+            },
+            "deities": [], "saints": [], "historical_figures": [],
+            "visiting_info": {
+                "timings": {"daily": {"open": "09:00", "close": "17:00"}},
+                "dress_code": {"general": []}, "guidelines": ["Closed on Tuesdays"], "accessibility": {"general": []},
+            },
+            "significance": {
+                "religious": "Includes Buddhist, Hindu, and Jain monuments, reflecting religious harmony.",
+                "architectural": "Exceptional example of rock-cut architecture.",
+                "cultural": "Represents the artistic achievement of ancient India.",
+                "historical": "", "archaeological": "", "educational": "",
+                "special_features": ["34 caves spanning three religions"],
+            },
+            "festivals": [], "common_queries": [],
+        },
+    },
 ]
 
 
