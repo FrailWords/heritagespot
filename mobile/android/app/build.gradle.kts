@@ -73,6 +73,12 @@ android {
                 "proguard-rules.pro",
                 "additional-rules.pro"
             )
+            // Native debug symbols are Play-Console-only (never shipped to
+            // devices) and were ~78MB of the .aab. Not worth the upload/build
+            // time for a solo-dev app without native crash deobfuscation needs.
+            ndk {
+                debugSymbolLevel = "NONE"
+            }
         }
     }
 }
