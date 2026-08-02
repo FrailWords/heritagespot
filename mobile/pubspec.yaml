@@ -4,7 +4,7 @@ description: Explore heritage sites across India
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 2.1.0+8
+version: 3.1.0+11
 
 environment:
   sdk: ^3.7.0
@@ -13,7 +13,6 @@ dependencies:
   flutter:
     sdk: flutter
   sqflite: ^2.4.2
-  sqflite_common_ffi: ^2.3.5
   path_provider: ^2.1.5
   google_maps_flutter: ^2.12.1
   geolocator: ^14.0.0

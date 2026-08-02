@@ -262,15 +262,58 @@ class HeritageTheme {
   static IconData getSiteIcon(String siteType) {
     switch (siteType.toLowerCase()) {
       case 'temple':
+      case 'temple complex':
         return Icons.temple_hindu_outlined;
       case 'mosque':
         return Icons.mosque_outlined;
       case 'church':
         return Icons.church_outlined;
+      case 'gurdwara':
+        // No gurdwara glyph exists in Material Icons — temple_buddhist_outlined
+        // would misrepresent Sikh architecture as Buddhist, so use the Nishan
+        // Sahib flag (the actual visual marker of a gurdwara) instead.
+        return Icons.flag_outlined;
+      case 'monastery':
+        return Icons.account_balance_outlined;
+      case 'cave':
+        return Icons.terrain_outlined;
+      case 'stupa':
+        return Icons.temple_buddhist_outlined;
+      case 'tomb':
+      case 'dargah':
+        return Icons.mosque_outlined;
+      case 'synagogue':
+        return Icons.account_balance_outlined;
+      case 'fire_temple':
+        return Icons.local_fire_department_outlined;
+      case 'stepwell':
+        return Icons.water_outlined;
       case 'monument':
       case 'fort':
       case 'palace':
         return Icons.castle_outlined;
+      case 'archaeological_site':
+        return Icons.museum_outlined;
+      case 'memorial':
+        return Icons.history_edu_outlined;
+      case 'observatory':
+        return Icons.wb_sunny_outlined;
+      // type_group ids (chip bar) — the granular cases above win for actual
+      // `type` values, these cover callers passing a group id instead.
+      case 'temples_sacred_sites':
+        return Icons.temple_hindu_outlined;
+      case 'gurdwaras':
+        return Icons.flag_outlined;
+      case 'mosques':
+        return Icons.mosque_outlined;
+      case 'churches':
+        return Icons.church_outlined;
+      case 'monasteries':
+        return Icons.account_balance_outlined;
+      case 'forts_palaces':
+        return Icons.castle_outlined;
+      case 'monuments_heritage':
+        return Icons.domain_outlined;
       default:
         return Icons.domain_outlined;
     }

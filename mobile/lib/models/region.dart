@@ -52,6 +52,8 @@ class Region {
             siteIds: [],
           ),
           IndianState(id: 'telangana', name: 'Telangana', siteIds: []),
+          IndianState(id: 'puducherry', name: 'Puducherry', siteIds: []),
+          IndianState(id: 'lakshadweep', name: 'Lakshadweep', siteIds: []),
         ],
       ),
       Region(
@@ -79,6 +81,8 @@ class Region {
             siteIds: [],
           ),
           IndianState(id: 'punjab', name: 'Punjab', siteIds: []),
+          IndianState(id: 'chandigarh', name: 'Chandigarh', siteIds: []),
+          IndianState(id: 'ladakh', name: 'Ladakh', siteIds: []),
         ],
       ),
       Region(
@@ -91,6 +95,11 @@ class Region {
           IndianState(id: 'gujarat', name: 'Gujarat', siteIds: []),
           IndianState(id: 'maharashtra', name: 'Maharashtra', siteIds: []),
           IndianState(id: 'rajasthan', name: 'Rajasthan', siteIds: []),
+          IndianState(
+            id: 'dnh_dd',
+            name: 'Dadra and Nagar Haveli and Daman and Diu',
+            siteIds: [],
+          ),
         ],
       ),
       Region(
@@ -103,6 +112,11 @@ class Region {
           IndianState(id: 'west_bengal', name: 'West Bengal', siteIds: []),
           IndianState(id: 'bihar', name: 'Bihar', siteIds: []),
           IndianState(id: 'jharkhand', name: 'Jharkhand', siteIds: []),
+          IndianState(
+            id: 'andaman_nicobar',
+            name: 'Andaman & Nicobar Islands',
+            siteIds: [],
+          ),
         ],
       ),
       Region(
@@ -133,6 +147,10 @@ class Region {
           ),
           IndianState(id: 'meghalaya', name: 'Meghalaya', siteIds: []),
           IndianState(id: 'nagaland', name: 'Nagaland', siteIds: []),
+          IndianState(id: 'sikkim', name: 'Sikkim', siteIds: []),
+          IndianState(id: 'tripura', name: 'Tripura', siteIds: []),
+          IndianState(id: 'manipur', name: 'Manipur', siteIds: []),
+          IndianState(id: 'mizoram', name: 'Mizoram', siteIds: []),
         ],
       ),
     ];

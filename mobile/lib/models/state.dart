@@ -8,7 +8,7 @@ class IndianState {
   final String id;
   final String name;
   final List<String> siteIds;
-  final Map<String, String> siteTypes = {}; // Maps siteId to its type
+  final Map<String, String> siteTypes = {}; // Maps siteId to its type_group
 
   IndianState({required this.id, required this.name, required this.siteIds});
 

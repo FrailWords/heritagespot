@@ -22,11 +22,17 @@ class HeritageSitesListView extends StatefulWidget {
   final Widget? header;
   final String heroTagPrefix;
 
+  /// Optional controller so an ancestor (e.g. the tab bar's logo) can drive
+  /// this list's scroll position. Owned and disposed by whoever passes it
+  /// in; a controller created internally when omitted.
+  final ScrollController? scrollController;
+
   const HeritageSitesListView({
     super.key,
     required this.mode,
     this.header,
     required this.heroTagPrefix,
+    this.scrollController,
   });
 
   @override
@@ -38,7 +44,8 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
   final _heritageSiteService = HeritageSiteService();
   final _locationService = LocationService();
   final RefreshController _refreshController = RefreshController();
-  final ScrollController _scrollController = ScrollController();
+  late final ScrollController _scrollController =
+      widget.scrollController ?? ScrollController();
 
   List<HeritageSite> _sites = [];
   bool _isLoading = true;
@@ -76,7 +83,9 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
   @override
   void dispose() {
     _refreshController.dispose();
-    _scrollController.dispose();
+    if (widget.scrollController == null) {
+      _scrollController.dispose();
+    }
     _searchController.dispose();
     disposeLanguageHandler();
     super.dispose();
@@ -200,10 +209,11 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
           100.0,
           languageCode: currentLanguageCode,
         );
-        // Filter by site type if needed
+        // Filter by site type_group if needed
         if (_selectedSiteType != 'all') {
-          sites =
-              sites.where((site) => site.type == _selectedSiteType).toList();
+          sites = sites
+              .where((site) => site.typeGroup == _selectedSiteType)
+              .toList();
         }
 
         final sortedSites = _sortSitesByDistance(sites, position);
@@ -320,7 +330,18 @@ class _HeritageSitesListViewState extends State<HeritageSitesListView>
       setState(() {
         _selectedSiteType = newType;
       });
+      _scrollToTop();
       _loadSites();
+    }
+  }
+
+  void _scrollToTop() {
+    if (_scrollController.hasClients) {
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
     }
   }
 

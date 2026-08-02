@@ -28,10 +28,14 @@ SITES = [
     {
         "id": "taj_mahal",
         "type": "monument",
+        "type_group": "monuments_heritage",
+        "tradition": "islamic",
         "state_id": "uttar_pradesh",
         "data": {
             "name": "Taj Mahal",
             "type": "monument",
+            "type_group": "monuments_heritage",
+            "tradition": "islamic",
             "location": {
                 "latitude": 27.1751,
                 "longitude": 78.0421,
@@ -107,10 +111,14 @@ SITES = [
     {
         "id": "meenakshi_temple",
         "type": "temple",
+        "type_group": "temples_sacred_sites",
+        "tradition": "hindu",
         "state_id": "tamil_nadu",
         "data": {
             "name": "Meenakshi Amman Temple",
             "type": "temple",
+            "type_group": "temples_sacred_sites",
+            "tradition": "hindu",
             "location": {
                 "latitude": 9.9195,
                 "longitude": 78.1193,
@@ -176,11 +184,15 @@ SITES = [
     },
     {
         "id": "golden_temple_amritsar",
-        "type": "temple",
+        "type": "gurdwara",
+        "type_group": "gurdwaras",
+        "tradition": "sikh",
         "state_id": "punjab",
         "data": {
             "name": "Golden Temple (Harmandir Sahib)",
-            "type": "temple",
+            "type": "gurdwara",
+            "type_group": "gurdwaras",
+            "tradition": "sikh",
             "location": {
                 "latitude": 31.6200,
                 "longitude": 74.8765,
@@ -239,10 +251,14 @@ SITES = [
     {
         "id": "qutub_minar",
         "type": "monument",
+        "type_group": "monuments_heritage",
+        "tradition": "islamic",
         "state_id": "delhi",
         "data": {
             "name": "Qutub Minar",
             "type": "monument",
+            "type_group": "monuments_heritage",
+            "tradition": "islamic",
             "location": {
                 "latitude": 28.5245, "longitude": 77.1855, "elevation": 238,
                 "address": "Mehrauli, New Delhi, Delhi 110030",
@@ -273,11 +289,15 @@ SITES = [
     },
     {
         "id": "hawa_mahal",
-        "type": "monument",
+        "type": "palace",
+        "type_group": "forts_palaces",
+        "tradition": "",
         "state_id": "rajasthan",
         "data": {
             "name": "Hawa Mahal",
-            "type": "monument",
+            "type": "palace",
+            "type_group": "forts_palaces",
+            "tradition": "",
             "location": {
                 "latitude": 26.9239, "longitude": 75.8267, "elevation": 431,
                 "address": "Badi Choupad, Jaipur, Rajasthan 302002",
@@ -308,11 +328,15 @@ SITES = [
     },
     {
         "id": "ellora_caves",
-        "type": "monument",
+        "type": "cave",
+        "type_group": "monuments_heritage",
+        "tradition": "",
         "state_id": "maharashtra",
         "data": {
             "name": "Ellora Caves",
-            "type": "monument",
+            "type": "cave",
+            "type_group": "monuments_heritage",
+            "tradition": "",
             "location": {
                 "latitude": 20.0258, "longitude": 75.1780, "elevation": 588,
                 "address": "Aurangabad, Maharashtra 431102",
@@ -359,6 +383,8 @@ def main():
             latitude      REAL,
             longitude     REAL,
             data          TEXT NOT NULL,
+            tradition     TEXT,
+            type_group    TEXT,
             PRIMARY KEY (id, language_code)
         );
 
@@ -390,7 +416,8 @@ def main():
 
     for site in SITES:
         conn.execute(
-            "INSERT INTO heritage_sites (id, name, type, language_code, latitude, longitude, data) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO heritage_sites (id, name, type, language_code, latitude, longitude, data, tradition, type_group) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 site["id"],
                 site["data"]["name"],
@@ -399,6 +426,8 @@ def main():
                 site["data"]["location"]["latitude"],
                 site["data"]["location"]["longitude"],
                 json.dumps(site["data"]),
+                site["tradition"],
+                site["type_group"],
             ),
         )
         conn.execute(

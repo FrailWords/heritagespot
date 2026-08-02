@@ -4,6 +4,10 @@ import '../mixins/language_change_handler_mixin.dart';
 import '../widgets/heritage_sites_list_view.dart';
 
 class HomeTabScreen extends StatefulWidget {
+  final ScrollController? scrollController;
+
+  const HomeTabScreen({super.key, this.scrollController});
+
   @override
   _HomeTabScreenState createState() => _HomeTabScreenState();
 }
@@ -31,6 +35,7 @@ class _HomeTabScreenState extends State<HomeTabScreen>
   @override
   Widget build(BuildContext context) {
     return HeritageSitesListView(
+      scrollController: widget.scrollController,
       mode: SiteListMode.all,
       heroTagPrefix: 'home_tab',
     );

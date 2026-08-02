@@ -28,6 +28,8 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav>
     with LanguageChangeHandlerMixin {
   final _heritageSiteService = HeritageSiteService();
   bool _hasScrolled = false;
+  final _homeScrollController = ScrollController();
+  final _nearMeScrollController = ScrollController();
 
   late int _selectedIndex;
   bool _showLoadingOverlay = true;
@@ -60,6 +62,8 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav>
   @override
   void dispose() {
     _progressTimer?.cancel();
+    _homeScrollController.dispose();
+    _nearMeScrollController.dispose();
 
     // Clean up language handler
     disposeLanguageHandler();
@@ -80,6 +84,21 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav>
       setState(() {
         _selectedIndex = index;
       });
+    }
+  }
+
+  void _onLogoTapped() {
+    final controller = switch (_selectedIndex) {
+      0 => _homeScrollController,
+      2 => _nearMeScrollController,
+      _ => null,
+    };
+    if (controller != null && controller.hasClients) {
+      controller.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
     }
   }
 
@@ -164,14 +183,17 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav>
         backgroundColor: HeritageTheme.tertiaryLight,
         elevation: 1,
         automaticallyImplyLeading: false,
-        title: Row(
-          children: [
-            Image.asset(
-              'assets/images/logos/horizontal.png',
-              height: 40,
-              fit: BoxFit.contain,
-            ),
-          ],
+        title: GestureDetector(
+          onTap: _onLogoTapped,
+          child: Row(
+            children: [
+              Image.asset(
+                'assets/images/logos/horizontal.png',
+                height: 40,
+                fit: BoxFit.contain,
+              ),
+            ],
+          ),
         ),
         actions: [
           Builder(
@@ -243,9 +265,9 @@ class _MainScreenWithBottomNavState extends State<MainScreenWithBottomNav>
                   child: IndexedStack(
                     index: _selectedIndex,
                     children: [
-                      HomeTabScreen(),
+                      HomeTabScreen(scrollController: _homeScrollController),
                       RegionalBrowseScreen(initialSiteType: 'all'),
-                      NearMeTabScreen(),
+                      NearMeTabScreen(scrollController: _nearMeScrollController),
                       LanguageSettingsScreen(),
                     ],
                   ),

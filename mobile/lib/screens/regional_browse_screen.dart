@@ -163,6 +163,17 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     }
   }
 
+  Map<String, int> _emptyTypeCounts() => {
+        'all': 0,
+        'temples_sacred_sites': 0,
+        'gurdwaras': 0,
+        'mosques': 0,
+        'churches': 0,
+        'monasteries': 0,
+        'forts_palaces': 0,
+        'monuments_heritage': 0,
+      };
+
   Future<void> _updateSiteTypeCounts() async {
     try {
       final counts = await _heritageSiteService.getSiteTypeCounts(
@@ -199,21 +210,15 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
     });
 
     try {
-      Map<String, int> typeCounts = {
-        'all': 0,
-        'temple': 0,
-        'mosque': 0,
-        'church': 0,
-        'monument': 0,
-      };
+      Map<String, int> typeCounts = _emptyTypeCounts();
 
       if (_currentRegion != null) {
         for (final state in _currentRegion!.states) {
           typeCounts['all'] = (typeCounts['all'] ?? 0) + state.siteIds.length;
 
           for (final siteId in state.siteIds) {
-            final siteType = state.siteTypes[siteId] ?? 'unknown';
-            typeCounts[siteType] = (typeCounts[siteType] ?? 0) + 1;
+            final typeGroup = state.siteTypes[siteId] ?? 'monuments_heritage';
+            typeCounts[typeGroup] = (typeCounts[typeGroup] ?? 0) + 1;
           }
         }
       }
@@ -310,13 +315,7 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
       }
       _browseMode = BrowseMode.sites;
 
-      _siteTypeCounts = {
-        'all': 0,
-        'temple': 0,
-        'mosque': 0,
-        'church': 0,
-        'monument': 0,
-      };
+      _siteTypeCounts = _emptyTypeCounts();
     });
 
     try {
@@ -339,17 +338,11 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
         _stateSitesCache[allSitesCacheKey] = allSites;
       }
 
-      Map<String, int> typeCounts = {
-        'all': 0,
-        'temple': 0,
-        'mosque': 0,
-        'church': 0,
-        'monument': 0,
-      };
+      Map<String, int> typeCounts = _emptyTypeCounts();
 
       for (final site in allSites) {
         typeCounts['all'] = (typeCounts['all'] ?? 0) + 1;
-        typeCounts[site.type] = (typeCounts[site.type] ?? 0) + 1;
+        typeCounts[site.typeGroup] = (typeCounts[site.typeGroup] ?? 0) + 1;
       }
 
       List<HeritageSite> filteredSites = [];
@@ -361,8 +354,9 @@ class _RegionalBrowseScreenState extends State<RegionalBrowseScreen>
           debugPrint('Using cached filtered sites for state: $cacheKey');
           filteredSites = _stateSitesCache[cacheKey]!;
         } else {
-          filteredSites =
-              allSites.where((site) => site.type == _selectedSiteType).toList();
+          filteredSites = allSites
+              .where((site) => site.typeGroup == _selectedSiteType)
+              .toList();
           _stateSitesCache[cacheKey] = filteredSites;
         }
       }

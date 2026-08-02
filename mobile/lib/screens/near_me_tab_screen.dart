@@ -5,6 +5,10 @@ import '../theme/heritage_theme.dart';
 import '../widgets/heritage_sites_list_view.dart';
 
 class NearMeTabScreen extends StatefulWidget {
+  final ScrollController? scrollController;
+
+  const NearMeTabScreen({super.key, this.scrollController});
+
   @override
   _NearMeTabScreenState createState() => _NearMeTabScreenState();
 }
@@ -32,6 +36,7 @@ class _NearMeTabScreenState extends State<NearMeTabScreen>
   @override
   Widget build(BuildContext context) {
     return HeritageSitesListView(
+      scrollController: widget.scrollController,
       mode: SiteListMode.nearby,
       heroTagPrefix: 'near_me',
       header: Container(

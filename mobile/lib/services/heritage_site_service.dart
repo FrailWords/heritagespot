@@ -79,7 +79,7 @@ class HeritageSiteService {
 
   Future<List<HeritageSite>> getAllSites({
     String? languageCode,
-    String? siteType,
+    String? siteType, // a type_group id (see heritage_theme chip bar), or 'all'
     int? limit,
   }) async {
     final lang = languageCode ?? await getCurrentLanguageCode();
@@ -98,7 +98,7 @@ class HeritageSiteService {
   }) async {
     final db = await _db.database;
     final where = siteType != null && siteType != 'all'
-        ? 'language_code = ? AND type = ?'
+        ? 'language_code = ? AND type_group = ?'
         : 'language_code = ?';
     final args = siteType != null && siteType != 'all'
         ? [lang, siteType]
@@ -173,7 +173,7 @@ class HeritageSiteService {
     final db = await _db.database;
 
     final where = siteType != null && siteType != 'all'
-        ? 'hs.language_code = ? AND ss.state_id = ? AND hs.type = ?'
+        ? 'hs.language_code = ? AND ss.state_id = ? AND hs.type_group = ?'
         : 'hs.language_code = ? AND ss.state_id = ?';
     final args = siteType != null && siteType != 'all'
         ? [lang, stateId, siteType]
@@ -198,7 +198,7 @@ class HeritageSiteService {
     final db = await _db.database;
 
     final where = siteType != null && siteType != 'all'
-        ? 'hs.language_code = ? AND st.region_id = ? AND hs.type = ?'
+        ? 'hs.language_code = ? AND st.region_id = ? AND hs.type_group = ?'
         : 'hs.language_code = ? AND st.region_id = ?';
     final args = siteType != null && siteType != 'all'
         ? [lang, regionId, siteType]
@@ -225,21 +225,21 @@ class HeritageSiteService {
     final regions = app_region.Region.getAllRegions();
 
     final rows = await db.rawQuery('''
-      SELECT ss.state_id, hs.id AS site_id, hs.type
+      SELECT ss.state_id, hs.id AS site_id, hs.type_group
       FROM heritage_sites hs
       JOIN site_states ss ON ss.site_id = hs.id
       WHERE hs.language_code = ?
-      ${siteType != null && siteType != 'all' ? 'AND hs.type = ?' : ''}
+      ${siteType != null && siteType != 'all' ? 'AND hs.type_group = ?' : ''}
     ''', siteType != null && siteType != 'all' ? [lang, siteType] : [lang]);
 
     for (final row in rows) {
-      final stateId = row['state_id'] as String;
-      final siteId  = row['site_id']  as String;
-      final type    = row['type']     as String;
+      final stateId   = row['state_id']   as String;
+      final siteId    = row['site_id']    as String;
+      final typeGroup = row['type_group'] as String;
 
       for (final region in regions) {
         final state = region.states.where((s) => s.id == stateId).firstOrNull;
-        state?.addSiteWithType(siteId, type);
+        state?.addSiteWithType(siteId, typeGroup);
       }
     }
 
@@ -258,7 +258,7 @@ class HeritageSiteService {
 
     final like = '%${query.toLowerCase()}%';
     final where = siteType != null && siteType != 'all'
-        ? 'language_code = ? AND type = ? AND LOWER(name) LIKE ?'
+        ? 'language_code = ? AND type_group = ? AND LOWER(name) LIKE ?'
         : 'language_code = ? AND LOWER(name) LIKE ?';
     final args = siteType != null && siteType != 'all'
         ? [lang, siteType, like]
@@ -287,7 +287,14 @@ class HeritageSiteService {
   }) async {
     final db = await _db.database;
     final counts = <String, int>{
-      'all': 0, 'temple': 0, 'mosque': 0, 'church': 0, 'monument': 0,
+      'all': 0,
+      'temples_sacred_sites': 0,
+      'gurdwaras': 0,
+      'mosques': 0,
+      'churches': 0,
+      'monasteries': 0,
+      'forts_palaces': 0,
+      'monuments_heritage': 0,
     };
 
     String query;
@@ -295,39 +302,39 @@ class HeritageSiteService {
 
     if (stateId != null) {
       query = '''
-        SELECT hs.type, COUNT(*) AS n
+        SELECT hs.type_group, COUNT(*) AS n
         FROM heritage_sites hs
         JOIN site_states ss ON ss.site_id = hs.id
         WHERE hs.language_code = ? AND ss.state_id = ?
-        GROUP BY hs.type
+        GROUP BY hs.type_group
       ''';
       args = [DEFAULT_LANGUAGE, stateId];
     } else if (regionId != null) {
       query = '''
-        SELECT hs.type, COUNT(*) AS n
+        SELECT hs.type_group, COUNT(*) AS n
         FROM heritage_sites hs
         JOIN site_states ss ON ss.site_id  = hs.id
         JOIN states st      ON st.id       = ss.state_id
         WHERE hs.language_code = ? AND st.region_id = ?
-        GROUP BY hs.type
+        GROUP BY hs.type_group
       ''';
       args = [DEFAULT_LANGUAGE, regionId];
     } else {
       query = '''
-        SELECT type, COUNT(*) AS n
+        SELECT type_group, COUNT(*) AS n
         FROM heritage_sites
         WHERE language_code = ?
-        GROUP BY type
+        GROUP BY type_group
       ''';
       args = [DEFAULT_LANGUAGE];
     }
 
     final rows = await db.rawQuery(query, args);
     for (final row in rows) {
-      final type = row['type'] as String;
-      final n    = row['n']    as int;
+      final typeGroup = row['type_group'] as String;
+      final n         = row['n']          as int;
       counts['all'] = (counts['all'] ?? 0) + n;
-      counts[type]  = n;
+      counts[typeGroup] = n;
     }
 
     return counts;

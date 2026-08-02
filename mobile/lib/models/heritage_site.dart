@@ -3,7 +3,9 @@ import '../utils/strings.dart';
 class HeritageSite {
   final String id;
   final String name;
-  final String type; // "temple", "mosque", "church", "monument", etc.
+  final String type; // "temple", "mosque", "gurdwara", "fort", etc. — granular
+  final String tradition; // "hindu", "islamic", "sikh", "buddhist", etc.
+  final String typeGroup; // small stable set the chip bar renders, e.g. "forts_palaces"
   final Location location;
   final History history;
   final Architecture architecture;
@@ -19,6 +21,8 @@ class HeritageSite {
     required this.id,
     required this.name,
     required this.type,
+    this.tradition = '',
+    this.typeGroup = 'monuments_heritage',
     required this.location,
     required this.history,
     required this.architecture,
@@ -36,6 +40,8 @@ class HeritageSite {
       id: json['id'] ?? '',
       name: json['name'] ?? '',
       type: json['type'] ?? 'temple',
+      tradition: json['tradition'] ?? '',
+      typeGroup: json['type_group'] ?? 'monuments_heritage',
       location: Location.fromJson(json['location'] ?? {}),
       history: History.fromJson(json['history'] ?? {}),
       architecture: Architecture.fromJson(json['architecture'] ?? {}),
