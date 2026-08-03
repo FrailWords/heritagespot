@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -8,9 +9,6 @@ import 'package:sqflite/sqflite.dart';
 class DatabaseService {
   static const _assetPath = 'assets/heritage_spot.db.gz';
   static const _dbFileName = 'heritage_spot.db';
-  // Bump this when you ship a new heritage_spot.db.gz
-  static const _dbVersion = 2;
-  static const _versionKey = 'db_asset_version';
 
   static Database? _db;
 
@@ -33,23 +31,25 @@ class DatabaseService {
     final dbFile = File(join(dir.path, _dbFileName));
     final versionFile = File(join(dir.path, '$_dbFileName.version'));
 
-    final installedVersion = versionFile.existsSync()
-        ? int.tryParse(await versionFile.readAsString()) ?? 0
-        : 0;
+    // Tied to the app's own build number (already bumped every release) so
+    // a new heritage_spot.db.gz can never ship without triggering re-extraction.
+    final buildNumber = (await PackageInfo.fromPlatform()).buildNumber;
+    final installedVersion =
+        versionFile.existsSync() ? await versionFile.readAsString() : '';
 
-    if (!dbFile.existsSync() || installedVersion < _dbVersion) {
-      await _extractDb(dbFile, versionFile);
+    if (!dbFile.existsSync() || installedVersion != buildNumber) {
+      await _extractDb(dbFile, versionFile, buildNumber);
     }
 
     return dbFile.path;
   }
 
-  Future<void> _extractDb(File dbFile, File versionFile) async {
+  Future<void> _extractDb(File dbFile, File versionFile, String buildNumber) async {
     final compressed = await rootBundle.load(_assetPath);
     final bytes = compressed.buffer.asUint8List();
     final decompressed = GZipCodec().decode(bytes);
     await dbFile.writeAsBytes(decompressed, flush: true);
-    await versionFile.writeAsString('$_dbVersion');
+    await versionFile.writeAsString(buildNumber);
   }
 
   // Call this at app startup so the first query isn't slow

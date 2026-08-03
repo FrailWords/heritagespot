@@ -4,7 +4,7 @@ description: Explore heritage sites across India
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 3.1.0+11
+version: 3.1.1+12
 
 environment:
   sdk: ^3.7.0
