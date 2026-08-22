@@ -6,6 +6,7 @@ import '../../providers/language_provider.dart';
 import '../../theme/heritage_theme.dart';
 import '../../utils/strings.dart';
 import 'content_card.dart';
+import 'progressive_text.dart';
 
 class SignificanceSection extends StatelessWidget {
   final HeritageSite site;
@@ -89,7 +90,7 @@ class SignificanceSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           // Content
-          _buildFormattedParagraphs(context, entry.value),
+          ProgressiveText(entry.value),
         ],
       ),
     );
@@ -131,43 +132,6 @@ class SignificanceSection extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildFormattedParagraphs(BuildContext context, String answer) {
-    List<String> paragraphs = [];
-
-    if (answer.contains('  ') || answer.contains('..')) {
-      paragraphs = answer.split(RegExp(r'(\s{2,}|\.\.)'));
-    } else {
-      List<String> sentences = answer.split(RegExp(r'(?<=[.!?])\s+'));
-
-      for (int i = 0; i < sentences.length; i += 3) {
-        int end = i + 3;
-        if (end > sentences.length) end = sentences.length;
-        paragraphs.add(sentences.sublist(i, end).join(' '));
-      }
-    }
-
-    paragraphs = paragraphs.where((p) => p.trim().isNotEmpty).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children:
-          paragraphs
-              .map(
-                (paragraph) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    paragraph.trim(),
-                    style: HeritageTheme.bodyLarge.copyWith(
-                      height: 1.5,
-                      color: HeritageTheme.neutral2,
-                    ),
-                  ),
-                ),
-              )
-              .toList(),
     );
   }
 

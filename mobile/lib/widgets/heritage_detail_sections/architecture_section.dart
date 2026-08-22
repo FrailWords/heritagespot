@@ -7,6 +7,7 @@ import '../../providers/language_provider.dart';
 import '../../theme/heritage_theme.dart';
 import '../../utils/strings.dart';
 import 'content_card.dart';
+import 'progressive_text.dart';
 
 class ArchitectureSection extends StatelessWidget {
   final HeritageSite site;
@@ -93,7 +94,7 @@ class ArchitectureSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 // Content/Description
-                Text(
+                ProgressiveText(
                   site.architecture.conservationStatus,
                   style: HeritageTheme.bodyMedium.copyWith(
                     height: 1.5,
@@ -115,7 +116,7 @@ class ArchitectureSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Description
-          Text(
+          ProgressiveText(
             structure.description,
             style: HeritageTheme.bodyMedium.copyWith(
               height: 1.5,

@@ -6,6 +6,7 @@ import '../../models/heritage_site.dart';
 import '../../providers/language_provider.dart';
 import '../../theme/heritage_theme.dart';
 import '../../utils/strings.dart';
+import 'progressive_text.dart';
 
 class DeitiesSection extends StatelessWidget {
   final HeritageSite site;
@@ -55,7 +56,7 @@ class DeitiesSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Description
-          Text(
+          ProgressiveText(
             deity.description,
             style: HeritageTheme.bodyMedium.copyWith(
               height: 1.5,
@@ -192,7 +193,7 @@ class DeitiesSection extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Description
-          Text(
+          ProgressiveText(
             saint.description,
             style: HeritageTheme.bodyMedium.copyWith(
               height: 1.5,
@@ -314,7 +315,7 @@ class DeitiesSection extends StatelessWidget {
           const SizedBox(height: 12),
 
           // Description
-          Text(
+          ProgressiveText(
             figure.description,
             style: HeritageTheme.bodyMedium.copyWith(
               height: 1.5,

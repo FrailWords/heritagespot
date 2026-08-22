@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heritage_spot/widgets/heritage_detail_sections/progressive_text.dart';
 import 'package:heritage_spot/widgets/heritage_detail_sections/section_card.dart';
 import 'package:provider/provider.dart';
 
@@ -28,7 +29,7 @@ class OverviewSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildFormattedParagraphs(context, site.brief),
+          ProgressiveText(site.brief),
           const SizedBox(height: 16),
 
           // Additional significance preview
@@ -69,43 +70,6 @@ class OverviewSection extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-
-  Widget _buildFormattedParagraphs(BuildContext context, String answer) {
-    List<String> paragraphs = [];
-
-    if (answer.contains('  ') || answer.contains('..')) {
-      paragraphs = answer.split(RegExp(r'(\s{2,}|\.\.)'));
-    } else {
-      List<String> sentences = answer.split(RegExp(r'(?<=[.!?])\s+'));
-
-      for (int i = 0; i < sentences.length; i += 3) {
-        int end = i + 3;
-        if (end > sentences.length) end = sentences.length;
-        paragraphs.add(sentences.sublist(i, end).join(' '));
-      }
-    }
-
-    paragraphs = paragraphs.where((p) => p.trim().isNotEmpty).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children:
-          paragraphs
-              .map(
-                (paragraph) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    paragraph.trim(),
-                    style: HeritageTheme.bodyLarge.copyWith(
-                      height: 1.5,
-                      color: HeritageTheme.neutral2,
-                    ),
-                  ),
-                ),
-              )
-              .toList(),
     );
   }
 
